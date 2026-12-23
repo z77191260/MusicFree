@@ -17,10 +17,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** 小部件按钮；action 字符串是 PendingIntent 的身份，改名会让桌面上已有的按钮失效到下次重画 */
 internal enum class WidgetCommand(val action: String, val requestCode: Int) {
-    PLAY_PAUSE("fun.upup.musicfree.appWidget.PLAY_PAUSE", 110),
-    PREVIOUS("fun.upup.musicfree.appWidget.PREVIOUS", 111),
-    NEXT("fun.upup.musicfree.appWidget.NEXT", 112),
-    FAVORITE("fun.upup.musicfree.appWidget.FAVORITE", 113),
+    PLAY_PAUSE("com.starisle.music.appWidget.PLAY_PAUSE", 110),
+    PREVIOUS("com.starisle.music.appWidget.PREVIOUS", 111),
+    NEXT("com.starisle.music.appWidget.NEXT", 112),
+    FAVORITE("com.starisle.music.appWidget.FAVORITE", 113),
     ;
 
     companion object {

@@ -128,7 +128,7 @@ android {
 
     namespace "fun.upup.musicfree"
     defaultConfig {
-        applicationId "fun.upup.musicfree"
+        applicationId "com.starisle.music"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode appVersionCode

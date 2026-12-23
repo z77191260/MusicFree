@@ -63,7 +63,7 @@ class MusicFreeDownloadService : Service() {
     companion object {
         private const val CHANNEL_ID = "musicfree_download"
         private const val NOTIFICATION_ID = 0x4d46 // 'MF'
-        private const val ACTION_STOP = "fun.upup.musicfree.download.STOP"
+        private const val ACTION_STOP = "com.starisle.music.download.STOP"
         /** 进度刷新节流：多任务各自每秒上报一次，合并成约每秒刷一次通知（略小于上报间隔，免得单任务时隔拍跳过），避开系统的通知频率限制 */
         private const val NOTIFY_INTERVAL_MS = 900L
         @Volatile private var lastNotifyMs = 0L

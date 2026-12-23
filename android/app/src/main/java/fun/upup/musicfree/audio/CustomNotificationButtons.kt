@@ -17,7 +17,7 @@ import `fun`.upup.musicfree.R
 object CustomNotificationButtons {
 
     /** 全部自定义按钮共用的会话命令；具体按哪个按钮放在 extras 里 */
-    const val CUSTOM_ACTION = "fun.upup.musicfree.NOTIFICATION_BUTTON"
+    const val CUSTOM_ACTION = "com.starisle.music.NOTIFICATION_BUTTON"
 
     /** extras 中按钮标识的 key */
     const val KEY_BUTTON = "button"
