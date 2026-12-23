@@ -22,7 +22,7 @@ import {
     PLAYER_PLAY_SIZE_DENSE,
     PLAYER_PLAY_SIZE_REGULAR,
     playControlsMinWidth,
-} from '../lib/layout';
+} from './playControlsLayout';
 
 import type { IconName } from '@/components/ui/icons.generated';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';

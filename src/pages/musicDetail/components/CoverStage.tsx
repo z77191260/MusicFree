@@ -4,8 +4,7 @@ import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Tag } from '@/components/ui/Tag';
 import { Text } from '@/components/ui/Text';
 import { fontSize, lineHeightMultiplier, space } from '@/design';
-
-import { PlayerCoverArt } from './PlayerCoverArt';
+import { PlayerCoverArt } from '@/widgets/player/PlayerCoverArt';
 
 // meta 固定高度：预留 2 行标题 + 间距 + 1 行艺术家
 // 标题行数（1/2 行）或艺术家有无都不改高度，封面尺寸恒定、切歌不跳动

@@ -17,13 +17,13 @@ import { player, useCurrentMusic } from '@/core/player';
 import { recommend, useRecommendations } from '@/core/recommend';
 import { layout, space, useColors } from '@/design';
 import { useT } from '@/i18n';
-import { Backdrop } from '@/pages/musicDetail/components/Backdrop';
-import { KeepScreenAwake } from '@/pages/musicDetail/components/KeepScreenAwake';
-import { PlayControls } from '@/pages/musicDetail/components/PlayControls';
-import { PlayerCoverArt } from '@/pages/musicDetail/components/PlayerCoverArt';
-import { Progress } from '@/pages/musicDetail/components/Progress';
 import { mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
+import { Backdrop } from '@/widgets/player/Backdrop';
+import { KeepScreenAwake } from '@/widgets/player/KeepScreenAwake';
+import { PlayControls } from '@/widgets/player/PlayControls';
+import { PlayerCoverArt } from '@/widgets/player/PlayerCoverArt';
+import { Progress } from '@/widgets/player/Progress';
 
 import type { IconName } from '@/components/ui/icons.generated';
 import type { Recommendation } from '@/core/recommend';
