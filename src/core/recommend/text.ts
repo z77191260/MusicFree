@@ -1,1 +1,170 @@
-aW1wb3J0IHsgbWVkaWFLZXksIG5vcm1hbGl6ZU1hdGNoVGV4dCB9IGZyb20gJ0AvdXRpbHMvbWVkaWEnOwoKaW1wb3J0IHR5cGUgeyBNdXNpY0l0ZW0gfSBmcm9tICdAL3R5cGVzJzsKCi8qKiDnqIDnlo/lkJHph4/vvJp0ZXJtIOKGkiDmnYPph40gKi8KZXhwb3J0IHR5cGUgU3BhcnNlVmVjdG9yID0gUmVhZG9ubHlNYXA8c3RyaW5nLCBudW1iZXI+OwoKLyoqIOS4reiLseaWh+a3t+aOkuS4i+eahOW4uOingeiZmuivje+8jOS4jeWPguS4juWGheWuueebuOS8vOW6piAqLwpjb25zdCBTVE9QX1dPUkRTID0gbmV3IFNldChbCiAgICAn55qEJywgJ+S6hicsICflkownLCAn5LiOJywgJ+WcqCcsICfmmK8nLCAn5oiRJywgJ+S9oCcsICfku5YnLCAn5aW5JywgJ+WugycsCiAgICAndGhlJywgJ2EnLCAnYW4nLCAnb2YnLCAnYW5kJywgJ2luJywgJ29uJywgJ3RvJywgJ2ZvcicsICd3aXRoJywKICAgICdmZWF0JywgJ2Z0JywgJ2xpdmUnLCAncmVtaXgnLCAndmVyc2lvbicsICdvZmZpY2lhbCcsICdtdicsCl0pOwoKLyoqIOS4reaWh+aMiSAyLWdyYW0gKyDljZXlrZflhZzlupXvvIzoi7HmlofmlbDlrZfmjInor43liIfvvJvlhajop5LovazljYrop5LjgIHljrvmoIfngrkgKi8KZXhwb3J0IGZ1bmN0aW9uIHRva2VuaXplKHRleHQ6IHN0cmluZyk6IHN0cmluZ1tdIHsKICAgIGNvbnN0IGNsZWFuID0gdGV4dAogICAgICAgIC50b0xvd2VyQ2FzZSgpCiAgICAgICAgLnJlcGxhY2UoL1tcc10rL2csICcgJykKICAgICAgICAucmVwbGFjZSgvW15ccHtMfVxwe059IF0vZ3UsICcgJykKICAgICAgICAudHJpbSgpOwogICAgaWYgKCFjbGVhbikgewogICAgICAgIHJldHVybiBbXTsKICAgIH0KICAgIGNvbnN0IHRva2Vuczogc3RyaW5nW10gPSBbXTsKICAgIGZvciAoY29uc3QgY2h1bmsgb2YgY2xlYW4uc3BsaXQoJyAnKSkgewogICAgICAgIGlmICghY2h1bmspIHsKICAgICAgICAgICAgY29udGludWU7CiAgICAgICAgfQogICAgICAgIGlmICgvXltccHtTY3JpcHQ9SGFufV0rJC91LnRlc3QoY2h1bmspKSB7CiAgICAgICAgICAgIC8vIOS4reaWh++8mmJpZ3JhbSDkuLrkuLvvvIzljZXlrZflnKjnn63or43ml7booaXlhYXvvIzpgb/lhY3jgIzkuIPph4zpppnjgI3kuI7jgIzkuIPph4zjgI3lrozlhajml6DlhbMKICAgICAgICAgICAgaWYgKGNodW5rLmxlbmd0aCA9PT0gMSkgewogICAgICAgICAgICAgICAgaWYgKCFTVE9QX1dPUkRTLmhhcyhjaHVuaykpIHsKICAgICAgICAgICAgICAgICAgICB0b2tlbnMucHVzaChjaHVuayk7CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBjb250aW51ZTsKICAgICAgICAgICAgfQogICAgICAgICAgICBmb3IgKGxldCBpID0gMDsgaSA8IGNodW5rLmxlbmd0aCAtIDE7IGkrKykgewogICAgICAgICAgICAgICAgY29uc3QgZ3JhbSA9IGNodW5rLnNsaWNlKGksIGkgKyAyKTsKICAgICAgICAgICAgICAgIGlmICghU1RPUF9XT1JEUy5oYXMoZ3JhbSkpIHsKICAgICAgICAgICAgICAgICAgICB0b2tlbnMucHVzaChncmFtKTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgICAgICBpZiAoY2h1bmsubGVuZ3RoIDw9IDMgJiYgIVNUT1BfV09SRFMuaGFzKGNodW5rKSkgewogICAgICAgICAgICAgICAgdG9rZW5zLnB1c2goY2h1bmspOwogICAgICAgICAgICB9CiAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgLy8g6Iux5paHIC8g5pWw5a2X77ya5oyJ6K+N6L6555WM5bey5YiH5byACiAgICAgICAgICAgIGlmICghU1RPUF9XT1JEUy5oYXMoY2h1bmspICYmIGNodW5rLmxlbmd0aCA+PSAyKSB7CiAgICAgICAgICAgICAgICB0b2tlbnMucHVzaChjaHVuayk7CiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9CiAgICByZXR1cm4gdG9rZW5zOwp9CgovKiog5Y2V5puy55qE5paH5pys54m55b6B77ya5qCH6aKY5LiO5q2M5omL5p2D6YeN5pu06auY77yM5LiT6L6R5qyh5LmL77yM5bmz5Y+w5LuF5L2c5Li65byx54m55b6BICovCmV4cG9ydCBmdW5jdGlvbiBpdGVtVG9rZW5zKGl0ZW06IE11c2ljSXRlbSk6IHN0cmluZ1tdIHsKICAgIGNvbnN0IHRpdGxlID0gdHlwZW9mIGl0ZW0udGl0bGUgPT09ICdzdHJpbmcnID8gaXRlbS50aXRsZSA6ICcnOwogICAgY29uc3QgYWxpYXMgPSB0eXBlb2YgaXRlbS5hbGlhcyA9PT0gJ3N0cmluZycgPyBpdGVtLmFsaWFzIDogJyc7CiAgICBjb25zdCBhcnRpc3QgPSB0eXBlb2YgaXRlbS5hcnRpc3QgPT09ICdzdHJpbmcnID8gaXRlbS5hcnRpc3QgOiAnJzsKICAgIGNvbnN0IGFsYnVtID0gdHlwZW9mIGl0ZW0uYWxidW0gPT09ICdzdHJpbmcnID8gaXRlbS5hbGJ1bSA6ICcnOwogICAgcmV0dXJuIFsKICAgICAgICAuLi50b2tlbml6ZSh0aXRsZSksCiAgICAgICAgLi4udG9rZW5pemUodGl0bGUpLAogICAgICAgIC4uLnRva2VuaXplKGFsaWFzKSwKICAgICAgICAuLi50b2tlbml6ZShhcnRpc3QpLAogICAgICAgIC4uLnRva2VuaXplKGFydGlzdCksCiAgICAgICAgLi4udG9rZW5pemUoYWxidW0pLAogICAgXTsKfQoKLyoqIOW9kuS4gOWMluaWh+acrOWtl+aute+8jOe8uuWkseaMieepuuS4suWkhOeQhiAqLwpleHBvcnQgZnVuY3Rpb24gbm9ybUZpZWxkKHZhbHVlOiB1bmtub3duKTogc3RyaW5nIHsKICAgIHJldHVybiBub3JtYWxpemVNYXRjaFRleHQodHlwZW9mIHZhbHVlID09PSAnc3RyaW5nJyA/IHZhbHVlIDogJycpOwp9CgovKiog5p6E5bu6IElERiDooajvvJrlh7rnjrDotorlsJHnmoTor43ljLrliIbluqbotorpq5ggKi8KZXhwb3J0IGZ1bmN0aW9uIGJ1aWxkSWRmKGRvY3M6IHJlYWRvbmx5IChyZWFkb25seSBzdHJpbmdbXSlbXSk6IE1hcDxzdHJpbmcsIG51bWJlcj4gewogICAgY29uc3QgZGYgPSBuZXcgTWFwPHN0cmluZywgbnVtYmVyPigpOwogICAgY29uc3QgbiA9IGRvY3MubGVuZ3RoOwogICAgZm9yIChjb25zdCBkb2Mgb2YgZG9jcykgewogICAgICAgIGZvciAoY29uc3QgdGVybSBvZiBuZXcgU2V0KGRvYykpIHsKICAgICAgICAgICAgZGYuc2V0KHRlcm0sIChkZi5nZXQodGVybSkgPz8gMCkgKyAxKTsKICAgICAgICB9CiAgICB9CiAgICBjb25zdCBpZGYgPSBuZXcgTWFwPHN0cmluZywgbnVtYmVyPigpOwogICAgZm9yIChjb25zdCBbdGVybSwgY291bnRdIG9mIGRmKSB7CiAgICAgICAgaWRmLnNldCh0ZXJtLCBNYXRoLmxvZygobiArIDEpIC8gKGNvdW50ICsgMSkpICsgMSk7CiAgICB9CiAgICByZXR1cm4gaWRmOwp9CgovKiog55Sf5oiQIEwyIOW9kuS4gOWMliBURi1JREYg5ZCR6YePICovCmV4cG9ydCBmdW5jdGlvbiB0ZmlkZlZlY3RvcigKICAgIHRva2VuczogcmVhZG9ubHkgc3RyaW5nW10sCiAgICBpZGY6IFJlYWRvbmx5TWFwPHN0cmluZywgbnVtYmVyPiwKKTogU3BhcnNlVmVjdG9yIHsKICAgIGNvbnN0IHRmID0gbmV3IE1hcDxzdHJpbmcsIG51bWJlcj4oKTsKICAgIGZvciAoY29uc3QgdGVybSBvZiB0b2tlbnMpIHsKICAgICAgICB0Zi5zZXQodGVybSwgKHRmLmdldCh0ZXJtKSA/PyAwKSArIDEpOwogICAgfQogICAgY29uc3QgcmF3ID0gbmV3IE1hcDxzdHJpbmcsIG51bWJlcj4oKTsKICAgIGxldCBub3JtMiA9IDA7CiAgICBmb3IgKGNvbnN0IFt0ZXJtLCBjb3VudF0gb2YgdGYpIHsKICAgICAgICBjb25zdCB3ID0gKDEgKyBNYXRoLmxvZyhjb3VudCkpICogKGlkZi5nZXQodGVybSkgPz8gMSk7CiAgICAgICAgcmF3LnNldCh0ZXJtLCB3KTsKICAgICAgICBub3JtMiArPSB3ICogdzsKICAgIH0KICAgIGNvbnN0IG5vcm0gPSBNYXRoLnNxcnQobm9ybTIpOwogICAgaWYgKG5vcm0gPT09IDApIHsKICAgICAgICByZXR1cm4gbmV3IE1hcCgpOwogICAgfQogICAgZm9yIChjb25zdCBbdGVybSwgd10gb2YgcmF3KSB7CiAgICAgICAgcmF3LnNldCh0ZXJtLCB3IC8gbm9ybSk7CiAgICB9CiAgICByZXR1cm4gcmF3Owp9CgovKiog56iA55aP5ZCR6YeP5L2Z5bym55u45Ly85bqmICovCmV4cG9ydCBmdW5jdGlvbiBjb3NpbmUoYTogU3BhcnNlVmVjdG9yLCBiOiBTcGFyc2VWZWN0b3IpOiBudW1iZXIgewogICAgaWYgKGEuc2l6ZSA9PT0gMCB8fCBiLnNpemUgPT09IDApIHsKICAgICAgICByZXR1cm4gMDsKICAgIH0KICAgIGNvbnN0IFtzbWFsbCwgbGFyZ2VdID0gYS5zaXplIDw9IGIuc2l6ZSA/IFthLCBiXSA6IFtiLCBhXTsKICAgIGxldCBzdW0gPSAwOwogICAgZm9yIChjb25zdCBbdGVybSwgd10gb2Ygc21hbGwpIHsKICAgICAgICBjb25zdCBvdGhlciA9IGxhcmdlLmdldCh0ZXJtKTsKICAgICAgICBpZiAob3RoZXIgIT09IHVuZGVmaW5lZCkgewogICAgICAgICAgICBzdW0gKz0gdyAqIG90aGVyOwogICAgICAgIH0KICAgIH0KICAgIHJldHVybiBNYXRoLm1pbigxLCBNYXRoLm1heCgwLCBzdW0pKTsKfQoKLyoqCiAqIOabsuebruWGheWuueebuOS8vOW6pu+8mlRGLUlERiDmlofmnKzkvZnlvKYgKyDmrYzmiYsv5LiT6L6R57K+56Gu5ZG95LitICsg5ZCM5bmz5Y+w5byx5Yqg5oiQCiAqIOWGt+WQr+WKqO+8iOaXoOWOhuWPsu+8ieaXtuS5n+iDvemdoOatjOWQjS/mrYzmiYvlu7rnq4vnm7jkvLzluqbvvIzkuI3kvp3otZblhbHnjrDmlbDmja4KICovCmV4cG9ydCBmdW5jdGlvbiBjb250ZW50U2ltaWxhcml0eSgKICAgIHZlY0E6IFNwYXJzZVZlY3RvciwKICAgIHZlY0I6IFNwYXJzZVZlY3RvciwKICAgIGE6IE11c2ljSXRlbSwKICAgIGI6IE11c2ljSXRlbSwKKTogbnVtYmVyIHsKICAgIGNvbnN0IHRleHQgPSBjb3NpbmUodmVjQSwgdmVjQik7CiAgICBjb25zdCBhcnRpc3RBID0gbm9ybUZpZWxkKGEuYXJ0aXN0KTsKICAgIGNvbnN0IGFydGlzdEIgPSBub3JtRmllbGQoYi5hcnRpc3QpOwogICAgY29uc3QgYWxidW1BID0gbm9ybUZpZWxkKGEuYWxidW0pOwogICAgY29uc3QgYWxidW1CID0gbm9ybUZpZWxkKGIuYWxidW0pOwogICAgY29uc3QgdGl0bGVBID0gbm9ybUZpZWxkKGEudGl0bGUpOwogICAgY29uc3QgdGl0bGVCID0gbm9ybUZpZWxkKGIudGl0bGUpOwogICAgbGV0IGJvbnVzID0gMDsKICAgIGlmIChhcnRpc3RBICYmIGFydGlzdEEgPT09IGFydGlzdEIpIHsKICAgICAgICBib251cyArPSAwLjM1OwogICAgfQogICAgaWYgKGFsYnVtQSAmJiBhbGJ1bUEgPT09IGFsYnVtQiAmJiB0aXRsZUEgIT09IHRpdGxlQikgewogICAgICAgIGJvbnVzICs9IDAuMTI7CiAgICB9CiAgICAvLyDlkIzlubPlj7Dlj6rkvZzovbvlvq7liqDmiJDvvJrkuI3lkIzlubPlj7Dlj6/og73mmK/lkIzkuIDpppbmrYznmoTph43lpI3mnaHnm67vvIzkuZ/lj6/og73mmK/kuI3lkIzmm7LlupPpo47moLwKICAgIGlmIChhLnBsYXRmb3JtID09PSBiLnBsYXRmb3JtKSB7CiAgICAgICAgYm9udXMgKz0gMC4wNDsKICAgIH0KICAgIHJldHVybiBNYXRoLm1pbigxLCB0ZXh0ICogMC43MiArIGJvbnVzKTsKfQoKLyoqIOS4pOmmluatjOaYr+WQpuWQjOS4gOi6q+S7ve+8iHBsYXRmb3JtICsgaWTvvIkgKi8KZXhwb3J0IGZ1bmN0aW9uIHNhbWVUcmFjayhhOiBNdXNpY0l0ZW0sIGI6IE11c2ljSXRlbSk6IGJvb2xlYW4gewogICAgcmV0dXJuIG1lZGlhS2V5KGEpID09PSBtZWRpYUtleShiKTsKfQo=
+import { mediaKey, normalizeMatchText } from '@/utils/media';
+
+import type { MusicItem } from '@/types';
+
+/** 稀疏向量：term → 权重 */
+export type SparseVector = ReadonlyMap<string, number>;
+
+/** 中英文混排下的常见虚词，不参与内容相似度 */
+const STOP_WORDS = new Set([
+    '的', '了', '和', '与', '在', '是', '我', '你', '他', '她', '它',
+    'the', 'a', 'an', 'of', 'and', 'in', 'on', 'to', 'for', 'with',
+    'feat', 'ft', 'live', 'remix', 'version', 'official', 'mv',
+]);
+
+/** 中文按 2-gram + 单字兜底，英文数字按词切；全角转半角、去标点 */
+export function tokenize(text: string): string[] {
+    const clean = text
+        .toLowerCase()
+        .replace(/[\s]+/g, ' ')
+        .replace(/[^\p{L}\p{N} ]/gu, ' ')
+        .trim();
+    if (!clean) {
+        return [];
+    }
+    const tokens: string[] = [];
+    for (const chunk of clean.split(' ')) {
+        if (!chunk) {
+            continue;
+        }
+        if (/^[\p{Script=Han}]+$/u.test(chunk)) {
+            // 中文：bigram 为主，单字在短词时补充，避免「七里香」与「七里」完全无关
+            if (chunk.length === 1) {
+                if (!STOP_WORDS.has(chunk)) {
+                    tokens.push(chunk);
+                }
+                continue;
+            }
+            for (let i = 0; i < chunk.length - 1; i++) {
+                const gram = chunk.slice(i, i + 2);
+                if (!STOP_WORDS.has(gram)) {
+                    tokens.push(gram);
+                }
+            }
+            if (chunk.length <= 3 && !STOP_WORDS.has(chunk)) {
+                tokens.push(chunk);
+            }
+        } else {
+            // 英文 / 数字：按词边界已切开
+            if (!STOP_WORDS.has(chunk) && chunk.length >= 2) {
+                tokens.push(chunk);
+            }
+        }
+    }
+    return tokens;
+}
+
+/** 单曲的文本特征：标题与歌手权重更高，专辑次之，平台仅作为弱特征 */
+export function itemTokens(item: MusicItem): string[] {
+    const title = typeof item.title === 'string' ? item.title : '';
+    const alias = typeof item.alias === 'string' ? item.alias : '';
+    const artist = typeof item.artist === 'string' ? item.artist : '';
+    const album = typeof item.album === 'string' ? item.album : '';
+    return [
+        ...tokenize(title),
+        ...tokenize(title),
+        ...tokenize(alias),
+        ...tokenize(artist),
+        ...tokenize(artist),
+        ...tokenize(album),
+    ];
+}
+
+/** 归一化文本字段，缺失按空串处理 */
+export function normField(value: unknown): string {
+    return normalizeMatchText(typeof value === 'string' ? value : '');
+}
+
+/** 构建 IDF 表：出现越少的词区分度越高 */
+export function buildIdf(docs: readonly (readonly string[])[]): Map<string, number> {
+    const df = new Map<string, number>();
+    const n = docs.length;
+    for (const doc of docs) {
+        for (const term of new Set(doc)) {
+            df.set(term, (df.get(term) ?? 0) + 1);
+        }
+    }
+    const idf = new Map<string, number>();
+    for (const [term, count] of df) {
+        idf.set(term, Math.log((n + 1) / (count + 1)) + 1);
+    }
+    return idf;
+}
+
+/** 生成 L2 归一化 TF-IDF 向量 */
+export function tfidfVector(
+    tokens: readonly string[],
+    idf: ReadonlyMap<string, number>,
+): SparseVector {
+    const tf = new Map<string, number>();
+    for (const term of tokens) {
+        tf.set(term, (tf.get(term) ?? 0) + 1);
+    }
+    const raw = new Map<string, number>();
+    let norm2 = 0;
+    for (const [term, count] of tf) {
+        const w = (1 + Math.log(count)) * (idf.get(term) ?? 1);
+        raw.set(term, w);
+        norm2 += w * w;
+    }
+    const norm = Math.sqrt(norm2);
+    if (norm === 0) {
+        return new Map();
+    }
+    for (const [term, w] of raw) {
+        raw.set(term, w / norm);
+    }
+    return raw;
+}
+
+/** 稀疏向量余弦相似度 */
+export function cosine(a: SparseVector, b: SparseVector): number {
+    if (a.size === 0 || b.size === 0) {
+        return 0;
+    }
+    const [small, large] = a.size <= b.size ? [a, b] : [b, a];
+    let sum = 0;
+    for (const [term, w] of small) {
+        const other = large.get(term);
+        if (other !== undefined) {
+            sum += w * other;
+        }
+    }
+    return Math.min(1, Math.max(0, sum));
+}
+
+/**
+ * 曲目内容相似度：TF-IDF 文本余弦 + 歌手/专辑精确命中 + 同平台弱加成
+ * 冷启动（无历史）时也能靠歌名/歌手建立相似度，不依赖共现数据
+ */
+export function contentSimilarity(
+    vecA: SparseVector,
+    vecB: SparseVector,
+    a: MusicItem,
+    b: MusicItem,
+): number {
+    const text = cosine(vecA, vecB);
+    const artistA = normField(a.artist);
+    const artistB = normField(b.artist);
+    const albumA = normField(a.album);
+    const albumB = normField(b.album);
+    const titleA = normField(a.title);
+    const titleB = normField(b.title);
+    let bonus = 0;
+    if (artistA && artistA === artistB) {
+        bonus += 0.35;
+    }
+    if (albumA && albumA === albumB && titleA !== titleB) {
+        bonus += 0.12;
+    }
+    // 同平台只作轻微加成：不同平台可能是同一首歌的重复条目，也可能是不同曲库风格
+    if (a.platform === b.platform) {
+        bonus += 0.04;
+    }
+    return Math.min(1, text * 0.72 + bonus);
+}
+
+/** 两首歌是否同一身份（platform + id） */
+export function sameTrack(a: MusicItem, b: MusicItem): boolean {
+    return mediaKey(a) === mediaKey(b);
+}

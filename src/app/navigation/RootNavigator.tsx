@@ -1,1 +1,223 @@
-aW1wb3J0IHsgY3JlYXRlTmF0aXZlU3RhY2tOYXZpZ2F0b3IgfSBmcm9tICdAcmVhY3QtbmF2aWdhdGlvbi9uYXRpdmUtc3RhY2snOwoKaW1wb3J0IEF1ZGlvUHJvYmVTY3JlZW4gZnJvbSAnQC9kZXYvQXVkaW9Qcm9iZVNjcmVlbic7CmltcG9ydCBDb21wb25lbnRHYWxsZXJ5U2NyZWVuIGZyb20gJ0AvZGV2L0NvbXBvbmVudEdhbGxlcnlTY3JlZW4nOwppbXBvcnQgRG93bmxvYWRQcm9iZVNjcmVlbiBmcm9tICdAL2Rldi9Eb3dubG9hZFByb2JlU2NyZWVuJzsKaW1wb3J0IExvY2FsTXVzaWNQcm9iZVNjcmVlbiBmcm9tICdAL2Rldi9Mb2NhbE11c2ljUHJvYmVTY3JlZW4nOwppbXBvcnQgUGxheWVyUHJvYmVTY3JlZW4gZnJvbSAnQC9kZXYvUGxheWVyUHJvYmVTY3JlZW4nOwppbXBvcnQgUGxheWxpc3RQcm9iZVNjcmVlbiBmcm9tICdAL2Rldi9QbGF5bGlzdFByb2JlU2NyZWVuJzsKaW1wb3J0IFJlb3JkZXJhYmxlTGlzdFByb2JlU2NyZWVuIGZyb20gJ0AvZGV2L1Jlb3JkZXJhYmxlTGlzdFByb2JlU2NyZWVuJzsKaW1wb3J0IFNraWFMaXN0U3Bpa2VTY3JlZW4gZnJvbSAnQC9kZXYvU2tpYUxpc3RTcGlrZVNjcmVlbic7CmltcG9ydCBTa2lhTWVkaWFMaXN0UHJvYmVTY3JlZW4gZnJvbSAnQC9kZXYvU2tpYU1lZGlhTGlzdFByb2JlU2NyZWVuJzsKaW1wb3J0IFNraWFSb3dDb21wYXJlU2NyZWVuIGZyb20gJ0AvZGV2L1NraWFSb3dDb21wYXJlU2NyZWVuJzsKaW1wb3J0IFRhZ1Byb2JlU2NyZWVuIGZyb20gJ0AvZGV2L1RhZ1Byb2JlU2NyZWVuJzsKaW1wb3J0IEFib3V0U2NyZWVuIGZyb20gJ0AvcGFnZXMvYWJvdXQnOwppbXBvcnQgQXBwZWFyYW5jZVNjcmVlbiBmcm9tICdAL3BhZ2VzL2FwcGVhcmFuY2UnOwppbXBvcnQgQXJ0aXN0RGV0YWlsU2NyZWVuIGZyb20gJ0AvcGFnZXMvYXJ0aXN0RGV0YWlsJzsKaW1wb3J0IEF1ZGlvRWZmZWN0U2NyZWVuIGZyb20gJ0AvcGFnZXMvYXVkaW9FZmZlY3QnOwppbXBvcnQgQmFja3VwUmVzdG9yZVNjcmVlbiBmcm9tICdAL3BhZ2VzL2JhY2t1cFJlc3RvcmUnOwppbXBvcnQgRGlyZWN0b3J5QnJvd3NlclNjcmVlbiBmcm9tICdAL3BhZ2VzL2RpcmVjdG9yeUJyb3dzZXInOwppbXBvcnQgRG93bmxvYWRNYW5hZ2VyU2NyZWVuIGZyb20gJ0AvcGFnZXMvZG93bmxvYWRNYW5hZ2VyJzsKaW1wb3J0IEVkaXRMeXJpY1NjcmVlbiBmcm9tICdAL3BhZ2VzL2VkaXRMeXJpYyc7CmltcG9ydCBFZGl0UGxheWxpc3RJbmZvU2NyZWVuIGZyb20gJ0AvcGFnZXMvZWRpdFBsYXlsaXN0SW5mbyc7CmltcG9ydCBFcnJvckxvZ1NjcmVlbiBmcm9tICdAL3BhZ2VzL2Vycm9yTG9nJzsKaW1wb3J0IEhpc3RvcnlTY3JlZW4gZnJvbSAnQC9wYWdlcy9oaXN0b3J5JzsKaW1wb3J0IExvY2FsQ29sbGVjdGlvbkRldGFpbFNjcmVlbiBmcm9tICdAL3BhZ2VzL2xvY2FsQ29sbGVjdGlvbkRldGFpbCc7CmltcG9ydCBMb2NhbE11c2ljU2NyZWVuIGZyb20gJ0AvcGFnZXMvbG9jYWxNdXNpYyc7CmltcG9ydCBNdXNpY0NvbW1lbnRzU2NyZWVuIGZyb20gJ0AvcGFnZXMvbXVzaWNDb21tZW50cyc7CmltcG9ydCBNdXNpY0RldGFpbFNjcmVlbiBmcm9tICdAL3BhZ2VzL211c2ljRGV0YWlsJzsKaW1wb3J0IE11c2ljU2VsZWN0aW9uU2NyZWVuIGZyb20gJ0AvcGFnZXMvbXVzaWNTZWxlY3Rpb24nOwppbXBvcnQgUGxheWxpc3REZXRhaWxTY3JlZW4gZnJvbSAnQC9wYWdlcy9wbGF5bGlzdERldGFpbCc7CmltcG9ydCBQbGF5bGlzdEVkaXRvclNjcmVlbiBmcm9tICdAL3BhZ2VzL3BsYXlsaXN0RWRpdG9yJzsKaW1wb3J0IFBsdWdpbkFsYnVtRGV0YWlsU2NyZWVuIGZyb20gJ0AvcGFnZXMvcGx1Z2luQWxidW1EZXRhaWwnOwppbXBvcnQgUGx1Z2luTWFuYWdlclNjcmVlbiBmcm9tICdAL3BhZ2VzL3BsdWdpbk1hbmFnZXInOwppbXBvcnQgUGx1Z2luUGxheWxpc3REZXRhaWxTY3JlZW4gZnJvbSAnQC9wYWdlcy9wbHVnaW5QbGF5bGlzdERldGFpbCc7CmltcG9ydCBQbHVnaW5TdWJzY3JpcHRpb25zU2NyZWVuIGZyb20gJ0AvcGFnZXMvcGx1Z2luU3Vic2NyaXB0aW9ucyc7CmltcG9ydCBSZWNvbW1lbmRTY3JlZW4gZnJvbSAnQC9wYWdlcy9yZWNvbW1lbmQnOwppbXBvcnQgUmVjb21tZW5kUGxheWxpc3RzU2NyZWVuIGZyb20gJ0AvcGFnZXMvcmVjb21tZW5kUGxheWxpc3RzJzsKaW1wb3J0IFJlc3RvcmVSZXN1bHRTY3JlZW4gZnJvbSAnQC9wYWdlcy9yZXN0b3JlUmVzdWx0JzsKaW1wb3J0IFNjYW5TZXR0aW5nc1NjcmVlbiBmcm9tICdAL3BhZ2VzL3NjYW5TZXR0aW5ncyc7CmltcG9ydCBTZWFyY2hJbkxpc3RTY3JlZW4gZnJvbSAnQC9wYWdlcy9zZWFyY2hJbkxpc3QnOwppbXBvcnQgU2VhcmNoUGFnZVNjcmVlbiBmcm9tICdAL3BhZ2VzL3NlYXJjaFBhZ2UnOwppbXBvcnQgU2V0dGluZ3NTY3JlZW4gZnJvbSAnQC9wYWdlcy9zZXR0aW5ncyc7CmltcG9ydCBUaGVtZUVkaXRvclNjcmVlbiBmcm9tICdAL3BhZ2VzL3RoZW1lRWRpdG9yJzsKaW1wb3J0IFRvcExpc3RTY3JlZW4gZnJvbSAnQC9wYWdlcy90b3BMaXN0JzsKaW1wb3J0IFRvcExpc3REZXRhaWxTY3JlZW4gZnJvbSAnQC9wYWdlcy90b3BMaXN0RGV0YWlsJzsKCmltcG9ydCB7IEhvbWVEcmF3ZXIgfSBmcm9tICcuL0hvbWVEcmF3ZXInOwoKaW1wb3J0IHR5cGUgeyBEZXZTdGFja1BhcmFtTGlzdCB9IGZyb20gJy4vcm91dGVzJzsKCi8vIGRldiDor4rmlq3ot6/nlLHlubblhaXlr7zoiKrnsbvlnovvvIzov5DooYzml7bku4UgX19ERVZfXyDms6jlhozvvIjop4HkuIvvvIkKY29uc3QgU3RhY2sgPSBjcmVhdGVOYXRpdmVTdGFja05hdmlnYXRvcjxEZXZTdGFja1BhcmFtTGlzdD4oKTsKCi8qKiDmoLnlr7zoiKrvvJrnlJ/kuqflsY8gKyBfX0RFVl9fIOiviuaWrei3r+eUsSAqLwpleHBvcnQgZnVuY3Rpb24gUm9vdE5hdmlnYXRvcigpIHsKICAgIHJldHVybiAoCiAgICAgICAgPFN0YWNrLk5hdmlnYXRvcgogICAgICAgICAgICBzY3JlZW5PcHRpb25zPXt7CiAgICAgICAgICAgICAgICBoZWFkZXJTaG93bjogZmFsc2UsCiAgICAgICAgICAgICAgICBhbmltYXRpb246ICdzbGlkZV9mcm9tX3JpZ2h0JywKICAgICAgICAgICAgICAgIC8vIOiiq+WOi+WcqOagiOS4i+eahOmhteS4jeWGjeWTjeW6lOeKtuaAgeWPmOWMlumHjea4su+8iOavj+mhtemDveacieaSreaUvuadoe+8jOi/m+W6puS4gOaLjeWwseaYr+S4gOaVtOagiOmHjea4su+8ie+8mwogICAgICAgICAgICAgICAgLy8g6L2s5Zy65byA5aeL5Y2z6Kej5Ya777yM5Zue5Yiw6K+l6aG15pe25LiA5qyh6KGl6b2Q44CC5rKh5pyJ6aG16Z2i5L6d6LWW5aSx54Sm5pyf6Ze055qE5riy5p+TCiAgICAgICAgICAgICAgICAvLyDnuqbmnZ/vvJrop6PlhrvkvJrph43ot5EgbGF5b3V0IGVmZmVjdO+8jOWFtuS4reacieWJr+S9nOeUqOeahO+8iOWmguWkjeS9jea7muWKqO+8iemhu+iHquihjOWIpOaWreS+nei1luaYr+WQpuecn+WPmO+8mwogICAgICAgICAgICAgICAgLy8g5aSx54Sm5pyf6Ze05LuN6KaB5o+Q5Lqk54q25oCB55qE6aG177yI57yW6L6R6aG15L+d5a2Y5ZCO6Ieq6KGM56a75qCI77yJ5Zyo5ZCE6Ieq6Lev55Sx5LiK5Y2V54us5YWz5o6JCiAgICAgICAgICAgICAgICBmcmVlemVPbkJsdXI6IHRydWUsCiAgICAgICAgICAgIH19CiAgICAgICAgPgogICAgICAgICAgICA8U3RhY2suU2NyZWVuIG5hbWU9IkhvbWUiIGNvbXBvbmVudD17SG9tZURyYXdlcn0gLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbiBuYW1lPSJTZWFyY2hQYWdlIiBjb21wb25lbnQ9e1NlYXJjaFBhZ2VTY3JlZW59IC8+CiAgICAgICAgICAgIDxTdGFjay5TY3JlZW4gbmFtZT0iSGlzdG9yeSIgY29tcG9uZW50PXtIaXN0b3J5U2NyZWVufSAvPgogICAgICAgICAgICA8U3RhY2suU2NyZWVuIG5hbWU9IkxvY2FsTXVzaWMiIGNvbXBvbmVudD17TG9jYWxNdXNpY1NjcmVlbn0gLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbgogICAgICAgICAgICAgICAgbmFtZT0iTG9jYWxDb2xsZWN0aW9uRGV0YWlsIgogICAgICAgICAgICAgICAgY29tcG9uZW50PXtMb2NhbENvbGxlY3Rpb25EZXRhaWxTY3JlZW59CiAgICAgICAgICAgIC8+CiAgICAgICAgICAgIDxTdGFjay5TY3JlZW4KICAgICAgICAgICAgICAgIG5hbWU9IkRpcmVjdG9yeUJyb3dzZXIiCiAgICAgICAgICAgICAgICBjb21wb25lbnQ9e0RpcmVjdG9yeUJyb3dzZXJTY3JlZW59CiAgICAgICAgICAgIC8+CiAgICAgICAgICAgIDxTdGFjay5TY3JlZW4gbmFtZT0iU2NhblNldHRpbmdzIiBjb21wb25lbnQ9e1NjYW5TZXR0aW5nc1NjcmVlbn0gLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbiBuYW1lPSJNdXNpY0RldGFpbCIgY29tcG9uZW50PXtNdXNpY0RldGFpbFNjcmVlbn0gLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbgogICAgICAgICAgICAgICAgbmFtZT0iTXVzaWNDb21tZW50cyIKICAgICAgICAgICAgICAgIGNvbXBvbmVudD17TXVzaWNDb21tZW50c1NjcmVlbn0KICAgICAgICAgICAgLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbgogICAgICAgICAgICAgICAgbmFtZT0iUGxheWxpc3REZXRhaWwiCiAgICAgICAgICAgICAgICBjb21wb25lbnQ9e1BsYXlsaXN0RGV0YWlsU2NyZWVufQogICAgICAgICAgICAvPgogICAgICAgICAgICA8U3RhY2suU2NyZWVuCiAgICAgICAgICAgICAgICBuYW1lPSJQbGF5bGlzdEVkaXRvciIKICAgICAgICAgICAgICAgIGNvbXBvbmVudD17UGxheWxpc3RFZGl0b3JTY3JlZW59CiAgICAgICAgICAgIC8+CiAgICAgICAgICAgIHsvKiDnvJbovpHpobXkuI3lhrvnu5PvvJrkv53lrZjmiJDlip/lkI7opoHmj5DkuqTjgIzlt7LlhpnlhaXjgI3nirbmgIHlho3mioroh6rlt7Hnp7vlh7rmoIjvvIzooqvljovliLDmm7Tmt7Hml7blhrvnu5PkvJrorqnnprvpobXmjqjov5/liLDlroPph43lm57moIjpobbkuIvkuIDpobUgKi99CiAgICAgICAgICAgIDxTdGFjay5TY3JlZW4KICAgICAgICAgICAgICAgIG5hbWU9IkVkaXRQbGF5bGlzdEluZm8iCiAgICAgICAgICAgICAgICBjb21wb25lbnQ9e0VkaXRQbGF5bGlzdEluZm9TY3JlZW59CiAgICAgICAgICAgICAgICBvcHRpb25zPXt7IGZyZWV6ZU9uQmx1cjogZmFsc2UgfX0KICAgICAgICAgICAgLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbgogICAgICAgICAgICAgICAgbmFtZT0iRWRpdEx5cmljIgogICAgICAgICAgICAgICAgY29tcG9uZW50PXtFZGl0THlyaWNTY3JlZW59CiAgICAgICAgICAgICAgICBvcHRpb25zPXt7IGZyZWV6ZU9uQmx1cjogZmFsc2UgfX0KICAgICAgICAgICAgLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbgogICAgICAgICAgICAgICAgbmFtZT0iTXVzaWNTZWxlY3Rpb24iCiAgICAgICAgICAgICAgICBjb21wb25lbnQ9e011c2ljU2VsZWN0aW9uU2NyZWVufQogICAgICAgICAgICAvPgogICAgICAgICAgICA8U3RhY2suU2NyZWVuCiAgICAgICAgICAgICAgICBuYW1lPSJQbHVnaW5BbGJ1bURldGFpbCIKICAgICAgICAgICAgICAgIGNvbXBvbmVudD17UGx1Z2luQWxidW1EZXRhaWxTY3JlZW59CiAgICAgICAgICAgIC8+CiAgICAgICAgICAgIDxTdGFjay5TY3JlZW4KICAgICAgICAgICAgICAgIG5hbWU9IlBsdWdpblBsYXlsaXN0RGV0YWlsIgogICAgICAgICAgICAgICAgY29tcG9uZW50PXtQbHVnaW5QbGF5bGlzdERldGFpbFNjcmVlbn0KICAgICAgICAgICAgLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbgogICAgICAgICAgICAgICAgbmFtZT0iUGx1Z2luTWFuYWdlciIKICAgICAgICAgICAgICAgIGNvbXBvbmVudD17UGx1Z2luTWFuYWdlclNjcmVlbn0KICAgICAgICAgICAgLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbgogICAgICAgICAgICAgICAgbmFtZT0iUGx1Z2luU3Vic2NyaXB0aW9ucyIKICAgICAgICAgICAgICAgIGNvbXBvbmVudD17UGx1Z2luU3Vic2NyaXB0aW9uc1NjcmVlbn0KICAgICAgICAgICAgLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbiBuYW1lPSJUb3BMaXN0IiBjb21wb25lbnQ9e1RvcExpc3RTY3JlZW59IC8+CiAgICAgICAgICAgIDxTdGFjay5TY3JlZW4KICAgICAgICAgICAgICAgIG5hbWU9IlRvcExpc3REZXRhaWwiCiAgICAgICAgICAgICAgICBjb21wb25lbnQ9e1RvcExpc3REZXRhaWxTY3JlZW59CiAgICAgICAgICAgIC8+CiAgICAgICAgICAgIDxTdGFjay5TY3JlZW4KICAgICAgICAgICAgICAgIG5hbWU9IlJlY29tbWVuZFBsYXlsaXN0cyIKICAgICAgICAgICAgICAgIGNvbXBvbmVudD17UmVjb21tZW5kUGxheWxpc3RzU2NyZWVufQogICAgICAgICAgICAvPgogICAgICAgICAgICA8U3RhY2suU2NyZWVuCiAgICAgICAgICAgICAgICBuYW1lPSJSZWNvbW1lbmRGb3JZb3UiCiAgICAgICAgICAgICAgICBjb21wb25lbnQ9e1JlY29tbWVuZFNjcmVlbn0KICAgICAgICAgICAgLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbiBuYW1lPSJBcnRpc3REZXRhaWwiIGNvbXBvbmVudD17QXJ0aXN0RGV0YWlsU2NyZWVufSAvPgogICAgICAgICAgICA8U3RhY2suU2NyZWVuIG5hbWU9IlNlYXJjaEluTGlzdCIgY29tcG9uZW50PXtTZWFyY2hJbkxpc3RTY3JlZW59IC8+CiAgICAgICAgICAgIDxTdGFjay5TY3JlZW4KICAgICAgICAgICAgICAgIG5hbWU9IkJhY2t1cFJlc3RvcmUiCiAgICAgICAgICAgICAgICBjb21wb25lbnQ9e0JhY2t1cFJlc3RvcmVTY3JlZW59CiAgICAgICAgICAgIC8+CiAgICAgICAgICAgIDxTdGFjay5TY3JlZW4KICAgICAgICAgICAgICAgIG5hbWU9IkRvd25sb2FkTWFuYWdlciIKICAgICAgICAgICAgICAgIGNvbXBvbmVudD17RG93bmxvYWRNYW5hZ2VyU2NyZWVufQogICAgICAgICAgICAvPgogICAgICAgICAgICA8U3RhY2suU2NyZWVuCiAgICAgICAgICAgICAgICBuYW1lPSJSZXN0b3JlUmVzdWx0IgogICAgICAgICAgICAgICAgY29tcG9uZW50PXtSZXN0b3JlUmVzdWx0U2NyZWVufQogICAgICAgICAgICAvPgogICAgICAgICAgICA8U3RhY2suU2NyZWVuIG5hbWU9IkFwcGVhcmFuY2UiIGNvbXBvbmVudD17QXBwZWFyYW5jZVNjcmVlbn0gLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbiBuYW1lPSJUaGVtZUVkaXRvciIgY29tcG9uZW50PXtUaGVtZUVkaXRvclNjcmVlbn0gLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbiBuYW1lPSJTZXR0aW5ncyIgY29tcG9uZW50PXtTZXR0aW5nc1NjcmVlbn0gLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbiBuYW1lPSJBdWRpb0VmZmVjdCIgY29tcG9uZW50PXtBdWRpb0VmZmVjdFNjcmVlbn0gLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbiBuYW1lPSJBYm91dCIgY29tcG9uZW50PXtBYm91dFNjcmVlbn0gLz4KICAgICAgICAgICAgPFN0YWNrLlNjcmVlbiBuYW1lPSJFcnJvckxvZyIgY29tcG9uZW50PXtFcnJvckxvZ1NjcmVlbn0gLz4KICAgICAgICAgICAge19fREVWX18gJiYgKAogICAgICAgICAgICAgICAgPFN0YWNrLlNjcmVlbgogICAgICAgICAgICAgICAgICAgIG5hbWU9IkRldkF1ZGlvUHJvYmUiCiAgICAgICAgICAgICAgICAgICAgY29tcG9uZW50PXtBdWRpb1Byb2JlU2NyZWVufQogICAgICAgICAgICAgICAgLz4KICAgICAgICAgICAgKX0KICAgICAgICAgICAge19fREVWX18gJiYgKAogICAgICAgICAgICAgICAgPFN0YWNrLlNjcmVlbgogICAgICAgICAgICAgICAgICAgIG5hbWU9IkRldkNvbXBvbmVudEdhbGxlcnkiCiAgICAgICAgICAgICAgICAgICAgY29tcG9uZW50PXtDb21wb25lbnRHYWxsZXJ5U2NyZWVufQogICAgICAgICAgICAgICAgLz4KICAgICAgICAgICAgKX0KICAgICAgICAgICAge19fREVWX18gJiYgKAogICAgICAgICAgICAgICAgPFN0YWNrLlNjcmVlbgogICAgICAgICAgICAgICAgICAgIG5hbWU9IkRldlBsYXllclByb2JlIgogICAgICAgICAgICAgICAgICAgIGNvbXBvbmVudD17UGxheWVyUHJvYmVTY3JlZW59CiAgICAgICAgICAgICAgICAvPgogICAgICAgICAgICApfQogICAgICAgICAgICB7X19ERVZfXyAmJiAoCiAgICAgICAgICAgICAgICA8U3RhY2suU2NyZWVuCiAgICAgICAgICAgICAgICAgICAgbmFtZT0iRGV2UGxheWxpc3RQcm9iZSIKICAgICAgICAgICAgICAgICAgICBjb21wb25lbnQ9e1BsYXlsaXN0UHJvYmVTY3JlZW59CiAgICAgICAgICAgICAgICAvPgogICAgICAgICAgICApfQogICAgICAgICAgICB7X19ERVZfXyAmJiAoCiAgICAgICAgICAgICAgICA8U3RhY2suU2NyZWVuIG5hbWU9IkRldlRhZ1Byb2JlIiBjb21wb25lbnQ9e1RhZ1Byb2JlU2NyZWVufSAvPgogICAgICAgICAgICApfQogICAgICAgICAgICB7X19ERVZfXyAmJiAoCiAgICAgICAgICAgICAgICA8U3RhY2suU2NyZWVuCiAgICAgICAgICAgICAgICAgICAgbmFtZT0iRGV2TG9jYWxNdXNpY1Byb2JlIgogICAgICAgICAgICAgICAgICAgIGNvbXBvbmVudD17TG9jYWxNdXNpY1Byb2JlU2NyZWVufQogICAgICAgICAgICAgICAgLz4KICAgICAgICAgICAgKX0KICAgICAgICAgICAge19fREVWX18gJiYgKAogICAgICAgICAgICAgICAgPFN0YWNrLlNjcmVlbgogICAgICAgICAgICAgICAgICAgIG5hbWU9IkRldlJlb3JkZXJhYmxlTGlzdFByb2JlIgogICAgICAgICAgICAgICAgICAgIGNvbXBvbmVudD17UmVvcmRlcmFibGVMaXN0UHJvYmVTY3JlZW59CiAgICAgICAgICAgICAgICAvPgogICAgICAgICAgICApfQogICAgICAgICAgICB7X19ERVZfXyAmJiAoCiAgICAgICAgICAgICAgICA8U3RhY2suU2NyZWVuCiAgICAgICAgICAgICAgICAgICAgbmFtZT0iRGV2U2tpYUxpc3RTcGlrZSIKICAgICAgICAgICAgICAgICAgICBjb21wb25lbnQ9e1NraWFMaXN0U3Bpa2VTY3JlZW59CiAgICAgICAgICAgICAgICAvPgogICAgICAgICAgICApfQogICAgICAgICAgICB7X19ERVZfXyAmJiAoCiAgICAgICAgICAgICAgICA8U3RhY2suU2NyZWVuCiAgICAgICAgICAgICAgICAgICAgbmFtZT0iRGV2U2tpYVJvd0NvbXBhcmUiCiAgICAgICAgICAgICAgICAgICAgY29tcG9uZW50PXtTa2lhUm93Q29tcGFyZVNjcmVlbn0KICAgICAgICAgICAgICAgIC8+CiAgICAgICAgICAgICl9CiAgICAgICAgICAgIHtfX0RFVl9fICYmICgKICAgICAgICAgICAgICAgIDxTdGFjay5TY3JlZW4KICAgICAgICAgICAgICAgICAgICBuYW1lPSJEZXZTa2lhTWVkaWFMaXN0UHJvYmUiCiAgICAgICAgICAgICAgICAgICAgY29tcG9uZW50PXtTa2lhTWVkaWFMaXN0UHJvYmVTY3JlZW59CiAgICAgICAgICAgICAgICAvPgogICAgICAgICAgICApfQogICAgICAgICAgICB7X19ERVZfXyAmJiAoCiAgICAgICAgICAgICAgICA8U3RhY2suU2NyZWVuCiAgICAgICAgICAgICAgICAgICAgbmFtZT0iRGV2RG93bmxvYWRQcm9iZSIKICAgICAgICAgICAgICAgICAgICBjb21wb25lbnQ9e0Rvd25sb2FkUHJvYmVTY3JlZW59CiAgICAgICAgICAgICAgICAvPgogICAgICAgICAgICApfQogICAgICAgIDwvU3RhY2suTmF2aWdhdG9yPgogICAgKTsKfQo=
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import AudioProbeScreen from '@/dev/AudioProbeScreen';
+import ComponentGalleryScreen from '@/dev/ComponentGalleryScreen';
+import DownloadProbeScreen from '@/dev/DownloadProbeScreen';
+import LocalMusicProbeScreen from '@/dev/LocalMusicProbeScreen';
+import PlayerProbeScreen from '@/dev/PlayerProbeScreen';
+import PlaylistProbeScreen from '@/dev/PlaylistProbeScreen';
+import ReorderableListProbeScreen from '@/dev/ReorderableListProbeScreen';
+import SkiaListSpikeScreen from '@/dev/SkiaListSpikeScreen';
+import SkiaMediaListProbeScreen from '@/dev/SkiaMediaListProbeScreen';
+import SkiaRowCompareScreen from '@/dev/SkiaRowCompareScreen';
+import TagProbeScreen from '@/dev/TagProbeScreen';
+import AboutScreen from '@/pages/about';
+import AppearanceScreen from '@/pages/appearance';
+import ArtistDetailScreen from '@/pages/artistDetail';
+import AudioEffectScreen from '@/pages/audioEffect';
+import BackupRestoreScreen from '@/pages/backupRestore';
+import DirectoryBrowserScreen from '@/pages/directoryBrowser';
+import DownloadManagerScreen from '@/pages/downloadManager';
+import EditLyricScreen from '@/pages/editLyric';
+import EditPlaylistInfoScreen from '@/pages/editPlaylistInfo';
+import ErrorLogScreen from '@/pages/errorLog';
+import HistoryScreen from '@/pages/history';
+import LocalCollectionDetailScreen from '@/pages/localCollectionDetail';
+import LocalMusicScreen from '@/pages/localMusic';
+import MusicCommentsScreen from '@/pages/musicComments';
+import MusicDetailScreen from '@/pages/musicDetail';
+import MusicSelectionScreen from '@/pages/musicSelection';
+import PlaylistDetailScreen from '@/pages/playlistDetail';
+import PlaylistEditorScreen from '@/pages/playlistEditor';
+import PluginAlbumDetailScreen from '@/pages/pluginAlbumDetail';
+import PluginManagerScreen from '@/pages/pluginManager';
+import PluginPlaylistDetailScreen from '@/pages/pluginPlaylistDetail';
+import PluginSubscriptionsScreen from '@/pages/pluginSubscriptions';
+import RecommendScreen from '@/pages/recommend';
+import RecommendPlaylistsScreen from '@/pages/recommendPlaylists';
+import RestoreResultScreen from '@/pages/restoreResult';
+import ScanSettingsScreen from '@/pages/scanSettings';
+import SearchInListScreen from '@/pages/searchInList';
+import SearchPageScreen from '@/pages/searchPage';
+import SettingsScreen from '@/pages/settings';
+import ThemeEditorScreen from '@/pages/themeEditor';
+import TopListScreen from '@/pages/topList';
+import TopListDetailScreen from '@/pages/topListDetail';
+
+import { HomeDrawer } from './HomeDrawer';
+
+import type { DevStackParamList } from './routes';
+
+// dev 诊断路由并入导航类型，运行时仅 __DEV__ 注册（见下）
+const Stack = createNativeStackNavigator<DevStackParamList>();
+
+/** 根导航：生产屏 + __DEV__ 诊断路由 */
+export function RootNavigator() {
+    return (
+        <Stack.Navigator
+            screenOptions={{
+                headerShown: false,
+                animation: 'slide_from_right',
+                // 被压在栈下的页不再响应状态变化重渲（每页都有播放条，进度一拍就是一整栈重渲）；
+                // 转场开始即解冻，回到该页时一次补齐。没有页面依赖失焦期间的渲染
+                // 约束：解冻会重跑 layout effect，其中有副作用的（如复位滚动）须自行判断依赖是否真变；
+                // 失焦期间仍要提交状态的页（编辑页保存后自行离栈）在各自路由上单独关掉
+                freezeOnBlur: true,
+            }}
+        >
+            <Stack.Screen name="Home" component={HomeDrawer} />
+            <Stack.Screen name="SearchPage" component={SearchPageScreen} />
+            <Stack.Screen name="History" component={HistoryScreen} />
+            <Stack.Screen name="LocalMusic" component={LocalMusicScreen} />
+            <Stack.Screen
+                name="LocalCollectionDetail"
+                component={LocalCollectionDetailScreen}
+            />
+            <Stack.Screen
+                name="DirectoryBrowser"
+                component={DirectoryBrowserScreen}
+            />
+            <Stack.Screen name="ScanSettings" component={ScanSettingsScreen} />
+            <Stack.Screen name="MusicDetail" component={MusicDetailScreen} />
+            <Stack.Screen
+                name="MusicComments"
+                component={MusicCommentsScreen}
+            />
+            <Stack.Screen
+                name="PlaylistDetail"
+                component={PlaylistDetailScreen}
+            />
+            <Stack.Screen
+                name="PlaylistEditor"
+                component={PlaylistEditorScreen}
+            />
+            {/* 编辑页不冻结：保存成功后要提交「已写入」状态再把自己移出栈，被压到更深时冻结会让离页推迟到它重回栈顶下一页 */}
+            <Stack.Screen
+                name="EditPlaylistInfo"
+                component={EditPlaylistInfoScreen}
+                options={{ freezeOnBlur: false }}
+            />
+            <Stack.Screen
+                name="EditLyric"
+                component={EditLyricScreen}
+                options={{ freezeOnBlur: false }}
+            />
+            <Stack.Screen
+                name="MusicSelection"
+                component={MusicSelectionScreen}
+            />
+            <Stack.Screen
+                name="PluginAlbumDetail"
+                component={PluginAlbumDetailScreen}
+            />
+            <Stack.Screen
+                name="PluginPlaylistDetail"
+                component={PluginPlaylistDetailScreen}
+            />
+            <Stack.Screen
+                name="PluginManager"
+                component={PluginManagerScreen}
+            />
+            <Stack.Screen
+                name="PluginSubscriptions"
+                component={PluginSubscriptionsScreen}
+            />
+            <Stack.Screen name="TopList" component={TopListScreen} />
+            <Stack.Screen
+                name="TopListDetail"
+                component={TopListDetailScreen}
+            />
+            <Stack.Screen
+                name="RecommendPlaylists"
+                component={RecommendPlaylistsScreen}
+            />
+            <Stack.Screen
+                name="RecommendForYou"
+                component={RecommendScreen}
+            />
+            <Stack.Screen name="ArtistDetail" component={ArtistDetailScreen} />
+            <Stack.Screen name="SearchInList" component={SearchInListScreen} />
+            <Stack.Screen
+                name="BackupRestore"
+                component={BackupRestoreScreen}
+            />
+            <Stack.Screen
+                name="DownloadManager"
+                component={DownloadManagerScreen}
+            />
+            <Stack.Screen
+                name="RestoreResult"
+                component={RestoreResultScreen}
+            />
+            <Stack.Screen name="Appearance" component={AppearanceScreen} />
+            <Stack.Screen name="ThemeEditor" component={ThemeEditorScreen} />
+            <Stack.Screen name="Settings" component={SettingsScreen} />
+            <Stack.Screen name="AudioEffect" component={AudioEffectScreen} />
+            <Stack.Screen name="About" component={AboutScreen} />
+            <Stack.Screen name="ErrorLog" component={ErrorLogScreen} />
+            {__DEV__ && (
+                <Stack.Screen
+                    name="DevAudioProbe"
+                    component={AudioProbeScreen}
+                />
+            )}
+            {__DEV__ && (
+                <Stack.Screen
+                    name="DevComponentGallery"
+                    component={ComponentGalleryScreen}
+                />
+            )}
+            {__DEV__ && (
+                <Stack.Screen
+                    name="DevPlayerProbe"
+                    component={PlayerProbeScreen}
+                />
+            )}
+            {__DEV__ && (
+                <Stack.Screen
+                    name="DevPlaylistProbe"
+                    component={PlaylistProbeScreen}
+                />
+            )}
+            {__DEV__ && (
+                <Stack.Screen name="DevTagProbe" component={TagProbeScreen} />
+            )}
+            {__DEV__ && (
+                <Stack.Screen
+                    name="DevLocalMusicProbe"
+                    component={LocalMusicProbeScreen}
+                />
+            )}
+            {__DEV__ && (
+                <Stack.Screen
+                    name="DevReorderableListProbe"
+                    component={ReorderableListProbeScreen}
+                />
+            )}
+            {__DEV__ && (
+                <Stack.Screen
+                    name="DevSkiaListSpike"
+                    component={SkiaListSpikeScreen}
+                />
+            )}
+            {__DEV__ && (
+                <Stack.Screen
+                    name="DevSkiaRowCompare"
+                    component={SkiaRowCompareScreen}
+                />
+            )}
+            {__DEV__ && (
+                <Stack.Screen
+                    name="DevSkiaMediaListProbe"
+                    component={SkiaMediaListProbeScreen}
+                />
+            )}
+            {__DEV__ && (
+                <Stack.Screen
+                    name="DevDownloadProbe"
+                    component={DownloadProbeScreen}
+                />
+            )}
+        </Stack.Navigator>
+    );
+}

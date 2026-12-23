@@ -1,1 +1,149 @@
-aW1wb3J0IHR5cGUgeyBNdXNpY0l0ZW0sIFBsYXlsaXN0R3JvdXAsIFBsYXlsaXN0SXRlbUJhc2UgfSBmcm9tICdAL3R5cGVzJzsKCi8qKiDmkq3mlL7lj43ppojkuovku7bvvJrnlLHmkq3mlL7lmajkuovku7bot5/ouKrlmajlhpnlhaXvvIznlKjkuo7otJ/lj43ppojkuI7mraPlj43ppojliqDmnYMgKi8KZXhwb3J0IGludGVyZmFjZSBGZWVkYmFja0V2ZW50IHsKICAgIC8qKiBtZWRpYUtleSAqLwogICAga2V5OiBzdHJpbmc7CiAgICBraW5kOiAncGxheScgfCAnc2tpcCc7CiAgICAvKiog5q+r56eS5pe26Ze05oizICovCiAgICBhdDogbnVtYmVyOwogICAgLyoqIOWunumZheaUtuWQrOenkuaVsCAqLwogICAgc2Vjb25kczogbnVtYmVyOwp9CgovKiog5YCZ6YCJ5puy55uu55qE5p2l5rqQ5qCH562+ICovCmV4cG9ydCB0eXBlIENhbmRpZGF0ZU9yaWdpbiA9CiAgICB8ICdoaXN0b3J5JwogICAgfCAnZmF2b3JpdGUnCiAgICB8ICdsb2NhbCcKICAgIHwgJ3BsYXlsaXN0JwogICAgfCAndG9wTGlzdCcKICAgIHwgJ3JlY29tbWVuZCc7CgovKiog5o6o6I2Q5YCZ6YCJ5rGg5p2h55uuICovCmV4cG9ydCBpbnRlcmZhY2UgQ2FuZGlkYXRlIHsKICAgIGl0ZW06IE11c2ljSXRlbTsKICAgIG9yaWdpbjogQ2FuZGlkYXRlT3JpZ2luOwogICAgLyoqIOadpeiHquWTquS4quatjOWNlSAvIOamnOWNle+8iOeUqOS6juWFseeOsOWbvuS4juadpea6kOWkmuagt+aAp++8iSAqLwogICAgc291cmNlSWQ/OiBzdHJpbmc7CiAgICAvKiog5qac5Y2V5L2N5qyh5oiW5p2l5rqQ5bqP5Y+377yIMCDotbfvvIzotorlsI/otorpnaDliY3vvIkgKi8KICAgIHJhbms/OiBudW1iZXI7CiAgICAvKiog5Zyo5aSa5bCR5Liq5p2l5rqQ5Lit6YeN5aSN5Ye6546w77yI54Ot5bqm5Luj55CG77yJICovCiAgICBvY2N1cnJlbmNlczogbnVtYmVyOwp9CgovKiog5Y2V5puy5Zyo55So5oi355S75YOP5Lit55qE5p2D6YeNICovCmV4cG9ydCBpbnRlcmZhY2UgUHJvZmlsZUVudHJ5IHsKICAgIGl0ZW06IE11c2ljSXRlbTsKICAgIHdlaWdodDogbnVtYmVyOwogICAgLyoqIOacgOi/keS4gOasoeato+WPjemmiOaXtumXtO+8iOavq+enku+8iSAqLwogICAgbGFzdEF0OiBudW1iZXI7Cn0KCi8qKiDnlKjmiLfnlLvlg4/vvJrlrozlhajnlLHmnKzmnLrmlbDmja7mnoTlu7rvvIzkuI3ogZTnvZHjgIHkuI3kuIrkvKAgKi8KZXhwb3J0IGludGVyZmFjZSBVc2VyUHJvZmlsZSB7CiAgICAvKiog5q2j5Y+N6aaI5puy55uu77yI5Y6G5Y+yIC8g5pS26JePIC8g5pys5Zyw5q2M5Y2VIC8g5a6M5pW05pKt5pS+77yJICovCiAgICBwb3NpdGl2ZTogTWFwPHN0cmluZywgUHJvZmlsZUVudHJ5PjsKICAgIC8qKiDmrYzmiYvmnYPph43vvIjmraPlj43ppojmsYfmgLvlh4/ljrvot7Pov4fmg6nnvZrvvIkgKi8KICAgIGFydGlzdFdlaWdodHM6IE1hcDxzdHJpbmcsIG51bWJlcj47CiAgICAvKiog5LiT6L6R5p2D6YeNICovCiAgICBhbGJ1bVdlaWdodHM6IE1hcDxzdHJpbmcsIG51bWJlcj47CiAgICAvKiog5Lya6K+d5YiH5YiG77ya55u46YK7IDMwIOWIhumSn+WGheaSreaUvueahOabsuW9kuS4uuS4gOasoeWQrOatjOS8muivne+8jG5ld2VzdC1maXJzdCAqLwogICAgc2Vzc2lvbnM6IE11c2ljSXRlbVtdW107CiAgICAvKiog5pyA6L+R5ZCs6L+H55qE5puy55uu77yIbmV3ZXN0LWZpcnN077yM55So5LqO5Lya6K+d5bqP5YiX5omT5YiG77yJICovCiAgICByZWNlbnQ6IE11c2ljSXRlbVtdOwogICAgLyoqIOi3s+i/h+asoeaVsO+8iOaMiSBtZWRpYUtlee+8iSAqLwogICAgc2tpcENvdW50czogTWFwPHN0cmluZywgbnVtYmVyPjsKICAgIC8qKiDot7Pov4fov4fnmoTmrYzmiYvvvIjnlKjkuo7mrYzmiYvnuqfpmY3mnYPvvIkgKi8KICAgIHNraXBwZWRBcnRpc3RzOiBNYXA8c3RyaW5nLCBudW1iZXI+OwogICAgLyoqIOW3suWQrOi/h+eahOabsuebriBrZXnvvIjmjqjojZDnu5Pmnpzpu5jorqTmjpLpmaTvvIzlhrflkK/liqjlgJnpgInkuI3otrPml7blho3mlL7lrr3vvIkgKi8KICAgIGhlYXJkS2V5czogU2V0PHN0cmluZz47CiAgICAvKiog5Y+N6aaI5LqL5Lu25oC75pWwICovCiAgICBmZWVkYmFja0NvdW50OiBudW1iZXI7Cn0KCi8qKiDmjqjojZDnkIbnlLHvvJpVSSDmja7mraTmmL7npLrjgIzlm6DkuLrkvaDlkKzov4figKbjgI3nrYnmlofmoYggKi8KZXhwb3J0IHR5cGUgUmVjb21tZW5kUmVhc29uID0KICAgIHwgJ2NvcGxheScKICAgIHwgJ3NpbWlsYXInCiAgICB8ICdhcnRpc3QnCiAgICB8ICdzZXNzaW9uJwogICAgfCAnZmF2b3JpdGUnCiAgICB8ICdob3QnOwoKLyoqIOaJk+WIhuaLhuino++8jOS+v+S6juiwg+ivleS4jumAj+aYjuWxleekuiAqLwpleHBvcnQgaW50ZXJmYWNlIFNjb3JlQnJlYWtkb3duIHsKICAgIGNmOiBudW1iZXI7CiAgICBjb250ZW50OiBudW1iZXI7CiAgICBzZXNzaW9uOiBudW1iZXI7CiAgICBhZmZpbml0eTogbnVtYmVyOwogICAgcG9wdWxhcml0eTogbnVtYmVyOwogICAgcGVuYWx0eTogbnVtYmVyOwogICAgZGl2ZXJzaXR5OiBudW1iZXI7Cn0KCi8qKiDkuIDmnaHmjqjojZDnu5PmnpwgKi8KZXhwb3J0IGludGVyZmFjZSBSZWNvbW1lbmRhdGlvbiB7CiAgICBpdGVtOiBNdXNpY0l0ZW07CiAgICBzY29yZTogbnVtYmVyOwogICAgcmVhc29uOiBSZWNvbW1lbmRSZWFzb247CiAgICAvKiog6Kem5Y+R5pys5p2h5o6o6I2Q55qE6ZSa54K55q2M5ZCN77yI5aaC44CM5Zug5Li65L2g5ZCs6L+H44CK5LiD6YeM6aaZ44CL44CN77yJICovCiAgICBhbmNob3I/OiBzdHJpbmc7CiAgICBicmVha2Rvd246IFNjb3JlQnJlYWtkb3duOwp9CgovKiog5o6o6I2Q55Sf5oiQ57uT5p6c55qE57yT5a2Y5b+r54WnICovCmV4cG9ydCBpbnRlcmZhY2UgUmVjb21tZW5kU25hcHNob3QgewogICAgaXRlbXM6IFJlY29tbWVuZGF0aW9uW107CiAgICBnZW5lcmF0ZWRBdDogbnVtYmVyOwogICAgY2FuZGlkYXRlQ291bnQ6IG51bWJlcjsKICAgIHNvdXJjZUNvdW50OiBudW1iZXI7CiAgICAvKiog5piv5ZCm5Ya35ZCv5Yqo77yI55S75YOP5Li656m677yM5pqC5pe25Y+q6IO95o6o54Ot6Zeo77yJICovCiAgICBjb2xkU3RhcnQ6IGJvb2xlYW47Cn0KCi8qKiDlgJnpgInmipPlj5bnmoTnu5/orqEgKi8KZXhwb3J0IGludGVyZmFjZSBDYW5kaWRhdGVTdGF0cyB7CiAgICBjYW5kaWRhdGVDb3VudDogbnVtYmVyOwogICAgc291cmNlQ291bnQ6IG51bWJlcjsKICAgIC8qKiDlj4LkuI7mipPlj5bnmoTlkK/nlKjmj5Lku7bmlbAgKi8KICAgIHBsdWdpbkNvdW50OiBudW1iZXI7Cn0KCi8qKiDlpJbpg6jkvp3otZbnq6/lj6PvvJrlj6ror7vlj5bnjrDmnIkgY29yZSDljZXkvovvvIzkuI3mlLnmj5Lku7bljY/orq4gKi8KZXhwb3J0IGludGVyZmFjZSBSZWNvbW1lbmREZXBzIHsKICAgIGdldEhpc3RvcnkoKTogcmVhZG9ubHkgTXVzaWNJdGVtW107CiAgICBnZXRGYXZvcml0ZSgpOiByZWFkb25seSBNdXNpY0l0ZW1bXTsKICAgIGdldExvY2FsUGxheWxpc3RzKCk6IHJlYWRvbmx5IHsgaWQ6IHN0cmluZzsgdGl0bGU6IHN0cmluZyB9W107CiAgICBsb2FkTG9jYWxQbGF5bGlzdChpZDogc3RyaW5nKTogUHJvbWlzZTx7IG11c2ljTGlzdDogcmVhZG9ubHkgTXVzaWNJdGVtW10gfSB8IG51bGw+OwogICAgZ2V0RW5hYmxlZFBsdWdpbnMoKTogcmVhZG9ubHkgUGx1Z2luUG9ydFtdOwogICAgc3Vic2NyaWJlUGxheWJhY2tTdGFydGVkKGNiOiAoaXRlbTogTXVzaWNJdGVtKSA9PiB2b2lkKTogKCkgPT4gdm9pZDsKICAgIHN1YnNjcmliZUN1cnJlbnRNdXNpYyhjYjogKGl0ZW06IE11c2ljSXRlbSB8IG51bGwpID0+IHZvaWQpOiAoKSA9PiB2b2lkOwogICAgc3Vic2NyaWJlUGxheWJhY2tTdGF0ZShjYjogKHN0YXRlOiBzdHJpbmcpID0+IHZvaWQpOiAoKSA9PiB2b2lkOwogICAgc3Vic2NyaWJlUHJvZ3Jlc3MoY2I6IChwb3NpdGlvbjogbnVtYmVyLCBkdXJhdGlvbjogbnVtYmVyKSA9PiB2b2lkKTogKCkgPT4gdm9pZDsKICAgIG5vdygpOiBudW1iZXI7Cn0KCi8qKiDku4XmmrTpnLLmjqjojZDlvJXmk47nlKjliLDnmoTmj5Lku7bog73lipsgKi8KZXhwb3J0IGludGVyZmFjZSBQbHVnaW5Qb3J0IHsKICAgIHBsYXRmb3JtOiBzdHJpbmc7CiAgICBzdXBwb3J0ZWRNZXRob2RzOiBSZWFkb25seVNldDxzdHJpbmc+OwogICAgbWV0aG9kczogewogICAgICAgIGdldFRvcExpc3RzKCk6IFByb21pc2U8cmVhZG9ubHkgUGxheWxpc3RHcm91cFtdPjsKICAgICAgICBnZXRUb3BMaXN0RGV0YWlsKGl0ZW06IFBsYXlsaXN0SXRlbUJhc2UsIHBhZ2U6IG51bWJlcik6IFByb21pc2U8ewogICAgICAgICAgICBtdXNpY0xpc3Q/OiBNdXNpY0l0ZW1bXTsKICAgICAgICB9IHwgbnVsbD47CiAgICAgICAgZ2V0UmVjb21tZW5kUGxheWxpc3RUYWdzKCk6IFByb21pc2U8ewogICAgICAgICAgICBwaW5uZWQ/OiB7IGlkOiBzdHJpbmc7IHRpdGxlPzogc3RyaW5nIH1bXTsKICAgICAgICAgICAgZGF0YT86IHsgZGF0YT86IHsgaWQ6IHN0cmluZzsgdGl0bGU/OiBzdHJpbmcgfVtdIH1bXTsKICAgICAgICB9PjsKICAgICAgICBnZXRSZWNvbW1lbmRQbGF5bGlzdHNCeVRhZygKICAgICAgICAgICAgdGFnOiB7IGlkOiBzdHJpbmc7IHRpdGxlPzogc3RyaW5nIH0sCiAgICAgICAgICAgIHBhZ2U/OiBudW1iZXIsCiAgICAgICAgKTogUHJvbWlzZTx7IGRhdGE/OiBQbGF5bGlzdEl0ZW1CYXNlW10gfT47CiAgICAgICAgZ2V0UGxheWxpc3RJbmZvKAogICAgICAgICAgICBpdGVtOiBQbGF5bGlzdEl0ZW1CYXNlLAogICAgICAgICAgICBwYWdlOiBudW1iZXIsCiAgICAgICAgKTogUHJvbWlzZTx7IG11c2ljTGlzdD86IE11c2ljSXRlbVtdIH0gfCBudWxsPjsKICAgIH07Cn0K
+import type { MusicItem, PlaylistGroup, PlaylistItemBase } from '@/types';
+
+/** 播放反馈事件：由播放器事件跟踪器写入，用于负反馈与正反馈加权 */
+export interface FeedbackEvent {
+    /** mediaKey */
+    key: string;
+    kind: 'play' | 'skip';
+    /** 毫秒时间戳 */
+    at: number;
+    /** 实际收听秒数 */
+    seconds: number;
+}
+
+/** 候选曲目的来源标签 */
+export type CandidateOrigin =
+    | 'history'
+    | 'favorite'
+    | 'local'
+    | 'playlist'
+    | 'topList'
+    | 'recommend';
+
+/** 推荐候选池条目 */
+export interface Candidate {
+    item: MusicItem;
+    origin: CandidateOrigin;
+    /** 来自哪个歌单 / 榜单（用于共现图与来源多样性） */
+    sourceId?: string;
+    /** 榜单位次或来源序号（0 起，越小越靠前） */
+    rank?: number;
+    /** 在多少个来源中重复出现（热度代理） */
+    occurrences: number;
+}
+
+/** 单曲在用户画像中的权重 */
+export interface ProfileEntry {
+    item: MusicItem;
+    weight: number;
+    /** 最近一次正反馈时间（毫秒） */
+    lastAt: number;
+}
+
+/** 用户画像：完全由本机数据构建，不联网、不上传 */
+export interface UserProfile {
+    /** 正反馈曲目（历史 / 收藏 / 本地歌单 / 完整播放） */
+    positive: Map<string, ProfileEntry>;
+    /** 歌手权重（正反馈汇总减去跳过惩罚） */
+    artistWeights: Map<string, number>;
+    /** 专辑权重 */
+    albumWeights: Map<string, number>;
+    /** 会话切分：相邻 30 分钟内播放的曲归为一次听歌会话，newest-first */
+    sessions: MusicItem[][];
+    /** 最近听过的曲目（newest-first，用于会话序列打分） */
+    recent: MusicItem[];
+    /** 跳过次数（按 mediaKey） */
+    skipCounts: Map<string, number>;
+    /** 跳过过的歌手（用于歌手级降权） */
+    skippedArtists: Map<string, number>;
+    /** 已听过的曲目 key（推荐结果默认排除，冷启动候选不足时再放宽） */
+    heardKeys: Set<string>;
+    /** 反馈事件总数 */
+    feedbackCount: number;
+}
+
+/** 推荐理由：UI 据此显示「因为你听过…」等文案 */
+export type RecommendReason =
+    | 'coplay'
+    | 'similar'
+    | 'artist'
+    | 'session'
+    | 'favorite'
+    | 'hot';
+
+/** 打分拆解，便于调试与透明展示 */
+export interface ScoreBreakdown {
+    cf: number;
+    content: number;
+    session: number;
+    affinity: number;
+    popularity: number;
+    penalty: number;
+    diversity: number;
+}
+
+/** 一条推荐结果 */
+export interface Recommendation {
+    item: MusicItem;
+    score: number;
+    reason: RecommendReason;
+    /** 触发本条推荐的锚点歌名（如「因为你听过《七里香》」） */
+    anchor?: string;
+    breakdown: ScoreBreakdown;
+}
+
+/** 推荐生成结果的缓存快照 */
+export interface RecommendSnapshot {
+    items: Recommendation[];
+    generatedAt: number;
+    candidateCount: number;
+    sourceCount: number;
+    /** 是否冷启动（画像为空，暂时只能推热门） */
+    coldStart: boolean;
+}
+
+/** 候选抓取的统计 */
+export interface CandidateStats {
+    candidateCount: number;
+    sourceCount: number;
+    /** 参与抓取的启用插件数 */
+    pluginCount: number;
+}
+
+/** 外部依赖端口：只读取现有 core 单例，不改插件协议 */
+export interface RecommendDeps {
+    getHistory(): readonly MusicItem[];
+    getFavorite(): readonly MusicItem[];
+    getLocalPlaylists(): readonly { id: string; title: string }[];
+    loadLocalPlaylist(id: string): Promise<{ musicList: readonly MusicItem[] } | null>;
+    getEnabledPlugins(): readonly PluginPort[];
+    subscribePlaybackStarted(cb: (item: MusicItem) => void): () => void;
+    subscribeCurrentMusic(cb: (item: MusicItem | null) => void): () => void;
+    subscribePlaybackState(cb: (state: string) => void): () => void;
+    subscribeProgress(cb: (position: number, duration: number) => void): () => void;
+    now(): number;
+}
+
+/** 仅暴露推荐引擎用到的插件能力 */
+export interface PluginPort {
+    platform: string;
+    supportedMethods: ReadonlySet<string>;
+    methods: {
+        getTopLists(): Promise<readonly PlaylistGroup[]>;
+        getTopListDetail(item: PlaylistItemBase, page: number): Promise<{
+            musicList?: MusicItem[];
+        } | null>;
+        getRecommendPlaylistTags(): Promise<{
+            pinned?: { id: string; title?: string }[];
+            data?: { data?: { id: string; title?: string }[] }[];
+        }>;
+        getRecommendPlaylistsByTag(
+            tag: { id: string; title?: string },
+            page?: number,
+        ): Promise<{ data?: PlaylistItemBase[] }>;
+        getPlaylistInfo(
+            item: PlaylistItemBase,
+            page: number,
+        ): Promise<{ musicList?: MusicItem[] } | null>;
+    };
+}

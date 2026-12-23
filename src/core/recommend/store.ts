@@ -1,1 +1,122 @@
-aW1wb3J0IHsgZ2V0T2JqZWN0LCBnZXRPckNyZWF0ZU1NS1YsIHNldE9iamVjdCB9IGZyb20gJ0AvaW5mcmEvc3RvcmFnZSc7CgppbXBvcnQgdHlwZSB7IENhbmRpZGF0ZVBvb2wgfSBmcm9tICcuL2NhbmRpZGF0ZXMnOwppbXBvcnQgdHlwZSB7IEZlZWRiYWNrRXZlbnQsIFJlY29tbWVuZFNuYXBzaG90IH0gZnJvbSAnLi90eXBlcyc7CgovKiog54us56uLIE1NS1Ygc3RvcmXvvJrkuI7ljoblj7IgLyDmrYzljZXpmpTnprvvvIzmuIXnkIbmjqjojZDnvJPlrZjkuI3lvbHlk43nlKjmiLfmlbDmja4gKi8KY29uc3QgU1RPUkVfSUQgPSAncmVjb21tZW5kJzsKLyoqIOWPjemmiOS6i+S7tuS/neeVmeS4iumZkCAqLwpjb25zdCBNQVhfRkVFREJBQ0sgPSA1MDA7Ci8qKiDlgJnpgInmsaDnvJPlrZjkuIrpmZAgKi8KY29uc3QgTUFYX0NBQ0hFRF9DQU5ESURBVEVTID0gNDAwOwoKY29uc3QgRkVFREJBQ0tfS0VZID0gJ2ZlZWRiYWNrLnYxJzsKY29uc3QgUE9PTF9LRVkgPSAncG9vbC52MSc7CmNvbnN0IFNOQVBTSE9UX0tFWSA9ICdzbmFwc2hvdC52MSc7CgpleHBvcnQgaW50ZXJmYWNlIFJlY29tbWVuZFN0b3JlIHsKICAgIGdldEZlZWRiYWNrKCk6IHJlYWRvbmx5IEZlZWRiYWNrRXZlbnRbXTsKICAgIGFkZEZlZWRiYWNrKGV2ZW50OiBGZWVkYmFja0V2ZW50KTogdm9pZDsKICAgIGdldFBvb2woKTogQ2FuZGlkYXRlUG9vbCB8IG51bGw7CiAgICBzZXRQb29sKHBvb2w6IENhbmRpZGF0ZVBvb2wpOiB2b2lkOwogICAgZ2V0U25hcHNob3QoKTogUmVjb21tZW5kU25hcHNob3QgfCBudWxsOwogICAgc2V0U25hcHNob3Qoc25hcHNob3Q6IFJlY29tbWVuZFNuYXBzaG90KTogdm9pZDsKICAgIGNsZWFyQ2FjaGUoKTogdm9pZDsKICAgIHN1YnNjcmliZShjYjogKCkgPT4gdm9pZCk6ICgpID0+IHZvaWQ7Cn0KCmZ1bmN0aW9uIGlzRmVlZGJhY2tFdmVudCh2YWx1ZTogdW5rbm93bik6IHZhbHVlIGlzIEZlZWRiYWNrRXZlbnQgewogICAgaWYgKHR5cGVvZiB2YWx1ZSAhPT0gJ29iamVjdCcgfHwgdmFsdWUgPT09IG51bGwpIHsKICAgICAgICByZXR1cm4gZmFsc2U7CiAgICB9CiAgICBjb25zdCBlID0gdmFsdWUgYXMgUmVjb3JkPHN0cmluZywgdW5rbm93bj47CiAgICByZXR1cm4gKAogICAgICAgIHR5cGVvZiBlLmtleSA9PT0gJ3N0cmluZycgJiYKICAgICAgICAoZS5raW5kID09PSAncGxheScgfHwgZS5raW5kID09PSAnc2tpcCcpICYmCiAgICAgICAgdHlwZW9mIGUuYXQgPT09ICdudW1iZXInICYmCiAgICAgICAgdHlwZW9mIGUuc2Vjb25kcyA9PT0gJ251bWJlcicKICAgICk7Cn0KCi8qKiBiZXN0LWVmZm9ydCDmjIHkuYXljJbvvJror7vlhpnnm5jlpLHotKXpgIDljJbkuLrlhoXlrZjmgIHvvIznu53kuI3lvbHlk43mkq3mlL4gKi8KZXhwb3J0IGZ1bmN0aW9uIGNyZWF0ZVJlY29tbWVuZFN0b3JlKCk6IFJlY29tbWVuZFN0b3JlIHsKICAgIGNvbnN0IG1ta3YgPSBnZXRPckNyZWF0ZU1NS1YoU1RPUkVfSUQpOwogICAgY29uc3QgbGlzdGVuZXJzID0gbmV3IFNldDwoKSA9PiB2b2lkPigpOwogICAgbGV0IGZlZWRiYWNrOiBGZWVkYmFja0V2ZW50W10gPSBbXTsKICAgIGxldCBwb29sOiBDYW5kaWRhdGVQb29sIHwgbnVsbCA9IG51bGw7CiAgICBsZXQgc25hcHNob3Q6IFJlY29tbWVuZFNuYXBzaG90IHwgbnVsbCA9IG51bGw7CgogICAgdHJ5IHsKICAgICAgICBjb25zdCByYXcgPSBnZXRPYmplY3Q8dW5rbm93bj4obW1rdiwgRkVFREJBQ0tfS0VZKTsKICAgICAgICBpZiAoQXJyYXkuaXNBcnJheShyYXcpKSB7CiAgICAgICAgICAgIGZlZWRiYWNrID0gcmF3LmZpbHRlcihpc0ZlZWRiYWNrRXZlbnQpLnNsaWNlKC1NQVhfRkVFREJBQ0spOwogICAgICAgIH0KICAgICAgICBwb29sID0gZ2V0T2JqZWN0PENhbmRpZGF0ZVBvb2w+KG1ta3YsIFBPT0xfS0VZKSA/PyBudWxsOwogICAgICAgIHNuYXBzaG90ID0gZ2V0T2JqZWN0PFJlY29tbWVuZFNuYXBzaG90PihtbWt2LCBTTkFQU0hPVF9LRVkpID8/IG51bGw7CiAgICB9IGNhdGNoIHsKICAgICAgICAvLyDmjZ/lnY/miJbkuI3lj6/or7vml7bku47nqbrmgIHotbfmraUKICAgIH0KCiAgICBjb25zdCBub3RpZnkgPSAoKSA9PiB7CiAgICAgICAgbGlzdGVuZXJzLmZvckVhY2goY2IgPT4gewogICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgICAgY2IoKTsKICAgICAgICAgICAgfSBjYXRjaCB7CiAgICAgICAgICAgICAgICAvLyDljZXkuKrorqLpmIXogIXlvILluLjkuI3lvbHlk43lhbblroPorqLpmIXogIUKICAgICAgICAgICAgfQogICAgICAgIH0pOwogICAgfTsKCiAgICByZXR1cm4gewogICAgICAgIGdldEZlZWRiYWNrOiAoKSA9PiBmZWVkYmFjaywKICAgICAgICBhZGRGZWVkYmFjayhldmVudCkgewogICAgICAgICAgICBpZiAoIWlzRmVlZGJhY2tFdmVudChldmVudCkpIHsKICAgICAgICAgICAgICAgIHJldHVybjsKICAgICAgICAgICAgfQogICAgICAgICAgICBmZWVkYmFjayA9IFsuLi5mZWVkYmFjaywgZXZlbnRdLnNsaWNlKC1NQVhfRkVFREJBQ0spOwogICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgICAgc2V0T2JqZWN0KG1ta3YsIEZFRURCQUNLX0tFWSwgZmVlZGJhY2spOwogICAgICAgICAgICB9IGNhdGNoIHsKICAgICAgICAgICAgICAgIC8vIOS7heWGheWtmAogICAgICAgICAgICB9CiAgICAgICAgICAgIG5vdGlmeSgpOwogICAgICAgIH0sCiAgICAgICAgZ2V0UG9vbDogKCkgPT4gcG9vbCwKICAgICAgICBzZXRQb29sKG5leHQpIHsKICAgICAgICAgICAgcG9vbCA9IHsKICAgICAgICAgICAgICAgIC4uLm5leHQsCiAgICAgICAgICAgICAgICBjYW5kaWRhdGVzOiBuZXh0LmNhbmRpZGF0ZXMuc2xpY2UoMCwgTUFYX0NBQ0hFRF9DQU5ESURBVEVTKSwKICAgICAgICAgICAgfTsKICAgICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgICAgIHNldE9iamVjdChtbWt2LCBQT09MX0tFWSwgcG9vbCk7CiAgICAgICAgICAgIH0gY2F0Y2ggewogICAgICAgICAgICAgICAgLy8g5LuF5YaF5a2YCiAgICAgICAgICAgIH0KICAgICAgICB9LAogICAgICAgIGdldFNuYXBzaG90OiAoKSA9PiBzbmFwc2hvdCwKICAgICAgICBzZXRTbmFwc2hvdChuZXh0KSB7CiAgICAgICAgICAgIHNuYXBzaG90ID0gbmV4dDsKICAgICAgICAgICAgdHJ5IHsKICAgICAgICAgICAgICAgIHNldE9iamVjdChtbWt2LCBTTkFQU0hPVF9LRVksIHNuYXBzaG90KTsKICAgICAgICAgICAgfSBjYXRjaCB7CiAgICAgICAgICAgICAgICAvLyDku4XlhoXlrZgKICAgICAgICAgICAgfQogICAgICAgICAgICBub3RpZnkoKTsKICAgICAgICB9LAogICAgICAgIGNsZWFyQ2FjaGUoKSB7CiAgICAgICAgICAgIHBvb2wgPSBudWxsOwogICAgICAgICAgICBzbmFwc2hvdCA9IG51bGw7CiAgICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgICAgICBtbWt2LnJlbW92ZShQT09MX0tFWSk7CiAgICAgICAgICAgICAgICBtbWt2LnJlbW92ZShTTkFQU0hPVF9LRVkpOwogICAgICAgICAgICB9IGNhdGNoIHsKICAgICAgICAgICAgICAgIC8vIOS7heWGheWtmAogICAgICAgICAgICB9CiAgICAgICAgICAgIG5vdGlmeSgpOwogICAgICAgIH0sCiAgICAgICAgc3Vic2NyaWJlKGNiKSB7CiAgICAgICAgICAgIGxpc3RlbmVycy5hZGQoY2IpOwogICAgICAgICAgICByZXR1cm4gKCkgPT4gbGlzdGVuZXJzLmRlbGV0ZShjYik7CiAgICAgICAgfSwKICAgIH07Cn0K
+import { getObject, getOrCreateMMKV, setObject } from '@/infra/storage';
+
+import type { CandidatePool } from './candidates';
+import type { FeedbackEvent, RecommendSnapshot } from './types';
+
+/** 独立 MMKV store：与历史 / 歌单隔离，清理推荐缓存不影响用户数据 */
+const STORE_ID = 'recommend';
+/** 反馈事件保留上限 */
+const MAX_FEEDBACK = 500;
+/** 候选池缓存上限 */
+const MAX_CACHED_CANDIDATES = 400;
+
+const FEEDBACK_KEY = 'feedback.v1';
+const POOL_KEY = 'pool.v1';
+const SNAPSHOT_KEY = 'snapshot.v1';
+
+export interface RecommendStore {
+    getFeedback(): readonly FeedbackEvent[];
+    addFeedback(event: FeedbackEvent): void;
+    getPool(): CandidatePool | null;
+    setPool(pool: CandidatePool): void;
+    getSnapshot(): RecommendSnapshot | null;
+    setSnapshot(snapshot: RecommendSnapshot): void;
+    clearCache(): void;
+    subscribe(cb: () => void): () => void;
+}
+
+function isFeedbackEvent(value: unknown): value is FeedbackEvent {
+    if (typeof value !== 'object' || value === null) {
+        return false;
+    }
+    const e = value as Record<string, unknown>;
+    return (
+        typeof e.key === 'string' &&
+        (e.kind === 'play' || e.kind === 'skip') &&
+        typeof e.at === 'number' &&
+        typeof e.seconds === 'number'
+    );
+}
+
+/** best-effort 持久化：读写盘失败退化为内存态，绝不影响播放 */
+export function createRecommendStore(): RecommendStore {
+    const mmkv = getOrCreateMMKV(STORE_ID);
+    const listeners = new Set<() => void>();
+    let feedback: FeedbackEvent[] = [];
+    let pool: CandidatePool | null = null;
+    let snapshot: RecommendSnapshot | null = null;
+
+    try {
+        const raw = getObject<unknown>(mmkv, FEEDBACK_KEY);
+        if (Array.isArray(raw)) {
+            feedback = raw.filter(isFeedbackEvent).slice(-MAX_FEEDBACK);
+        }
+        pool = getObject<CandidatePool>(mmkv, POOL_KEY) ?? null;
+        snapshot = getObject<RecommendSnapshot>(mmkv, SNAPSHOT_KEY) ?? null;
+    } catch {
+        // 损坏或不可读时从空态起步
+    }
+
+    const notify = () => {
+        listeners.forEach(cb => {
+            try {
+                cb();
+            } catch {
+                // 单个订阅者异常不影响其它订阅者
+            }
+        });
+    };
+
+    return {
+        getFeedback: () => feedback,
+        addFeedback(event) {
+            if (!isFeedbackEvent(event)) {
+                return;
+            }
+            feedback = [...feedback, event].slice(-MAX_FEEDBACK);
+            try {
+                setObject(mmkv, FEEDBACK_KEY, feedback);
+            } catch {
+                // 仅内存
+            }
+            notify();
+        },
+        getPool: () => pool,
+        setPool(next) {
+            pool = {
+                ...next,
+                candidates: next.candidates.slice(0, MAX_CACHED_CANDIDATES),
+            };
+            try {
+                setObject(mmkv, POOL_KEY, pool);
+            } catch {
+                // 仅内存
+            }
+        },
+        getSnapshot: () => snapshot,
+        setSnapshot(next) {
+            snapshot = next;
+            try {
+                setObject(mmkv, SNAPSHOT_KEY, snapshot);
+            } catch {
+                // 仅内存
+            }
+            notify();
+        },
+        clearCache() {
+            pool = null;
+            snapshot = null;
+            try {
+                mmkv.remove(POOL_KEY);
+                mmkv.remove(SNAPSHOT_KEY);
+            } catch {
+                // 仅内存
+            }
+            notify();
+        },
+        subscribe(cb) {
+            listeners.add(cb);
+            return () => listeners.delete(cb);
+        },
+    };
+}

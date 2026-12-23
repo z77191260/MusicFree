@@ -1,1 +1,147 @@
-aW1wb3J0IHsgbWVkaWFLZXkgfSBmcm9tICdAL3V0aWxzL21lZGlhJzsKCmltcG9ydCB7IGRlY2F5IH0gZnJvbSAnLi9wcm9maWxlJzsKCmltcG9ydCB0eXBlIHsgTXVzaWNJdGVtIH0gZnJvbSAnQC90eXBlcyc7CgovKiog5Lya6K+d5YaF5YWx546w55qE5pyA5aSn56qX5Y+j6Led56a777yI55u46YK7IDYg6aaW5Lul5YaF77yJICovCmNvbnN0IFNFU1NJT05fV0lORE9XID0gNjsKLyoqIOWNleS4quatjOWNleWPguS4juWFseeOsOW7uuaooeeahOacgOWkp+absuebruaVsO+8iOmYsuatoiBPKG7Csikg54iG54K477yJICovCmNvbnN0IE1BWF9QTEFZTElTVF9JVEVNUyA9IDQwOwovKiog5LiA6aaW5q2M5pyA5aSa5L+d55WZ5aSa5bCR5Liq5by66YK75bGFICovCmNvbnN0IE1BWF9ORUlHSEJPUlMgPSA2MDsKCi8qKiDln7rkuo7mnKzmnLrlkKzmrYzkvJror53kuI7mrYzljZXnmoQgSXRlbUNGIOWFseeOsOWbviAqLwpleHBvcnQgaW50ZXJmYWNlIENvcGxheUdyYXBoIHsKICAgIC8qKiDlvZLkuIDljJblhbHnjrDnm7jkvLzluqYgWzAsMV0gKi8KICAgIHNpbWlsYXJpdHkoYUtleTogc3RyaW5nLCBiS2V5OiBzdHJpbmcpOiBudW1iZXI7CiAgICAvKiog5p+Q5puy55qE5by66YK75bGF77yI5oyJ55u45Ly85bqm6ZmN5bqP77yJICovCiAgICBuZWlnaGJvcnMoa2V5OiBzdHJpbmcpOiByZWFkb25seSAocmVhZG9ubHkgW3N0cmluZywgbnVtYmVyXSlbXTsKICAgIC8qKiDlj4LkuI7lu7rmqKHnmoTmm7Lnm67mlbAgKi8KICAgIHJlYWRvbmx5IHNpemU6IG51bWJlcjsKfQoKLyoqCiAqIOaehOW7uiBJdGVtQ0Yg5YWx546w5Zu+CiAqCiAqIOS8muivneWFseeOsOadg+mHjemrmO+8iOeUqOaIt+i/nue7reWQrCA9IOaYjuehruWFs+iBlO+8ie+8jOatjOWNleWFseeOsOadg+mHjeS9ju+8iOWQjOS4gOatjOWNleWPr+iDveaYr+e8lui+keaLvOebmO+8ie+8mwogKiDot53nprvotorov5HoobDlh4/otorlsJHvvJvmnIDnu4jnlKjkvZnlvKblvZLkuIDljJbmtojpmaTjgIzng63pl6jmm7LlkozosIHpg73lhbHnjrDjgI3nmoTlgY/lt64KICovCmV4cG9ydCBmdW5jdGlvbiBidWlsZENvcGxheUdyYXBoKGlucHV0OiB7CiAgICBzZXNzaW9uczogcmVhZG9ubHkgKHJlYWRvbmx5IE11c2ljSXRlbVtdKVtdOwogICAgcGxheWxpc3RzOiByZWFkb25seSAocmVhZG9ubHkgTXVzaWNJdGVtW10pW107CiAgICBub3c6IG51bWJlcjsKfSk6IENvcGxheUdyYXBoIHsKICAgIGNvbnN0IGNvID0gbmV3IE1hcDxzdHJpbmcsIE1hcDxzdHJpbmcsIG51bWJlcj4+KCk7CiAgICBjb25zdCBkZWcgPSBuZXcgTWFwPHN0cmluZywgbnVtYmVyPigpOwoKICAgIGNvbnN0IGFkZEVkZ2UgPSAoYTogc3RyaW5nLCBiOiBzdHJpbmcsIHc6IG51bWJlcikgPT4gewogICAgICAgIGlmIChhID09PSBiIHx8IHcgPD0gMCkgewogICAgICAgICAgICByZXR1cm47CiAgICAgICAgfQogICAgICAgIGxldCByb3dBID0gY28uZ2V0KGEpOwogICAgICAgIGlmICghcm93QSkgewogICAgICAgICAgICByb3dBID0gbmV3IE1hcCgpOwogICAgICAgICAgICBjby5zZXQoYSwgcm93QSk7CiAgICAgICAgfQogICAgICAgIHJvd0Euc2V0KGIsIChyb3dBLmdldChiKSA/PyAwKSArIHcpOwogICAgICAgIGxldCByb3dCID0gY28uZ2V0KGIpOwogICAgICAgIGlmICghcm93QikgewogICAgICAgICAgICByb3dCID0gbmV3IE1hcCgpOwogICAgICAgICAgICBjby5zZXQoYiwgcm93Qik7CiAgICAgICAgfQogICAgICAgIHJvd0Iuc2V0KGEsIChyb3dCLmdldChhKSA/PyAwKSArIHcpOwogICAgICAgIGRlZy5zZXQoYSwgKGRlZy5nZXQoYSkgPz8gMCkgKyB3KTsKICAgICAgICBkZWcuc2V0KGIsIChkZWcuZ2V0KGIpID8/IDApICsgdyk7CiAgICB9OwoKICAgIC8vIOS8muivneWFseeOsO+8muW4puaXtumXtOihsOWHj+S4jui3neemu+ihsOWHjwogICAgZm9yIChjb25zdCBzZXNzaW9uIG9mIGlucHV0LnNlc3Npb25zKSB7CiAgICAgICAgY29uc3QgbGlzdCA9IHNlc3Npb24uc2xpY2UoMCwgTUFYX1BMQVlMSVNUX0lURU1TKTsKICAgICAgICBjb25zdCBsYXN0QXQgPSB0eXBlb2YgbGlzdFswXT8ucGxheWVkQXQgPT09ICdudW1iZXInCiAgICAgICAgICAgID8gbGlzdFswXS5wbGF5ZWRBdAogICAgICAgICAgICA6IGlucHV0Lm5vdzsKICAgICAgICBjb25zdCB0aW1lVyA9IGRlY2F5KGlucHV0Lm5vdyAtIGxhc3RBdCwgMjEpOwogICAgICAgIGZvciAobGV0IGkgPSAwOyBpIDwgbGlzdC5sZW5ndGg7IGkrKykgewogICAgICAgICAgICBjb25zdCBhSXRlbSA9IGxpc3RbaV07CiAgICAgICAgICAgIGlmICghYUl0ZW0pIHsKICAgICAgICAgICAgICAgIGNvbnRpbnVlOwogICAgICAgICAgICB9CiAgICAgICAgICAgIGNvbnN0IGEgPSBtZWRpYUtleShhSXRlbSk7CiAgICAgICAgICAgIGNvbnN0IGVuZCA9IE1hdGgubWluKGxpc3QubGVuZ3RoLCBpICsgMSArIFNFU1NJT05fV0lORE9XKTsKICAgICAgICAgICAgZm9yIChsZXQgaiA9IGkgKyAxOyBqIDwgZW5kOyBqKyspIHsKICAgICAgICAgICAgICAgIGNvbnN0IGJJdGVtID0gbGlzdFtqXTsKICAgICAgICAgICAgICAgIGlmICghYkl0ZW0pIHsKICAgICAgICAgICAgICAgICAgICBjb250aW51ZTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGNvbnN0IGIgPSBtZWRpYUtleShiSXRlbSk7CiAgICAgICAgICAgICAgICBjb25zdCBkaXN0YW5jZVcgPSAxIC8gKDEgKyAoaiAtIGkgLSAxKSAqIDAuNSk7CiAgICAgICAgICAgICAgICBhZGRFZGdlKGEsIGIsIHRpbWVXICogZGlzdGFuY2VXKTsKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KCiAgICAvLyDmrYzljZXlhbHnjrDvvJrmnKzlnLDmrYzljZUgLyDmlLbol4/mrYzljZUgLyDmppzljZXmm7Lnm67liJfooagKICAgIGZvciAoY29uc3QgcGxheWxpc3Qgb2YgaW5wdXQucGxheWxpc3RzKSB7CiAgICAgICAgY29uc3QgbGlzdCA9IHBsYXlsaXN0LnNsaWNlKDAsIE1BWF9QTEFZTElTVF9JVEVNUyk7CiAgICAgICAgaWYgKGxpc3QubGVuZ3RoIDwgMikgewogICAgICAgICAgICBjb250aW51ZTsKICAgICAgICB9CiAgICAgICAgY29uc3QgdyA9IDAuNDUgLyBNYXRoLnNxcnQobGlzdC5sZW5ndGgpOwogICAgICAgIGZvciAobGV0IGkgPSAwOyBpIDwgbGlzdC5sZW5ndGg7IGkrKykgewogICAgICAgICAgICBjb25zdCBhSXRlbSA9IGxpc3RbaV07CiAgICAgICAgICAgIGlmICghYUl0ZW0pIHsKICAgICAgICAgICAgICAgIGNvbnRpbnVlOwogICAgICAgICAgICB9CiAgICAgICAgICAgIGNvbnN0IGEgPSBtZWRpYUtleShhSXRlbSk7CiAgICAgICAgICAgIGZvciAobGV0IGogPSBpICsgMTsgaiA8IGxpc3QubGVuZ3RoOyBqKyspIHsKICAgICAgICAgICAgICAgIGNvbnN0IGJJdGVtID0gbGlzdFtqXTsKICAgICAgICAgICAgICAgIGlmIChiSXRlbSkgewogICAgICAgICAgICAgICAgICAgIGFkZEVkZ2UoYSwgbWVkaWFLZXkoYkl0ZW0pLCB3KTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KCiAgICBjb25zdCBuZWlnaGJvckNhY2hlID0gbmV3IE1hcDxzdHJpbmcsIHJlYWRvbmx5IChyZWFkb25seSBbc3RyaW5nLCBudW1iZXJdKVtdPigpOwoKICAgIHJldHVybiB7CiAgICAgICAgZ2V0IHNpemUoKSB7CiAgICAgICAgICAgIHJldHVybiBjby5zaXplOwogICAgICAgIH0sCiAgICAgICAgc2ltaWxhcml0eShhS2V5OiBzdHJpbmcsIGJLZXk6IHN0cmluZyk6IG51bWJlciB7CiAgICAgICAgICAgIGNvbnN0IHcgPSBjby5nZXQoYUtleSk/LmdldChiS2V5KTsKICAgICAgICAgICAgaWYgKCF3KSB7CiAgICAgICAgICAgICAgICByZXR1cm4gMDsKICAgICAgICAgICAgfQogICAgICAgICAgICBjb25zdCBkYSA9IGRlZy5nZXQoYUtleSkgPz8gMDsKICAgICAgICAgICAgY29uc3QgZGIgPSBkZWcuZ2V0KGJLZXkpID8/IDA7CiAgICAgICAgICAgIGlmIChkYSA8PSAwIHx8IGRiIDw9IDApIHsKICAgICAgICAgICAgICAgIHJldHVybiAwOwogICAgICAgICAgICB9CiAgICAgICAgICAgIHJldHVybiBNYXRoLm1pbigxLCB3IC8gTWF0aC5zcXJ0KGRhICogZGIpKTsKICAgICAgICB9LAogICAgICAgIG5laWdoYm9ycyhrZXk6IHN0cmluZyk6IHJlYWRvbmx5IChyZWFkb25seSBbc3RyaW5nLCBudW1iZXJdKVtdIHsKICAgICAgICAgICAgY29uc3QgY2FjaGVkID0gbmVpZ2hib3JDYWNoZS5nZXQoa2V5KTsKICAgICAgICAgICAgaWYgKGNhY2hlZCkgewogICAgICAgICAgICAgICAgcmV0dXJuIGNhY2hlZDsKICAgICAgICAgICAgfQogICAgICAgICAgICBjb25zdCByb3cgPSBjby5nZXQoa2V5KTsKICAgICAgICAgICAgaWYgKCFyb3cpIHsKICAgICAgICAgICAgICAgIHJldHVybiBbXTsKICAgICAgICAgICAgfQogICAgICAgICAgICBjb25zdCBkYSA9IGRlZy5nZXQoa2V5KSA/PyAwOwogICAgICAgICAgICBjb25zdCBvdXQ6IFtzdHJpbmcsIG51bWJlcl1bXSA9IFtdOwogICAgICAgICAgICBmb3IgKGNvbnN0IFtvdGhlciwgd10gb2Ygcm93KSB7CiAgICAgICAgICAgICAgICBjb25zdCBkYiA9IGRlZy5nZXQob3RoZXIpID8/IDA7CiAgICAgICAgICAgICAgICBpZiAoZGEgPiAwICYmIGRiID4gMCkgewogICAgICAgICAgICAgICAgICAgIG91dC5wdXNoKFtvdGhlciwgTWF0aC5taW4oMSwgdyAvIE1hdGguc3FydChkYSAqIGRiKSldKTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgICAgICBvdXQuc29ydCgoYSwgYikgPT4gYlsxXSAtIGFbMV0pOwogICAgICAgICAgICBjb25zdCByZXN1bHQgPSBvdXQuc2xpY2UoMCwgTUFYX05FSUdIQk9SUyk7CiAgICAgICAgICAgIG5laWdoYm9yQ2FjaGUuc2V0KGtleSwgcmVzdWx0KTsKICAgICAgICAgICAgcmV0dXJuIHJlc3VsdDsKICAgICAgICB9LAogICAgfTsKfQo=
+import { mediaKey } from '@/utils/media';
+
+import { decay } from './profile';
+
+import type { MusicItem } from '@/types';
+
+/** 会话内共现的最大窗口距离（相邻 6 首以内） */
+const SESSION_WINDOW = 6;
+/** 单个歌单参与共现建模的最大曲目数（防止 O(n²) 爆炸） */
+const MAX_PLAYLIST_ITEMS = 40;
+/** 一首歌最多保留多少个强邻居 */
+const MAX_NEIGHBORS = 60;
+
+/** 基于本机听歌会话与歌单的 ItemCF 共现图 */
+export interface CoplayGraph {
+    /** 归一化共现相似度 [0,1] */
+    similarity(aKey: string, bKey: string): number;
+    /** 某曲的强邻居（按相似度降序） */
+    neighbors(key: string): readonly (readonly [string, number])[];
+    /** 参与建模的曲目数 */
+    readonly size: number;
+}
+
+/**
+ * 构建 ItemCF 共现图
+ *
+ * 会话共现权重高（用户连续听 = 明确关联），歌单共现权重低（同一歌单可能是编辑拼盘）；
+ * 距离越近衰减越少；最终用余弦归一化消除「热门曲和谁都共现」的偏差
+ */
+export function buildCoplayGraph(input: {
+    sessions: readonly (readonly MusicItem[])[];
+    playlists: readonly (readonly MusicItem[])[];
+    now: number;
+}): CoplayGraph {
+    const co = new Map<string, Map<string, number>>();
+    const deg = new Map<string, number>();
+
+    const addEdge = (a: string, b: string, w: number) => {
+        if (a === b || w <= 0) {
+            return;
+        }
+        let rowA = co.get(a);
+        if (!rowA) {
+            rowA = new Map();
+            co.set(a, rowA);
+        }
+        rowA.set(b, (rowA.get(b) ?? 0) + w);
+        let rowB = co.get(b);
+        if (!rowB) {
+            rowB = new Map();
+            co.set(b, rowB);
+        }
+        rowB.set(a, (rowB.get(a) ?? 0) + w);
+        deg.set(a, (deg.get(a) ?? 0) + w);
+        deg.set(b, (deg.get(b) ?? 0) + w);
+    };
+
+    // 会话共现：带时间衰减与距离衰减
+    for (const session of input.sessions) {
+        const list = session.slice(0, MAX_PLAYLIST_ITEMS);
+        const lastAt = typeof list[0]?.playedAt === 'number'
+            ? list[0].playedAt
+            : input.now;
+        const timeW = decay(input.now - lastAt, 21);
+        for (let i = 0; i < list.length; i++) {
+            const aItem = list[i];
+            if (!aItem) {
+                continue;
+            }
+            const a = mediaKey(aItem);
+            const end = Math.min(list.length, i + 1 + SESSION_WINDOW);
+            for (let j = i + 1; j < end; j++) {
+                const bItem = list[j];
+                if (!bItem) {
+                    continue;
+                }
+                const b = mediaKey(bItem);
+                const distanceW = 1 / (1 + (j - i - 1) * 0.5);
+                addEdge(a, b, timeW * distanceW);
+            }
+        }
+    }
+
+    // 歌单共现：本地歌单 / 收藏歌单 / 榜单曲目列表
+    for (const playlist of input.playlists) {
+        const list = playlist.slice(0, MAX_PLAYLIST_ITEMS);
+        if (list.length < 2) {
+            continue;
+        }
+        const w = 0.45 / Math.sqrt(list.length);
+        for (let i = 0; i < list.length; i++) {
+            const aItem = list[i];
+            if (!aItem) {
+                continue;
+            }
+            const a = mediaKey(aItem);
+            for (let j = i + 1; j < list.length; j++) {
+                const bItem = list[j];
+                if (bItem) {
+                    addEdge(a, mediaKey(bItem), w);
+                }
+            }
+        }
+    }
+
+    const neighborCache = new Map<string, readonly (readonly [string, number])[]>();
+
+    return {
+        get size() {
+            return co.size;
+        },
+        similarity(aKey: string, bKey: string): number {
+            const w = co.get(aKey)?.get(bKey);
+            if (!w) {
+                return 0;
+            }
+            const da = deg.get(aKey) ?? 0;
+            const db = deg.get(bKey) ?? 0;
+            if (da <= 0 || db <= 0) {
+                return 0;
+            }
+            return Math.min(1, w / Math.sqrt(da * db));
+        },
+        neighbors(key: string): readonly (readonly [string, number])[] {
+            const cached = neighborCache.get(key);
+            if (cached) {
+                return cached;
+            }
+            const row = co.get(key);
+            if (!row) {
+                return [];
+            }
+            const da = deg.get(key) ?? 0;
+            const out: [string, number][] = [];
+            for (const [other, w] of row) {
+                const db = deg.get(other) ?? 0;
+                if (da > 0 && db > 0) {
+                    out.push([other, Math.min(1, w / Math.sqrt(da * db))]);
+                }
+            }
+            out.sort((a, b) => b[1] - a[1]);
+            const result = out.slice(0, MAX_NEIGHBORS);
+            neighborCache.set(key, result);
+            return result;
+        },
+    };
+}

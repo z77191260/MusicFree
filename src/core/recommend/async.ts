@@ -1,1 +1,16 @@
-LyoqIOe7meWNleasoeaPkuS7tuivt+axguWKoOi2heaXtu+8jOmBv+WFjeafkOS4quaFoua6kOaLluatu+aVtOasoeaOqOiNkOeUn+aIkCAqLwpleHBvcnQgZnVuY3Rpb24gd2l0aFRpbWVvdXQ8VD4ocHJvbWlzZTogUHJvbWlzZTxUPiwgbXM6IG51bWJlcik6IFByb21pc2U8VD4gewogICAgcmV0dXJuIG5ldyBQcm9taXNlPFQ+KChyZXNvbHZlLCByZWplY3QpID0+IHsKICAgICAgICBjb25zdCB0aW1lciA9IHNldFRpbWVvdXQoKCkgPT4gcmVqZWN0KG5ldyBFcnJvcigndGltZW91dCcpKSwgbXMpOwogICAgICAgIHByb21pc2UudGhlbigKICAgICAgICAgICAgdmFsdWUgPT4gewogICAgICAgICAgICAgICAgY2xlYXJUaW1lb3V0KHRpbWVyKTsKICAgICAgICAgICAgICAgIHJlc29sdmUodmFsdWUpOwogICAgICAgICAgICB9LAogICAgICAgICAgICBlcnIgPT4gewogICAgICAgICAgICAgICAgY2xlYXJUaW1lb3V0KHRpbWVyKTsKICAgICAgICAgICAgICAgIHJlamVjdChlcnIpOwogICAgICAgICAgICB9LAogICAgICAgICk7CiAgICB9KTsKfQo=
+/** 给单次插件请求加超时，避免某个慢源拖死整次推荐生成 */
+export function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('timeout')), ms);
+        promise.then(
+            value => {
+                clearTimeout(timer);
+                resolve(value);
+            },
+            err => {
+                clearTimeout(timer);
+                reject(err);
+            },
+        );
+    });
+}

@@ -1,1 +1,260 @@
-aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VDYWxsYmFjaywgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCc7CgppbXBvcnQgeyBjb2xsZWN0Q2FuZGlkYXRlcywgaXNQb29sRnJlc2gsIHR5cGUgQ2FuZGlkYXRlUG9vbCB9IGZyb20gJy4vY2FuZGlkYXRlcyc7CmltcG9ydCB7IGdlbmVyYXRlUmFua2luZ3MsIHByb2ZpbGVGcm9tIH0gZnJvbSAnLi9lbmdpbmUnOwppbXBvcnQgeyBidWlsZFByb2ZpbGUgfSBmcm9tICcuL3Byb2ZpbGUnOwppbXBvcnQgeyBjcmVhdGVSZWNvbW1lbmRTdG9yZSB9IGZyb20gJy4vc3RvcmUnOwppbXBvcnQgeyBhdHRhY2hGZWVkYmFja1RyYWNrZXIgfSBmcm9tICcuL3RyYWNrZXInOwoKaW1wb3J0IHR5cGUgeyBSZWNvbW1lbmREZXBzLCBSZWNvbW1lbmRTbmFwc2hvdCB9IGZyb20gJy4vdHlwZXMnOwoKLyoqIOaOqOiNkOW/q+eFp+acieaViOacn++8iDIg5bCP5pe277yM5oiW5Y+N6aaI5LqL5Lu25Ye6546w5ZCO5qCH6K6w6L+H5pyf77yJICovCmNvbnN0IFNOQVBTSE9UX1RUTF9NUyA9IDIgKiA2MCAqIDYwICogMTAwMDsKLyoqIOi+k+WHuuadoeaVsCAqLwpjb25zdCBSRVNVTFRfTElNSVQgPSA0MDsKCmV4cG9ydCBjbGFzcyBSZWNvbW1lbmQgewogICAgcmVhZG9ubHkgI2RlcHM6IFJlY29tbWVuZERlcHM7CiAgICByZWFkb25seSAjc3RvcmUgPSBjcmVhdGVSZWNvbW1lbmRTdG9yZSgpOwogICAgI2luZmxpZ2h0OiBQcm9taXNlPFJlY29tbWVuZFNuYXBzaG90PiB8IG51bGwgPSBudWxsOwogICAgI3N0YXJ0ZWQgPSBmYWxzZTsKICAgICNkZXRhY2hUcmFja2VyOiAoKCkgPT4gdm9pZCkgfCBudWxsID0gbnVsbDsKICAgICNkaXJ0eSA9IGZhbHNlOwogICAgI2xhc3RGZWVkYmFja0NvdW50ID0gMDsKCiAgICBjb25zdHJ1Y3RvcihkZXBzOiBSZWNvbW1lbmREZXBzKSB7CiAgICAgICAgdGhpcy4jZGVwcyA9IGRlcHM7CiAgICAgICAgdGhpcy4jbGFzdEZlZWRiYWNrQ291bnQgPSB0aGlzLiNzdG9yZS5nZXRGZWVkYmFjaygpLmxlbmd0aDsKICAgICAgICB0aGlzLiNzdG9yZS5zdWJzY3JpYmUoKCkgPT4gewogICAgICAgICAgICBpZiAodGhpcy4jc3RvcmUuZ2V0RmVlZGJhY2soKS5sZW5ndGggIT09IHRoaXMuI2xhc3RGZWVkYmFja0NvdW50KSB7CiAgICAgICAgICAgICAgICB0aGlzLiNsYXN0RmVlZGJhY2tDb3VudCA9IHRoaXMuI3N0b3JlLmdldEZlZWRiYWNrKCkubGVuZ3RoOwogICAgICAgICAgICAgICAgdGhpcy4jZGlydHkgPSB0cnVlOwogICAgICAgICAgICB9CiAgICAgICAgfSk7CiAgICB9CgogICAgLyoqIOaMgui9veaSreaUvuWPjemmiOmHh+mbhu+8m+W5guetiSAqLwogICAgc3RhcnQoKTogdm9pZCB7CiAgICAgICAgaWYgKHRoaXMuI3N0YXJ0ZWQpIHsKICAgICAgICAgICAgcmV0dXJuOwogICAgICAgIH0KICAgICAgICB0aGlzLiNzdGFydGVkID0gdHJ1ZTsKICAgICAgICB0aGlzLiNkZXRhY2hUcmFja2VyID0gYXR0YWNoRmVlZGJhY2tUcmFja2VyKHsKICAgICAgICAgICAgc3Vic2NyaWJlUGxheWJhY2tTdGFydGVkOiB0aGlzLiNkZXBzLnN1YnNjcmliZVBsYXliYWNrU3RhcnRlZCwKICAgICAgICAgICAgc3Vic2NyaWJlQ3VycmVudE11c2ljOiB0aGlzLiNkZXBzLnN1YnNjcmliZUN1cnJlbnRNdXNpYywKICAgICAgICAgICAgc3Vic2NyaWJlUGxheWJhY2tTdGF0ZTogdGhpcy4jZGVwcy5zdWJzY3JpYmVQbGF5YmFja1N0YXRlLAogICAgICAgICAgICBzdWJzY3JpYmVQcm9ncmVzczogdGhpcy4jZGVwcy5zdWJzY3JpYmVQcm9ncmVzcywKICAgICAgICAgICAgYWRkRmVlZGJhY2s6IGV2ZW50ID0+IHRoaXMuI3N0b3JlLmFkZEZlZWRiYWNrKGV2ZW50KSwKICAgICAgICAgICAgbm93OiB0aGlzLiNkZXBzLm5vdywKICAgICAgICB9KTsKICAgICAgICAvLyDlkI7lj7DpooTng63vvJrlu7bov58gNCDnp5LvvIznrYnmj5Lku7bkuI7ljoblj7LmsLTlkIjlrozmiJDvvIzkuI3pmLvloZ7pppblsY8KICAgICAgICBzZXRUaW1lb3V0KCgpID0+IHsKICAgICAgICAgICAgdGhpcy5yZWZyZXNoKCkuY2F0Y2goKCkgPT4ge30pOwogICAgICAgIH0sIDQwMDApOwogICAgfQoKICAgIHN0b3AoKTogdm9pZCB7CiAgICAgICAgdGhpcy4jZGV0YWNoVHJhY2tlcj8uKCk7CiAgICAgICAgdGhpcy4jZGV0YWNoVHJhY2tlciA9IG51bGw7CiAgICAgICAgdGhpcy4jc3RhcnRlZCA9IGZhbHNlOwogICAgfQoKICAgIGdldFNuYXBzaG90KCk6IFJlY29tbWVuZFNuYXBzaG90IHwgbnVsbCB7CiAgICAgICAgcmV0dXJuIHRoaXMuI3N0b3JlLmdldFNuYXBzaG90KCk7CiAgICB9CgogICAgZ2V0RmVlZGJhY2tDb3VudCgpOiBudW1iZXIgewogICAgICAgIHJldHVybiB0aGlzLiNzdG9yZS5nZXRGZWVkYmFjaygpLmxlbmd0aDsKICAgIH0KCiAgICBzdWJzY3JpYmUoY2I6ICgpID0+IHZvaWQpOiAoKSA9PiB2b2lkIHsKICAgICAgICByZXR1cm4gdGhpcy4jc3RvcmUuc3Vic2NyaWJlKGNiKTsKICAgIH0KCiAgICBjbGVhckNhY2hlKCk6IHZvaWQgewogICAgICAgIHRoaXMuI2RpcnR5ID0gdHJ1ZTsKICAgICAgICB0aGlzLiNzdG9yZS5jbGVhckNhY2hlKCk7CiAgICB9CgogICAgLyoqCiAgICAgKiDnlJ/miJAgLyDliLfmlrDmjqjojZDvvIjlvILmraXjgIHlj6/lubblj5HlpI3nlKjlkIzkuIDlnKjpgJTor7fmsYLvvIkKICAgICAqIGZvcmNlID0gdHJ1ZSDml7bot7Pov4fnvJPlrZjph43mlrDmipPlgJnpgInmsaAKICAgICAqLwogICAgcmVmcmVzaChvcHRpb25zPzogeyBmb3JjZT86IGJvb2xlYW4gfSk6IFByb21pc2U8UmVjb21tZW5kU25hcHNob3Q+IHsKICAgICAgICBpZiAodGhpcy4jaW5mbGlnaHQgJiYgIW9wdGlvbnM/LmZvcmNlKSB7CiAgICAgICAgICAgIHJldHVybiB0aGlzLiNpbmZsaWdodDsKICAgICAgICB9CiAgICAgICAgY29uc3Qgbm93ID0gdGhpcy4jZGVwcy5ub3coKTsKICAgICAgICBjb25zdCBjYWNoZWQgPSB0aGlzLiNzdG9yZS5nZXRTbmFwc2hvdCgpOwogICAgICAgIGlmICgKICAgICAgICAgICAgIW9wdGlvbnM/LmZvcmNlICYmCiAgICAgICAgICAgIGNhY2hlZCAmJgogICAgICAgICAgICAhdGhpcy4jZGlydHkgJiYKICAgICAgICAgICAgbm93IC0gY2FjaGVkLmdlbmVyYXRlZEF0IDwgU05BUFNIT1RfVFRMX01TCiAgICAgICAgKSB7CiAgICAgICAgICAgIHJldHVybiBQcm9taXNlLnJlc29sdmUoY2FjaGVkKTsKICAgICAgICB9CgogICAgICAgIGNvbnN0IHRhc2sgPSB0aGlzLiNjb21wdXRlKG9wdGlvbnM/LmZvcmNlID8/IGZhbHNlLCBub3cpCiAgICAgICAgICAgIC50aGVuKHNuYXBzaG90ID0+IHsKICAgICAgICAgICAgICAgIHRoaXMuI2RpcnR5ID0gZmFsc2U7CiAgICAgICAgICAgICAgICB0aGlzLiNzdG9yZS5zZXRTbmFwc2hvdChzbmFwc2hvdCk7CiAgICAgICAgICAgICAgICByZXR1cm4gc25hcHNob3Q7CiAgICAgICAgICAgIH0pCiAgICAgICAgICAgIC5jYXRjaCgoKSA9PiB7CiAgICAgICAgICAgICAgICAvLyDlh7rplJnml7bkv53nlZnml6flv6vnhafvvIzkuI3mioogVUkg5omT56m6CiAgICAgICAgICAgICAgICBpZiAoY2FjaGVkKSB7CiAgICAgICAgICAgICAgICAgICAgcmV0dXJuIGNhY2hlZDsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGNvbnN0IGVtcHR5OiBSZWNvbW1lbmRTbmFwc2hvdCA9IHsKICAgICAgICAgICAgICAgICAgICBpdGVtczogW10sCiAgICAgICAgICAgICAgICAgICAgZ2VuZXJhdGVkQXQ6IG5vdywKICAgICAgICAgICAgICAgICAgICBjYW5kaWRhdGVDb3VudDogMCwKICAgICAgICAgICAgICAgICAgICBzb3VyY2VDb3VudDogMCwKICAgICAgICAgICAgICAgICAgICBjb2xkU3RhcnQ6IHRydWUsCiAgICAgICAgICAgICAgICB9OwogICAgICAgICAgICAgICAgdGhpcy4jc3RvcmUuc2V0U25hcHNob3QoZW1wdHkpOwogICAgICAgICAgICAgICAgcmV0dXJuIGVtcHR5OwogICAgICAgICAgICB9KQogICAgICAgICAgICAuZmluYWxseSgoKSA9PiB7CiAgICAgICAgICAgICAgICB0aGlzLiNpbmZsaWdodCA9IG51bGw7CiAgICAgICAgICAgIH0pOwogICAgICAgIHRoaXMuI2luZmxpZ2h0ID0gdGFzazsKICAgICAgICByZXR1cm4gdGFzazsKICAgIH0KCiAgICBhc3luYyAjY29tcHV0ZShmb3JjZTogYm9vbGVhbiwgbm93OiBudW1iZXIpOiBQcm9taXNlPFJlY29tbWVuZFNuYXBzaG90PiB7CiAgICAgICAgY29uc3QgaGlzdG9yeSA9IHRoaXMuI2RlcHMuZ2V0SGlzdG9yeSgpOwogICAgICAgIGNvbnN0IGZhdm9yaXRlID0gdGhpcy4jZGVwcy5nZXRGYXZvcml0ZSgpOwogICAgICAgIGNvbnN0IGZlZWRiYWNrID0gdGhpcy4jc3RvcmUuZ2V0RmVlZGJhY2soKTsKICAgICAgICBjb25zdCBwcm9maWxlID0gcHJvZmlsZUZyb20oeyBoaXN0b3J5LCBmYXZvcml0ZSwgZmVlZGJhY2ssIG5vdyB9KTsKICAgICAgICBjb25zdCBsb2NhbFBsYXlsaXN0cyA9IHRoaXMuI2RlcHMuZ2V0TG9jYWxQbGF5bGlzdHMoKTsKCiAgICAgICAgbGV0IHBvb2w6IENhbmRpZGF0ZVBvb2wgfCBudWxsID0gdGhpcy4jc3RvcmUuZ2V0UG9vbCgpOwogICAgICAgIGlmIChmb3JjZSB8fCAhaXNQb29sRnJlc2gocG9vbCwgbm93KSkgewogICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgICAgcG9vbCA9IGF3YWl0IGNvbGxlY3RDYW5kaWRhdGVzKHsKICAgICAgICAgICAgICAgICAgICBoaXN0b3J5LAogICAgICAgICAgICAgICAgICAgIGZhdm9yaXRlLAogICAgICAgICAgICAgICAgICAgIGxvY2FsUGxheWxpc3RzLAogICAgICAgICAgICAgICAgICAgIGxvYWRMb2NhbFBsYXlsaXN0OiB0aGlzLiNkZXBzLmxvYWRMb2NhbFBsYXlsaXN0LAogICAgICAgICAgICAgICAgICAgIHBsdWdpbnM6IHRoaXMuI2RlcHMuZ2V0RW5hYmxlZFBsdWdpbnMoKSwKICAgICAgICAgICAgICAgICAgICBub3csCiAgICAgICAgICAgICAgICB9KTsKICAgICAgICAgICAgICAgIHRoaXMuI3N0b3JlLnNldFBvb2wocG9vbCk7CiAgICAgICAgICAgIH0gY2F0Y2ggewogICAgICAgICAgICAgICAgLy8g572R57uc5oqT5Y+W5pW05L2T5aSx6LSl5pe26YCA5Zue5pys5Zyw5YCZ6YCJCiAgICAgICAgICAgICAgICBwb29sID0gcG9vbCA/PyB7CiAgICAgICAgICAgICAgICAgICAgZ2VuZXJhdGVkQXQ6IG5vdywKICAgICAgICAgICAgICAgICAgICBjYW5kaWRhdGVzOiBbXSwKICAgICAgICAgICAgICAgICAgICBwbGF5bGlzdHM6IFtdLAogICAgICAgICAgICAgICAgICAgIHNvdXJjZUNvdW50OiAwLAogICAgICAgICAgICAgICAgICAgIHBsdWdpbkNvdW50OiAwLAogICAgICAgICAgICAgICAgfTsKICAgICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBjb25zdCBlZmZlY3RpdmVQb29sID0gcG9vbCA/PyB7CiAgICAgICAgICAgIGdlbmVyYXRlZEF0OiBub3csCiAgICAgICAgICAgIGNhbmRpZGF0ZXM6IFtdLAogICAgICAgICAgICBwbGF5bGlzdHM6IFtdLAogICAgICAgICAgICBzb3VyY2VDb3VudDogMCwKICAgICAgICAgICAgcGx1Z2luQ291bnQ6IDAsCiAgICAgICAgfTsKICAgICAgICBjb25zdCByYW5rZWQgPSBnZW5lcmF0ZVJhbmtpbmdzKHsKICAgICAgICAgICAgcHJvZmlsZSwKICAgICAgICAgICAgY2FuZGlkYXRlczogZWZmZWN0aXZlUG9vbC5jYW5kaWRhdGVzLAogICAgICAgICAgICBwbGF5bGlzdHM6IGVmZmVjdGl2ZVBvb2wucGxheWxpc3RzLAogICAgICAgICAgICBub3csCiAgICAgICAgICAgIGxpbWl0OiBSRVNVTFRfTElNSVQsCiAgICAgICAgfSk7CiAgICAgICAgcmV0dXJuIHsKICAgICAgICAgICAgaXRlbXM6IHJhbmtlZCwKICAgICAgICAgICAgZ2VuZXJhdGVkQXQ6IG5vdywKICAgICAgICAgICAgY2FuZGlkYXRlQ291bnQ6IGVmZmVjdGl2ZVBvb2wuY2FuZGlkYXRlcy5sZW5ndGgsCiAgICAgICAgICAgIHNvdXJjZUNvdW50OiBlZmZlY3RpdmVQb29sLnNvdXJjZUNvdW50LAogICAgICAgICAgICBjb2xkU3RhcnQ6IHByb2ZpbGUucG9zaXRpdmUuc2l6ZSA9PT0gMCwKICAgICAgICB9OwogICAgfQoKICAgIC8qKiDku4XkvpvljZXmtYsgLyDor4rmlq3vvJrnm7TmjqXor7vnlLvlg4/mkZjopoEgKi8KICAgIGluc3BlY3RQcm9maWxlKCkgewogICAgICAgIGNvbnN0IG5vdyA9IHRoaXMuI2RlcHMubm93KCk7CiAgICAgICAgY29uc3QgcHJvZmlsZSA9IGJ1aWxkUHJvZmlsZSh7CiAgICAgICAgICAgIGhpc3Rvcnk6IHRoaXMuI2RlcHMuZ2V0SGlzdG9yeSgpLAogICAgICAgICAgICBmYXZvcml0ZTogdGhpcy4jZGVwcy5nZXRGYXZvcml0ZSgpLAogICAgICAgICAgICBmZWVkYmFjazogdGhpcy4jc3RvcmUuZ2V0RmVlZGJhY2soKSwKICAgICAgICAgICAgbm93LAogICAgICAgIH0pOwogICAgICAgIHJldHVybiB7CiAgICAgICAgICAgIHBvc2l0aXZlOiBwcm9maWxlLnBvc2l0aXZlLnNpemUsCiAgICAgICAgICAgIGFydGlzdHM6IHByb2ZpbGUuYXJ0aXN0V2VpZ2h0cy5zaXplLAogICAgICAgICAgICBzZXNzaW9uczogcHJvZmlsZS5zZXNzaW9ucy5sZW5ndGgsCiAgICAgICAgICAgIHNraXBzOiBwcm9maWxlLnNraXBDb3VudHMuc2l6ZSwKICAgICAgICB9OwogICAgfQp9CgovKiog6KO45Y2V5L6L77yM55SxIGFwcC9jb250YWluZXIg6KOF6YWNICovCmV4cG9ydCBsZXQgcmVjb21tZW5kOiBSZWNvbW1lbmQ7CgpleHBvcnQgZnVuY3Rpb24gcHJvdmlkZVJlY29tbWVuZChpbnN0YW5jZTogUmVjb21tZW5kKTogdm9pZCB7CiAgICByZWNvbW1lbmQgPSBpbnN0YW5jZTsKfQoKLyoqIOaOqOiNkOmhtSAvIOmmlumhteWFpeWPo+WNoeiuoumYheaOqOiNkOW/q+eFp++8m+mmluasoeaMgui9veiHquWKqOinpuWPkeS4gOasoea4qeWSjOWIt+aWsCAqLwpleHBvcnQgZnVuY3Rpb24gdXNlUmVjb21tZW5kYXRpb25zKCk6IHsKICAgIHNuYXBzaG90OiBSZWNvbW1lbmRTbmFwc2hvdCB8IG51bGw7CiAgICBsb2FkaW5nOiBib29sZWFuOwogICAgcmVmcmVzaDogKGZvcmNlPzogYm9vbGVhbikgPT4gUHJvbWlzZTx2b2lkPjsKfSB7CiAgICBjb25zdCBbc25hcHNob3QsIHNldFNuYXBzaG90XSA9IHVzZVN0YXRlPFJlY29tbWVuZFNuYXBzaG90IHwgbnVsbD4oKCkgPT4KICAgICAgICByZWNvbW1lbmQ/LmdldFNuYXBzaG90KCkgPz8gbnVsbCwKICAgICk7CiAgICBjb25zdCBbbG9hZGluZywgc2V0TG9hZGluZ10gPSB1c2VTdGF0ZShmYWxzZSk7CgogICAgdXNlRWZmZWN0KCgpID0+IHsKICAgICAgICBzZXRTbmFwc2hvdChyZWNvbW1lbmQuZ2V0U25hcHNob3QoKSk7CiAgICAgICAgcmV0dXJuIHJlY29tbWVuZC5zdWJzY3JpYmUoKCkgPT4gc2V0U25hcHNob3QocmVjb21tZW5kLmdldFNuYXBzaG90KCkpKTsKICAgIH0sIFtdKTsKCiAgICB1c2VFZmZlY3QoKCkgPT4gewogICAgICAgIGxldCBhbGl2ZSA9IHRydWU7CiAgICAgICAgc2V0TG9hZGluZyh0cnVlKTsKICAgICAgICByZWNvbW1lbmQKICAgICAgICAgICAgLnJlZnJlc2goKQogICAgICAgICAgICAuY2F0Y2goKCkgPT4ge30pCiAgICAgICAgICAgIC5maW5hbGx5KCgpID0+IHsKICAgICAgICAgICAgICAgIGlmIChhbGl2ZSkgewogICAgICAgICAgICAgICAgICAgIHNldExvYWRpbmcoZmFsc2UpOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9KTsKICAgICAgICByZXR1cm4gKCkgPT4gewogICAgICAgICAgICBhbGl2ZSA9IGZhbHNlOwogICAgICAgIH07CiAgICB9LCBbXSk7CgogICAgY29uc3QgcmVmcmVzaCA9IHVzZUNhbGxiYWNrKGFzeW5jIChmb3JjZSA9IGZhbHNlKSA9PiB7CiAgICAgICAgc2V0TG9hZGluZyh0cnVlKTsKICAgICAgICB0cnkgewogICAgICAgICAgICBhd2FpdCByZWNvbW1lbmQucmVmcmVzaCh7IGZvcmNlIH0pOwogICAgICAgIH0gY2F0Y2ggewogICAgICAgICAgICAvLyDlpLHotKXkv53nlZnml6flv6vnhacKICAgICAgICB9IGZpbmFsbHkgewogICAgICAgICAgICBzZXRMb2FkaW5nKGZhbHNlKTsKICAgICAgICB9CiAgICB9LCBbXSk7CgogICAgcmV0dXJuIHsgc25hcHNob3QsIGxvYWRpbmcsIHJlZnJlc2ggfTsKfQoKZXhwb3J0IHsgYnVpbGRDb3BsYXlHcmFwaCB9IGZyb20gJy4vZ3JhcGgnOwpleHBvcnQgeyBidWlsZFByb2ZpbGUsIHJlc29sdmVTa2lwU3RhdGUsIHNwbGl0U2Vzc2lvbnMgfSBmcm9tICcuL3Byb2ZpbGUnOwpleHBvcnQgeyBnZW5lcmF0ZVJhbmtpbmdzLCByYW5rQ2FuZGlkYXRlcyB9IGZyb20gJy4vZW5naW5lJzsKZXhwb3J0IHsgYnVpbGRJZGYsIGNvbnRlbnRTaW1pbGFyaXR5LCBpdGVtVG9rZW5zLCB0ZmlkZlZlY3RvciwgdG9rZW5pemUgfSBmcm9tICcuL3RleHQnOwpleHBvcnQgdHlwZSB7CiAgICBGZWVkYmFja0V2ZW50LAogICAgUmVjb21tZW5kYXRpb24sCiAgICBSZWNvbW1lbmRSZWFzb24sCiAgICBSZWNvbW1lbmRTbmFwc2hvdCwKICAgIFVzZXJQcm9maWxlLAp9IGZyb20gJy4vdHlwZXMnOwo=
+import { useEffect, useCallback, useState } from 'react';
+
+import { collectCandidates, isPoolFresh, type CandidatePool } from './candidates';
+import { generateRankings, profileFrom } from './engine';
+import { buildProfile } from './profile';
+import { createRecommendStore } from './store';
+import { attachFeedbackTracker } from './tracker';
+
+import type { RecommendDeps, RecommendSnapshot } from './types';
+
+/** 推荐快照有效期（2 小时，或反馈事件出现后标记过期） */
+const SNAPSHOT_TTL_MS = 2 * 60 * 60 * 1000;
+/** 输出条数 */
+const RESULT_LIMIT = 40;
+
+export class Recommend {
+    readonly #deps: RecommendDeps;
+    readonly #store = createRecommendStore();
+    #inflight: Promise<RecommendSnapshot> | null = null;
+    #started = false;
+    #detachTracker: (() => void) | null = null;
+    #dirty = false;
+    #lastFeedbackCount = 0;
+
+    constructor(deps: RecommendDeps) {
+        this.#deps = deps;
+        this.#lastFeedbackCount = this.#store.getFeedback().length;
+        this.#store.subscribe(() => {
+            if (this.#store.getFeedback().length !== this.#lastFeedbackCount) {
+                this.#lastFeedbackCount = this.#store.getFeedback().length;
+                this.#dirty = true;
+            }
+        });
+    }
+
+    /** 挂载播放反馈采集；幂等 */
+    start(): void {
+        if (this.#started) {
+            return;
+        }
+        this.#started = true;
+        this.#detachTracker = attachFeedbackTracker({
+            subscribePlaybackStarted: this.#deps.subscribePlaybackStarted,
+            subscribeCurrentMusic: this.#deps.subscribeCurrentMusic,
+            subscribePlaybackState: this.#deps.subscribePlaybackState,
+            subscribeProgress: this.#deps.subscribeProgress,
+            addFeedback: event => this.#store.addFeedback(event),
+            now: this.#deps.now,
+        });
+        // 后台预热：延迟 4 秒，等插件与历史水合完成，不阻塞首屏
+        setTimeout(() => {
+            this.refresh().catch(() => {});
+        }, 4000);
+    }
+
+    stop(): void {
+        this.#detachTracker?.();
+        this.#detachTracker = null;
+        this.#started = false;
+    }
+
+    getSnapshot(): RecommendSnapshot | null {
+        return this.#store.getSnapshot();
+    }
+
+    getFeedbackCount(): number {
+        return this.#store.getFeedback().length;
+    }
+
+    subscribe(cb: () => void): () => void {
+        return this.#store.subscribe(cb);
+    }
+
+    clearCache(): void {
+        this.#dirty = true;
+        this.#store.clearCache();
+    }
+
+    /**
+     * 生成 / 刷新推荐（异步、可并发复用同一在途请求）
+     * force = true 时跳过缓存重新抓候选池
+     */
+    refresh(options?: { force?: boolean }): Promise<RecommendSnapshot> {
+        if (this.#inflight && !options?.force) {
+            return this.#inflight;
+        }
+        const now = this.#deps.now();
+        const cached = this.#store.getSnapshot();
+        if (
+            !options?.force &&
+            cached &&
+            !this.#dirty &&
+            now - cached.generatedAt < SNAPSHOT_TTL_MS
+        ) {
+            return Promise.resolve(cached);
+        }
+
+        const task = this.#compute(options?.force ?? false, now)
+            .then(snapshot => {
+                this.#dirty = false;
+                this.#store.setSnapshot(snapshot);
+                return snapshot;
+            })
+            .catch(() => {
+                // 出错时保留旧快照，不把 UI 打空
+                if (cached) {
+                    return cached;
+                }
+                const empty: RecommendSnapshot = {
+                    items: [],
+                    generatedAt: now,
+                    candidateCount: 0,
+                    sourceCount: 0,
+                    coldStart: true,
+                };
+                this.#store.setSnapshot(empty);
+                return empty;
+            })
+            .finally(() => {
+                this.#inflight = null;
+            });
+        this.#inflight = task;
+        return task;
+    }
+
+    async #compute(force: boolean, now: number): Promise<RecommendSnapshot> {
+        const history = this.#deps.getHistory();
+        const favorite = this.#deps.getFavorite();
+        const feedback = this.#store.getFeedback();
+        const profile = profileFrom({ history, favorite, feedback, now });
+        const localPlaylists = this.#deps.getLocalPlaylists();
+
+        let pool: CandidatePool | null = this.#store.getPool();
+        if (force || !isPoolFresh(pool, now)) {
+            try {
+                pool = await collectCandidates({
+                    history,
+                    favorite,
+                    localPlaylists,
+                    loadLocalPlaylist: this.#deps.loadLocalPlaylist,
+                    plugins: this.#deps.getEnabledPlugins(),
+                    now,
+                });
+                this.#store.setPool(pool);
+            } catch {
+                // 网络抓取整体失败时退回本地候选
+                pool = pool ?? {
+                    generatedAt: now,
+                    candidates: [],
+                    playlists: [],
+                    sourceCount: 0,
+                    pluginCount: 0,
+                };
+            }
+        }
+        const effectivePool = pool ?? {
+            generatedAt: now,
+            candidates: [],
+            playlists: [],
+            sourceCount: 0,
+            pluginCount: 0,
+        };
+        const ranked = generateRankings({
+            profile,
+            candidates: effectivePool.candidates,
+            playlists: effectivePool.playlists,
+            now,
+            limit: RESULT_LIMIT,
+        });
+        return {
+            items: ranked,
+            generatedAt: now,
+            candidateCount: effectivePool.candidates.length,
+            sourceCount: effectivePool.sourceCount,
+            coldStart: profile.positive.size === 0,
+        };
+    }
+
+    /** 仅供单测 / 诊断：直接读画像摘要 */
+    inspectProfile() {
+        const now = this.#deps.now();
+        const profile = buildProfile({
+            history: this.#deps.getHistory(),
+            favorite: this.#deps.getFavorite(),
+            feedback: this.#store.getFeedback(),
+            now,
+        });
+        return {
+            positive: profile.positive.size,
+            artists: profile.artistWeights.size,
+            sessions: profile.sessions.length,
+            skips: profile.skipCounts.size,
+        };
+    }
+}
+
+/** 裸单例，由 app/container 装配 */
+export let recommend: Recommend;
+
+export function provideRecommend(instance: Recommend): void {
+    recommend = instance;
+}
+
+/** 推荐页 / 首页入口卡订阅推荐快照；首次挂载自动触发一次温和刷新 */
+export function useRecommendations(): {
+    snapshot: RecommendSnapshot | null;
+    loading: boolean;
+    refresh: (force?: boolean) => Promise<void>;
+} {
+    const [snapshot, setSnapshot] = useState<RecommendSnapshot | null>(() =>
+        recommend?.getSnapshot() ?? null,
+    );
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        setSnapshot(recommend.getSnapshot());
+        return recommend.subscribe(() => setSnapshot(recommend.getSnapshot()));
+    }, []);
+
+    useEffect(() => {
+        let alive = true;
+        setLoading(true);
+        recommend
+            .refresh()
+            .catch(() => {})
+            .finally(() => {
+                if (alive) {
+                    setLoading(false);
+                }
+            });
+        return () => {
+            alive = false;
+        };
+    }, []);
+
+    const refresh = useCallback(async (force = false) => {
+        setLoading(true);
+        try {
+            await recommend.refresh({ force });
+        } catch {
+            // 失败保留旧快照
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    return { snapshot, loading, refresh };
+}
+
+export { buildCoplayGraph } from './graph';
+export { buildProfile, resolveSkipState, splitSessions } from './profile';
+export { generateRankings, rankCandidates } from './engine';
+export { buildIdf, contentSimilarity, itemTokens, tfidfVector, tokenize } from './text';
+export type {
+    FeedbackEvent,
+    Recommendation,
+    RecommendReason,
+    RecommendSnapshot,
+    UserProfile,
+} from './types';

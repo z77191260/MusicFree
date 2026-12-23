@@ -1,1 +1,186 @@
-LyoqCiAqIOWQr+WKqOW6j+WIl++8muijhemFjSBjb250YWluZXLvvIzlho3miafooYwgcGx1Z2luTWFuYWdlciDlkowgcGxheWVyIOeahCBzZXR1cAogKiDlkIzmraXoo4XphY3kuI7kuLvpopjmgaLlpI3lnKjpppbmrKHmuLLmn5PliY3lrozmiJDvvJvlvILmraUgc2V0dXAg5LiN6Zi75aGe6aaW5bGP77yM5o+S5Lu25YiX6KGo55SxIHBsdWdpbnNBdG9tIOWPjeW6lOW8j+abtOaWsAogKi8KaW1wb3J0IHsgZGlzbWlzc1RvYXN0LCBzaG93VG9hc3QgfSBmcm9tICdAL2NvbXBvbmVudHMvb3ZlcmxheSc7CmltcG9ydCB7IGFwcFdpZGdldCB9IGZyb20gJ0AvY29yZS9hcHBXaWRnZXQnOwppbXBvcnQgeyBhdWRpb0VmZmVjdCB9IGZyb20gJ0AvY29yZS9hdWRpb0VmZmVjdCc7CmltcG9ydCB7IGNhc3QgfSBmcm9tICdAL2NvcmUvY2FzdCc7CmltcG9ydCB7IGRvd25sb2FkLCBkb3dubG9hZEZpbGVOYW1lT2YgfSBmcm9tICdAL2NvcmUvZG93bmxvYWQnOwppbXBvcnQgeyBmbG9hdGluZ0x5cmljIH0gZnJvbSAnQC9jb3JlL2Zsb2F0aW5nTHlyaWMnOwppbXBvcnQgeyBoaXN0b3J5IH0gZnJvbSAnQC9jb3JlL2hpc3RvcnknOwppbXBvcnQgeyBsb2NhbE11c2ljLCBtaWdyYXRlTGVnYWN5RG93bmxvYWRzIH0gZnJvbSAnQC9jb3JlL2xvY2FsTXVzaWMnOwppbXBvcnQgeyBseXJpYyB9IGZyb20gJ0AvY29yZS9seXJpYyc7CmltcG9ydCB7IG1lZGlhTGlicmFyeSB9IGZyb20gJ0AvY29yZS9tZWRpYUxpYnJhcnknOwppbXBvcnQgeyBtZWRpYU1ldGEgfSBmcm9tICdAL2NvcmUvbWVkaWFNZXRhJzsKaW1wb3J0IHsgcGxheWVyIH0gZnJvbSAnQC9jb3JlL3BsYXllcic7CmltcG9ydCB7IHBsYXlsaXN0IH0gZnJvbSAnQC9jb3JlL3BsYXlsaXN0JzsKaW1wb3J0IHsgcGx1Z2luTWFuYWdlciB9IGZyb20gJ0AvY29yZS9wbHVnaW4nOwppbXBvcnQgeyByZWNvbW1lbmQgfSBmcm9tICdAL2NvcmUvcmVjb21tZW5kJzsKaW1wb3J0IHsgc2Vzc2lvbkx5cmljIH0gZnJvbSAnQC9jb3JlL3Nlc3Npb25MeXJpYyc7CmltcG9ydCB7IHNsZWVwVGltZXIgfSBmcm9tICdAL2NvcmUvc2xlZXBUaW1lcic7CmltcG9ydCB7IHQgfSBmcm9tICdAL2kxOG4nOwppbXBvcnQgeyBuYXZpZ2F0aW9uUmVmIH0gZnJvbSAnQC9pbmZyYS9uYXZpZ2F0aW9uJzsKaW1wb3J0IHsgaXNMb2NhbFBsYXRmb3JtIH0gZnJvbSAnQC91dGlscy9tZWRpYSc7CgppbXBvcnQgeyBhc3NlbWJsZUNvbnRhaW5lciB9IGZyb20gJy4uL2NvbnRhaW5lcic7CgppbXBvcnQgeyBzdWJzY3JpYmVDYXN0Tm90aWNlcyB9IGZyb20gJy4vY2FzdE5vdGljZXMnOwppbXBvcnQgeyBzeW5jQ3VzdG9tTm90aWZpY2F0aW9uQnV0dG9ucyB9IGZyb20gJy4vY3VzdG9tTm90aWZpY2F0aW9uQnV0dG9ucyc7CmltcG9ydCB7IGFjdGl2YXRlRGVlcExpbmtIYW5kbGluZywgY2FwdHVyZURlZXBMaW5rcyB9IGZyb20gJy4vZGVlcExpbmtIYW5kbGVyJzsKaW1wb3J0IHsgaW5zdGFsbEVycm9ySGFuZGxlcnMgfSBmcm9tICcuL2Vycm9ySGFuZGxlcnMnOwppbXBvcnQgewogICAgc3Vic2NyaWJlRmxvYXRpbmdMeXJpY1JlcXVlc3RzLAogICAgc3luY0Zsb2F0aW5nTHlyaWNMYWJlbHMsCn0gZnJvbSAnLi9mbG9hdGluZ0x5cmljSGFuZGxlcnMnOwppbXBvcnQgeyByZXN0b3JlTG9jYWxlIH0gZnJvbSAnLi9sb2NhbGUnOwppbXBvcnQgeyBhY3RpdmF0ZVRoZW1lIH0gZnJvbSAnLi90aGVtZSc7CgppbXBvcnQgdHlwZSB7IFBsYXllckVycm9yQ29kZSB9IGZyb20gJ0AvY29yZS9wbGF5ZXInOwppbXBvcnQgdHlwZSB7IFBsYWluS2V5IH0gZnJvbSAnQC9pMThuJzsKCi8qKiDpnIDopoHlkJHnlKjmiLcgdG9hc3Qg55qE5pKt5pS+6ZSZ6K+v56CBIOKGkiDmlofmoYgga2V577yb5pyq5YiX5YWl55qEIGNvZGUg5LiN5by577yI5YaF6YOoIC8g6Z2e55So5oi35Y+v5oSf55+l77yJICovCmNvbnN0IFBMQVlCQUNLX0VSUk9SX1RPQVNUOiBQYXJ0aWFsPFJlY29yZDxQbGF5ZXJFcnJvckNvZGUsIFBsYWluS2V5Pj4gPSB7CiAgICBpbnZhbGlkSXRlbTogJ2ZlZWRiYWNrLnBsYXliYWNrLmludmFsaWRJdGVtJywKICAgIC8vIOa1gemHj+mXuCBjZWxsdWxhckJsb2NrZWQg5bim44CM5Y676K6+572u44CN5oyJ6ZKu77yM5Y2V54us5by577yM6KeBIHN1YnNjcmliZUVycm9yCiAgICAvLyDmi4nmupDlpLHotKUgc291cmNlVW5hdmFpbGFibGXvvJrlnKjnur/lubPlj7DmmoLkuI3mj5DnpLrvvIjmuKDpgZPku43kuIrmiqXvvIzlvoXlkIjpgIIgVUkg5YaN5a6a77yJ77yb5pys5Zyw5bmz5Y+w6KeBIHN1YnNjcmliZUVycm9yCn07CgovKiog5bim44CM5Y676K6+572u44CN5oyJ6ZKu55qE5rWB6YeP6Ze45o+Q56S66KaB5aSa55WZ5LiA5Lya5YS/77yM57uZ55So5oi36K+75a6M5YaN54K555qE5pe26Ze0ICovCmNvbnN0IENFTExVTEFSX1RPQVNUX0RVUkFUSU9OID0gNDAwMDsKLyoqIOW9k+WJjemCo+adoea1gemHj+mXuOaPkOekuu+8muW4puaMiemSrueahCB0b2FzdCDkuI3ljrvph43vvIzov57nu63liIfmrYzooqvmi6bml7blhYjlhbPml6fnmoTvvIzlsY/kuIrlj6rnlZnkuIDmnaEgKi8KbGV0IGNlbGx1bGFyVG9hc3RJZDogc3RyaW5nIHwgdW5kZWZpbmVkOwoKLyoqIOaJk+W8gCBBcHAg6K6+572u6aG177yI5omL5py6IC8g5bmz5p2/56uW5bGP5LiK44CM5L2/55So56e75Yqo572R57uc5pKt5pS+44CN5Zyo6aaW5Liq5YiG5Yy677yJ77yb5a+86Iiq5qCR6L+Y5rKh5bCx57uq5bCx5LiN6LezICovCmZ1bmN0aW9uIG9wZW5TZXR0aW5ncygpOiB2b2lkIHsKICAgIGlmIChuYXZpZ2F0aW9uUmVmLmlzUmVhZHkoKSkgewogICAgICAgIG5hdmlnYXRpb25SZWYubmF2aWdhdGUoJ1NldHRpbmdzJyk7CiAgICB9Cn0KCi8qKiDlkK/liqjpppbmraXvvJrnlLEgaW5kZXguanMg6LCD77yb5ZCM5q2l6KOF6YWNICsg5byC5q2l5ZCv5Yqo77yM5LiNIGF3YWl0IOS6jua4suafkyAqLwpleHBvcnQgYXN5bmMgZnVuY3Rpb24gYm9vdHN0cmFwKCk6IFByb21pc2U8dm9pZD4gewogICAgYXNzZW1ibGVDb250YWluZXIoKTsKICAgIC8vIOe0p+i3n+ijhemFje+8mmVycm9yTG9nIOatpOaXtuaJjeWtmOWcqOOAguabtOaXqeeahOaooeWdl+axguWAvOacn+W8guW4uOacrOWwseS4jeaYryBKUyDlpITnkIblmajog73mjqXkvY/nmoQKICAgIGluc3RhbGxFcnJvckhhbmRsZXJzKCk7CiAgICAvLyDpppbkuKogYXdhaXQg5YmN5ZCM5q2l5oGi5aSN5Li76aKY5bm25bu656uL6K6i6ZiF77yM6YG/5YWN6aaW5bGP5YWI55S76buY6K6k5Li76aKY77yb5paH5Lu25a+56LSm55Sx5YaF6YOo5ZCO5Y+w5ZCv5YqoCiAgICBhY3RpdmF0ZVRoZW1lKCk7CiAgICBjYXB0dXJlRGVlcExpbmtzKCk7CiAgICAvLyDlrprml7blhbPpl63vvJrlj6rms6jlhozlhoXlrZjorqLpmIXvvIjkuI3kvp3otZYgcGxheWVyLnNldHVw77yJ77yM5pWF57Sn6Lef6KOF6YWN4oCU4oCUCiAgICAvLyDpppbkuKogYXdhaXQg5ZCO55So5oi35bey5Y+v6IO96Kem5Y+R5a6a5pe277yM5q2k5pe26K6i6ZiF5b+F6aG75bey5bu656uL77yM5ZCm5YiZ562J5b6F5oCB5peg5Lq65pS25Y+jCiAgICBzbGVlcFRpbWVyLnNldHVwKCk7CiAgICB0cnkgewogICAgICAgIC8vIOivreiogOaOkuWcqOacgOWJje+8muWQjue7reatpemqpOeahCB0b2FzdCDkuI7pppblsY/mlofmoYjpg73mjInnlKjmiLfmiYDpgInor63oqIDlkYjnjrAKICAgICAgICByZXN0b3JlTG9jYWxlKCk7CiAgICB9IGNhdGNoIHsKICAgICAgICAvLyDlrZjlgqjlvILluLjkuI3mi5blnq7lkK/liqjvvJrkv53mjIHpu5jorqTor63oqIAKICAgIH0KICAgIC8vIOaSreaUvuWksei0peaMiemcgOW8ueaPkOekuu+8iOW5tumdnuaJgOaciemUmeivr+eggemDveaPkOekuueUqOaIt++8ie+8m2FwcCDnlJ/lkb3lkajmnJ/luLjpqbvorqLpmIUKICAgIHBsYXllci5zdWJzY3JpYmVFcnJvcihlcnJvciA9PiB7CiAgICAgICAgLy8g5pys5Zyw5puy5ouJ5LiN5Yiw5rqQ77ya5paH5Lu25Zyo5LiK5qyh5omr5o+P5ZCO6KKr56e75YqoIC8g5Yig6Zmk77yI5bqT6YeM6L+Y6K6w552A5pen6Lev5b6E77yJ77yM5oiW5qC85byP5LiN5pSv5oyBIC8g5paH5Lu25o2f5Z2PCiAgICAgICAgY29uc3QgbWVzc2FnZUtleSA9CiAgICAgICAgICAgIGVycm9yLmNvZGUgPT09ICdzb3VyY2VVbmF2YWlsYWJsZScgJiYKICAgICAgICAgICAgaXNMb2NhbFBsYXRmb3JtKGVycm9yLml0ZW0ucGxhdGZvcm0pCiAgICAgICAgICAgICAgICA/ICdmZWVkYmFjay5wbGF5YmFjay5sb2NhbEZpbGVVbmF2YWlsYWJsZScKICAgICAgICAgICAgICAgIDogUExBWUJBQ0tfRVJST1JfVE9BU1RbZXJyb3IuY29kZV07CiAgICAgICAgaWYgKGVycm9yLmNvZGUgPT09ICdjZWxsdWxhckJsb2NrZWQnKSB7CiAgICAgICAgICAgIC8vIOa1gemHj+mXuOaYr+eUqOaIt+iHquW3seiDveaUueeahOiuvue9ru+8muebtOaOpee7meS4quWOu+iuvue9rumhteeahOWFpeWPowogICAgICAgICAgICBpZiAoY2VsbHVsYXJUb2FzdElkKSB7CiAgICAgICAgICAgICAgICBkaXNtaXNzVG9hc3QoY2VsbHVsYXJUb2FzdElkKTsKICAgICAgICAgICAgfQogICAgICAgICAgICBjZWxsdWxhclRvYXN0SWQgPSBzaG93VG9hc3QoCiAgICAgICAgICAgICAgICB0KCdmZWVkYmFjay5wbGF5YmFjay5jZWxsdWxhckJsb2NrZWQnKSwKICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICB0eXBlOiAnZXJyb3InLAogICAgICAgICAgICAgICAgICAgIGR1cmF0aW9uOiBDRUxMVUxBUl9UT0FTVF9EVVJBVElPTiwKICAgICAgICAgICAgICAgICAgICBhY3Rpb246IHsKICAgICAgICAgICAgICAgICAgICAgICAgbGFiZWw6IHQoJ2NvbW1vbi5vcGVuU2V0dGluZ3MnKSwKICAgICAgICAgICAgICAgICAgICAgICAgb25QcmVzczogb3BlblNldHRpbmdzLAogICAgICAgICAgICAgICAgICAgIH0sCiAgICAgICAgICAgICAgICB9LAogICAgICAgICAgICApOwogICAgICAgIH0gZWxzZSBpZiAobWVzc2FnZUtleSkgewogICAgICAgICAgICBzaG93VG9hc3QodChtZXNzYWdlS2V5KSwgeyB0eXBlOiAnZXJyb3InIH0pOwogICAgICAgIH0KICAgIH0pOwogICAgcGxheWVyLnN1YnNjcmliZVBsYXliYWNrU3RhcnRlZChpdGVtID0+IGhpc3RvcnkuYWRkKGl0ZW0pKTsKCiAgICB0cnkgewogICAgICAgIC8vIOatjOWNleWQr+WKqOi/geenu++8muivuyBsZWdhY3kgTG9jYWxTaGVldC4qIOKGkiDlhpnlubLlh4AgUGxheWxpc3QuKu+8iHNldHVwIOaBkiByZXNvbHZl44CB54us56uL5LqO5o+S5Lu2L+aSreaUvuWZqO+8iQogICAgICAgIGF3YWl0IHBsYXlsaXN0LnNldHVwKCk7CiAgICB9IGNhdGNoIHsKICAgICAgICAvLyDpmpTnprvmhI/lpJblvILluLjvvIzkuI3mi5blnq7lkI7nu63lkK/liqjmraXpqqQKICAgIH0KICAgIHRyeSB7CiAgICAgICAgYXdhaXQgcGx1Z2luTWFuYWdlci5zZXR1cCgpOwogICAgfSBjYXRjaCB7CiAgICAgICAgLy8gc2V0dXAg5aSx6LSl5LiN5oyh5ZCv5Yqo77ya5YiX6KGo5Li656m677yM55So5oi35Y+v6YeN6K+V77yb5LiL6L2u5ZCv5Yqo5YaN5a+56LSmCiAgICB9CiAgICB0cnkgewogICAgICAgIC8vIOaPkuS7tuWwsee7quWQjuWQr+WKqCBwbGF5ZXLvvJvkvJror53mgaLlpI3nmoToh6rliqjnu63mkq3kvp3otZbmj5Lku7bop6PmnpDpn7PmupAKICAgICAgICBhd2FpdCBwbGF5ZXIuc2V0dXAoKTsKICAgIH0gY2F0Y2ggewogICAgICAgIC8vIHBsYXllciBzZXR1cCDlpLHotKXkuI3pmLvloZ7lkK/liqjvvJvkvJror53mgaLlpI3lpLHotKXml7bkv53mjIHnqbrmkq3mlL7mgIEKICAgIH0KICAgIGFjdGl2YXRlRGVlcExpbmtIYW5kbGluZygpOwogICAgLy8g6Z+z5pWI77ya5Y6f55Sf6Z+z5pWI6ZO+5oyC5Zyo5pKt5pS+5byV5pOO5LiK77yIcGxheWVyLnNldHVwIOWGheW7uu+8ie+8jOaVheaUvuWFtuWQju+8m+i/geenu+aXp+Wdh+ihoeWZqOmFjee9riArIOaKiuaMgeS5hemAieaLqeWQjOatpee7meWOn+eUnwogICAgLy8g5LiNIGF3YWl077ya6K+75Zue6YCJ5oup5piv5ZCM5q2l55qE77yM5YyF57Si5byV5LiO5byV5pOO5o6i5rWL5Zyo5ZCO5Y+w5a6M5oiQ77yM5LiN5ouW5ZCO6Z2i55qE5q2M6K+N562J5qih5Z2XCiAgICBhdWRpb0VmZmVjdC5zZXR1cCgpLmNhdGNoKCgpID0+IHsKICAgICAgICAvLyDljp/nlJ/nvLrlpLHnrYnmhI/lpJbvvJrlj6/nlKjmgKfnva4gZmFsc2XvvIzlhaXlj6Poh6rliqjpmpDol48KICAgIH0pOwogICAgLy8g5q2M6K+N566h55CG5Zmo77ya6K6i6ZiF5YiH5q2MIC8g6L+b5bqm77yb5pS+IHBsYXllci5zZXR1cCDlkI7vvIzlpb3orqkgc3Vic2NyaWJlQ3VycmVudE11c2ljIOWbnuaUvuWIsOW3suaBouWkjeeahOW9k+WJjeatjAogICAgbHlyaWMuc2V0dXAoKTsKICAgIC8vIOeul+azleaOqOiNkO+8muaMguaSreaUvuWPjemmiOmHh+mbhuW5tuWQjuWPsOmihOeDre+8iOW7tui/nyA0IOenku+8jOS4jemYu+WhnummluWxj++8iQogICAgcmVjb21tZW5kLnN0YXJ0KCk7CiAgICB0cnkgewogICAgICAgIC8vIOahjOmdouatjOivje+8muaUvuacgOWQju+8jOiuqeW9k+WJjeatjCAvIOatjOivjeWGheWuueiuoumYheWbnuaUvuWIsOW3suaBouWkjeaAge+8m0FuZHJvaWQtb25see+8jOWGhemDqOaMieW5s+WPsOWuiOWNqwogICAgICAgIC8vIOaWh+ahiOWFiOS6jiBzZXR1cCDmjqjlhaXvvJrmta7lsYLmmK/ljp/nlJ/op4blm77vvIzoh6rlt7HkuI3orqTor4bku7vkvZXnlKjmiLflj6/op4HmlofmoYgKICAgICAgICBzeW5jRmxvYXRpbmdMeXJpY0xhYmVscygpOwogICAgICAgIGZsb2F0aW5nTHlyaWMuc2V0dXAoKTsKICAgICAgICAvLyDorqLpmIUgY29yZSDnmoQgVUkg6K+35rGC5LqL5Lu277yI6K6+572u6ZSu5omT5byA6Z2i5p2/IC8g5peg5p2D6ZmQ5byV5a+85o6I5p2DIC8g5Zue5q2j5Zyo5pKt5pS+6aG177yJ77yb6ZqP6L+b56iL5a2Y5rS7CiAgICAgICAgc3Vic2NyaWJlRmxvYXRpbmdMeXJpY1JlcXVlc3RzKCk7CiAgICB9IGNhdGNoIChlKSB7CiAgICAgICAgLy8g5ZCv5Yqo5aSx6LSl77yI5aaCIEFuZHJvaWQg57y65Y6f55Sf5qih5Z2X77yJ77yaZGV2IOS4i+aKm+WHuuaatOmcsumFjee9rumUmeivr++8jOeUn+S6p+mdmem7mOS4jeaLluWeruWQr+WKqAogICAgICAgIGlmIChfX0RFVl9fKSB7CiAgICAgICAgICAgIHRocm93IGU7CiAgICAgICAgfQogICAgfQogICAgLy8g6L2m5py65LiO6JOd54mZ77ya5q2M6K+N5pS+5Zyo5q2M6K+N566h55CG5Zmo5LmL5ZCO77yI5YiH5q2M5pe26KaB5pma5LqO5a6D5riF5o6J5pen5YaF5a6577yJ77yb5rWP6KeI5qCR5pS+5Zyo5Lya6K+d5oGi5aSN5LmL5ZCO77yMCiAgICAvLyDpppbku73lv6vnhafljbPmmK/mgaLlpI3lkI7nmoTpmJ/liJfjgILmipXmlL7lj6rplZzlg4/ljp/nlJ/nirbmgIHvvIzkuI3kvp3otZbmkq3mlL7lmajjgILlnYcgQW5kcm9pZC1vbmx577yM5YaF6YOo5oyJ5bmz5Y+w5a6I5Y2r77yb5LqS5LiN54m16L+eCiAgICBmb3IgKGNvbnN0IHN0YXJ0IG9mIFsKICAgICAgICAoKSA9PiBzZXNzaW9uTHlyaWMuc2V0dXAoKSwKICAgICAgICAoKSA9PiBtZWRpYUxpYnJhcnkuc2V0dXAoKSwKICAgICAgICAoKSA9PiB7CiAgICAgICAgICAgIGNhc3Quc2V0dXAoKTsKICAgICAgICAgICAgc3Vic2NyaWJlQ2FzdE5vdGljZXMoKTsKICAgICAgICB9LAogICAgXSkgewogICAgICAgIHRyeSB7CiAgICAgICAgICAgIHN0YXJ0KCk7CiAgICAgICAgfSBjYXRjaCAoZSkgewogICAgICAgICAgICAvLyDlkK/liqjlpLHotKXvvIjlpoIgQW5kcm9pZCDnvLrljp/nlJ/mqKHlnZfvvInvvJpkZXYg5LiL5oqb5Ye65pq06Zyy6YWN572u6ZSZ6K+v77yM55Sf5Lqn6Z2Z6buY5LiN5ouW5Z6u5ZCv5YqoCiAgICAgICAgICAgIGlmIChfX0RFVl9fKSB7CiAgICAgICAgICAgICAgICB0aHJvdyBlOwogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQogICAgLy8g6YCa55+l5qCP6Ieq5a6a5LmJ5oyJ6ZKu77yI5pS26JePIC8g5qGM6Z2i5q2M6K+N77yJ77ya5pS+5qGM6Z2i5q2M6K+N5LmL5ZCO77yM5aW96K6p5q2M6K+N5oyJ6ZKu5oCB6K+75Yiw5bey5oGi5aSN55qE6YWN572uCiAgICBzeW5jQ3VzdG9tTm90aWZpY2F0aW9uQnV0dG9ucygpOwogICAgLy8g5qGM6Z2i5bCP6YOo5Lu25q2M6K+N5Y2h77ya6K6i6ZiF5q2M6K+N5YaF5a6577yI5pS+IGx5cmljLnNldHVwIOS5i+WQju+8jOiuoumYheWNs+WbnuaUvuW9k+WJjeWPpe+8ie+8m0FuZHJvaWQtb25see+8jOWGhemDqOaMieW5s+WPsOWuiOWNqwogICAgYXBwV2lkZ2V0LnNldHVwKCk7CiAgICAvLyDkuIvovb3vvJrliJ3lp4vljJblvJXmk44gKyDmuIXkuIrmrKHov5vnqIvmrovnlZnnmoQgYC5wYXJ0YAogICAgLy8g5pS+5pyA5ZCO77ya5a6D6KaB5omr55uY77yM5LiN6K+l5ouW5L2P5YmN6Z2i6YKj5Lqb55So5oi36IO955u05o6l5oSf55+l55qE5Yid5aeL5YyW77yb5YaF6YOo5oGSIHJlc29sdmUKICAgIGF3YWl0IGRvd25sb2FkLnNldHVwKCk7CiAgICAvLyAwLngg5pen5LiL6L296L+B5oiQ5paw54mI5LiL6L295bm25YWl5bqT77ya6KaB55So5Yiw5bey5bCx57uq55qE5LiL6L2955uu5b2V77yb5LiNIGF3YWl077yM57qv5ZCO5Y+wCiAgICBtaWdyYXRlTGVnYWN5RG93bmxvYWRzKHsKICAgICAgICBsb2NhbE11c2ljLAogICAgICAgIG1lZGlhTWV0YSwKICAgICAgICBkb3dubG9hZERpcjogZG93bmxvYWQuZ2V0RG93bmxvYWREaXIoKSwKICAgICAgICBkb3dubG9hZEZpbGVOYW1lT2YsCiAgICAgICAgaGFzUGx1Z2luUGxhdGZvcm06IHBsYXRmb3JtID0+CiAgICAgICAgICAgIHBsdWdpbk1hbmFnZXIuZ2V0QnlQbGF0Zm9ybShwbGF0Zm9ybSkgIT09IHVuZGVmaW5lZCwKICAgIH0pLmNhdGNoKCgpID0+IHVuZGVmaW5lZCk7CgogICAgLy8g5o+S5Lu26Ieq5Yqo5pu05paw77ya5byA5YWz5byA5LiU6Led5LiK5qyh5ruh5LiA5aSp5omN6LeR77yM5YWo56iL6Z2Z6buY77yb5LiNIGF3YWl077yM57qv5ZCO5Y+w77yI5YaF6YOo5oGSIHJlc29sdmXvvIkKICAgIHBsdWdpbk1hbmFnZXIuYXV0b1VwZGF0ZSgpOwp9Cg==
+/**
+ * 启动序列：装配 container，再执行 pluginManager 和 player 的 setup
+ * 同步装配与主题恢复在首次渲染前完成；异步 setup 不阻塞首屏，插件列表由 pluginsAtom 反应式更新
+ */
+import { dismissToast, showToast } from '@/components/overlay';
+import { appWidget } from '@/core/appWidget';
+import { audioEffect } from '@/core/audioEffect';
+import { cast } from '@/core/cast';
+import { download, downloadFileNameOf } from '@/core/download';
+import { floatingLyric } from '@/core/floatingLyric';
+import { history } from '@/core/history';
+import { localMusic, migrateLegacyDownloads } from '@/core/localMusic';
+import { lyric } from '@/core/lyric';
+import { mediaLibrary } from '@/core/mediaLibrary';
+import { mediaMeta } from '@/core/mediaMeta';
+import { player } from '@/core/player';
+import { playlist } from '@/core/playlist';
+import { pluginManager } from '@/core/plugin';
+import { recommend } from '@/core/recommend';
+import { sessionLyric } from '@/core/sessionLyric';
+import { sleepTimer } from '@/core/sleepTimer';
+import { t } from '@/i18n';
+import { navigationRef } from '@/infra/navigation';
+import { isLocalPlatform } from '@/utils/media';
+
+import { assembleContainer } from '../container';
+
+import { subscribeCastNotices } from './castNotices';
+import { syncCustomNotificationButtons } from './customNotificationButtons';
+import { activateDeepLinkHandling, captureDeepLinks } from './deepLinkHandler';
+import { installErrorHandlers } from './errorHandlers';
+import {
+    subscribeFloatingLyricRequests,
+    syncFloatingLyricLabels,
+} from './floatingLyricHandlers';
+import { restoreLocale } from './locale';
+import { activateTheme } from './theme';
+
+import type { PlayerErrorCode } from '@/core/player';
+import type { PlainKey } from '@/i18n';
+
+/** 需要向用户 toast 的播放错误码 → 文案 key；未列入的 code 不弹（内部 / 非用户可感知） */
+const PLAYBACK_ERROR_TOAST: Partial<Record<PlayerErrorCode, PlainKey>> = {
+    invalidItem: 'feedback.playback.invalidItem',
+    // 流量闸 cellularBlocked 带「去设置」按钮，单独弹，见 subscribeError
+    // 拉源失败 sourceUnavailable：在线平台暂不提示（渠道仍上报，待合适 UI 再定）；本地平台见 subscribeError
+};
+
+/** 带「去设置」按钮的流量闸提示要多留一会儿，给用户读完再点的时间 */
+const CELLULAR_TOAST_DURATION = 4000;
+/** 当前那条流量闸提示：带按钮的 toast 不去重，连续切歌被拦时先关旧的，屏上只留一条 */
+let cellularToastId: string | undefined;
+
+/** 打开 App 设置页（手机 / 平板竖屏上「使用移动网络播放」在首个分区）；导航树还没就绪就不跳 */
+function openSettings(): void {
+    if (navigationRef.isReady()) {
+        navigationRef.navigate('Settings');
+    }
+}
+
+/** 启动首步：由 index.js 调；同步装配 + 异步启动，不 await 于渲染 */
+export async function bootstrap(): Promise<void> {
+    assembleContainer();
+    // 紧跟装配：errorLog 此时才存在。更早的模块求值期异常本就不是 JS 处理器能接住的
+    installErrorHandlers();
+    // 首个 await 前同步恢复主题并建立订阅，避免首屏先画默认主题；文件对账由内部后台启动
+    activateTheme();
+    captureDeepLinks();
+    // 定时关闭：只注册内存订阅（不依赖 player.setup），故紧跟装配——
+    // 首个 await 后用户已可能触发定时，此时订阅必须已建立，否则等待态无人收口
+    sleepTimer.setup();
+    try {
+        // 语言排在最前：后续步骤的 toast 与首屏文案都按用户所选语言呈现
+        restoreLocale();
+    } catch {
+        // 存储异常不拖垮启动：保持默认语言
+    }
+    // 播放失败按需弹提示（并非所有错误码都提示用户）；app 生命周期常驻订阅
+    player.subscribeError(error => {
+        // 本地曲拉不到源：文件在上次扫描后被移动 / 删除（库里还记着旧路径），或格式不支持 / 文件损坏
+        const messageKey =
+            error.code === 'sourceUnavailable' &&
+            isLocalPlatform(error.item.platform)
+                ? 'feedback.playback.localFileUnavailable'
+                : PLAYBACK_ERROR_TOAST[error.code];
+        if (error.code === 'cellularBlocked') {
+            // 流量闸是用户自己能改的设置：直接给个去设置页的入口
+            if (cellularToastId) {
+                dismissToast(cellularToastId);
+            }
+            cellularToastId = showToast(
+                t('feedback.playback.cellularBlocked'),
+                {
+                    type: 'error',
+                    duration: CELLULAR_TOAST_DURATION,
+                    action: {
+                        label: t('common.openSettings'),
+                        onPress: openSettings,
+                    },
+                },
+            );
+        } else if (messageKey) {
+            showToast(t(messageKey), { type: 'error' });
+        }
+    });
+    player.subscribePlaybackStarted(item => history.add(item));
+
+    try {
+        // 歌单启动迁移：读 legacy LocalSheet.* → 写干净 Playlist.*（setup 恒 resolve、独立于插件/播放器）
+        await playlist.setup();
+    } catch {
+        // 隔离意外异常，不拖垮后续启动步骤
+    }
+    try {
+        await pluginManager.setup();
+    } catch {
+        // setup 失败不挡启动：列表为空，用户可重试；下轮启动再对账
+    }
+    try {
+        // 插件就绪后启动 player；会话恢复的自动续播依赖插件解析音源
+        await player.setup();
+    } catch {
+        // player setup 失败不阻塞启动；会话恢复失败时保持空播放态
+    }
+    activateDeepLinkHandling();
+    // 音效：原生音效链挂在播放引擎上（player.setup 内建），故放其后；迁移旧均衡器配置 + 把持久选择同步给原生
+    // 不 await：读回选择是同步的，包索引与引擎探测在后台完成，不拖后面的歌词等模块
+    audioEffect.setup().catch(() => {
+        // 原生缺失等意外：可用性置 false，入口自动隐藏
+    });
+    // 歌词管理器：订阅切歌 / 进度；放 player.setup 后，好让 subscribeCurrentMusic 回放到已恢复的当前歌
+    lyric.setup();
+    // 算法推荐：挂播放反馈采集并后台预热（延迟 4 秒，不阻塞首屏）
+    recommend.start();
+    try {
+        // 桌面歌词：放最后，让当前歌 / 歌词内容订阅回放到已恢复态；Android-only，内部按平台守卫
+        // 文案先于 setup 推入：浮层是原生视图，自己不认识任何用户可见文案
+        syncFloatingLyricLabels();
+        floatingLyric.setup();
+        // 订阅 core 的 UI 请求事件（设置键打开面板 / 无权限引导授权 / 回正在播放页）；随进程存活
+        subscribeFloatingLyricRequests();
+    } catch (e) {
+        // 启动失败（如 Android 缺原生模块）：dev 下抛出暴露配置错误，生产静默不拖垮启动
+        if (__DEV__) {
+            throw e;
+        }
+    }
+    // 车机与蓝牙：歌词放在歌词管理器之后（切歌时要晚于它清掉旧内容）；浏览树放在会话恢复之后，
+    // 首份快照即是恢复后的队列。投放只镜像原生状态，不依赖播放器。均 Android-only，内部按平台守卫；互不牵连
+    for (const start of [
+        () => sessionLyric.setup(),
+        () => mediaLibrary.setup(),
+        () => {
+            cast.setup();
+            subscribeCastNotices();
+        },
+    ]) {
+        try {
+            start();
+        } catch (e) {
+            // 启动失败（如 Android 缺原生模块）：dev 下抛出暴露配置错误，生产静默不拖垮启动
+            if (__DEV__) {
+                throw e;
+            }
+        }
+    }
+    // 通知栏自定义按钮（收藏 / 桌面歌词）：放桌面歌词之后，好让歌词按钮态读到已恢复的配置
+    syncCustomNotificationButtons();
+    // 桌面小部件歌词卡：订阅歌词内容（放 lyric.setup 之后，订阅即回放当前句）；Android-only，内部按平台守卫
+    appWidget.setup();
+    // 下载：初始化引擎 + 清上次进程残留的 `.part`
+    // 放最后：它要扫盘，不该拖住前面那些用户能直接感知的初始化；内部恒 resolve
+    await download.setup();
+    // 0.x 旧下载迁成新版下载并入库：要用到已就绪的下载目录；不 await，纯后台
+    migrateLegacyDownloads({
+        localMusic,
+        mediaMeta,
+        downloadDir: download.getDownloadDir(),
+        downloadFileNameOf,
+        hasPluginPlatform: platform =>
+            pluginManager.getByPlatform(platform) !== undefined,
+    }).catch(() => undefined);
+
+    // 插件自动更新：开关开且距上次满一天才跑，全程静默；不 await，纯后台（内部恒 resolve）
+    pluginManager.autoUpdate();
+}

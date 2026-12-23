@@ -1,1 +1,218 @@
-aW1wb3J0IHsgbWVkaWFLZXkgfSBmcm9tICdAL3V0aWxzL21lZGlhJzsKCmltcG9ydCB7IG5vcm1GaWVsZCB9IGZyb20gJy4vdGV4dCc7CgppbXBvcnQgdHlwZSB7IEZlZWRiYWNrRXZlbnQsIFByb2ZpbGVFbnRyeSwgVXNlclByb2ZpbGUgfSBmcm9tICcuL3R5cGVzJzsKaW1wb3J0IHR5cGUgeyBNdXNpY0l0ZW0gfSBmcm9tICdAL3R5cGVzJzsKCi8qKiDlkKzmrYzkvJror53pl7TpmpTkuIrpmZDvvJrnm7jpgrvkuKTmrKHmkq3mlL7otoXov4cgMzAg5YiG6ZKf6KeG5Li65paw5Lya6K+dICovCmNvbnN0IFNFU1NJT05fR0FQX01TID0gMzAgKiA2MCAqIDEwMDA7Ci8qKiDmraPlj43ppojml7bpl7ToobDlh4/ljYroobDmnJ/vvIjlpKnvvIkgKi8KY29uc3QgSEFMRl9MSUZFX0RBWVMgPSAxNDsKLyoqIOi3s+i/h+aDqee9muWNiuihsOacn++8iOWkqe+8iSAqLwpjb25zdCBTS0lQX0hBTEZfTElGRV9EQVlTID0gMjE7Ci8qKiDljZXkuKrkvJror53mnIDlpJrkv53nlZnlpJrlsJHpppbvvIjpmLLmraLkuIDmrKHnmoTplb/ml7bpl7Tlvqrnjq/mkq3mlL7ljovlnq7lhbHnjrDlm77vvIkgKi8KY29uc3QgTUFYX1NFU1NJT05fTEVOID0gMzA7Ci8qKiDmnIDlpJrkv53nlZnlpJrlsJHkuKrljoblj7LkvJror50gKi8KY29uc3QgTUFYX1NFU1NJT05TID0gMjA7CgovKiog5oyH5pWw5pe26Ze06KGw5YeP77yaYWdlIOi2iuS5headg+mHjei2iuS9ju+8jOS4i+mZkCAwLjA1ICovCmV4cG9ydCBmdW5jdGlvbiBkZWNheShhZ2VNczogbnVtYmVyLCBoYWxmTGlmZURheXM6IG51bWJlcik6IG51bWJlciB7CiAgICBjb25zdCBhZ2VEYXlzID0gTWF0aC5tYXgoMCwgYWdlTXMpIC8gKDI0ICogNjAgKiA2MCAqIDEwMDApOwogICAgcmV0dXJuIE1hdGgubWF4KDAuMDUsIE1hdGgucG93KDAuNSwgYWdlRGF5cyAvIGhhbGZMaWZlRGF5cykpOwp9CgovKiog5oyJ5pe26Ze06Ze06ZqU5oqKIG5ld2VzdC1maXJzdCDnmoTljoblj7LliIfmiJDkvJror53vvIznu5Pmnpzku43mjInkvJror53mlrDml6fkuI7kvJror53lhoXmlrDml6fpmY3luo8gKi8KZXhwb3J0IGZ1bmN0aW9uIHNwbGl0U2Vzc2lvbnMoCiAgICBoaXN0b3J5OiByZWFkb25seSBNdXNpY0l0ZW1bXSwKICAgIG5vdzogbnVtYmVyLAopOiBNdXNpY0l0ZW1bXVtdIHsKICAgIGNvbnN0IHNlc3Npb25zOiBNdXNpY0l0ZW1bXVtdID0gW107CiAgICBsZXQgY3VycmVudDogTXVzaWNJdGVtW10gPSBbXTsKICAgIGxldCBsYXN0QXQgPSBub3c7CiAgICBmb3IgKGNvbnN0IGl0ZW0gb2YgaGlzdG9yeSkgewogICAgICAgIGNvbnN0IGF0ID0gdHlwZW9mIGl0ZW0ucGxheWVkQXQgPT09ICdudW1iZXInID8gaXRlbS5wbGF5ZWRBdCA6IE5hTjsKICAgICAgICAvLyDljoblj7LpobnkuI3kv53or4HluKYgcGxheWVkQXTvvJrml6Dml7bpl7TmiLPml7bmjInnm7jpgrvlhbPns7vlvZLlhaXkuIrkuIDkvJror53vvIzpgb/lhY3mlbTooajnoo7miJDljZXmm7LkvJror50KICAgICAgICBjb25zdCBnYXAgPSBOdW1iZXIuaXNGaW5pdGUoYXQpID8gbGFzdEF0IC0gYXQgOiAwOwogICAgICAgIGlmIChjdXJyZW50Lmxlbmd0aCA+IDAgJiYgZ2FwID4gU0VTU0lPTl9HQVBfTVMpIHsKICAgICAgICAgICAgc2Vzc2lvbnMucHVzaChjdXJyZW50LnNsaWNlKDAsIE1BWF9TRVNTSU9OX0xFTikpOwogICAgICAgICAgICBjdXJyZW50ID0gW107CiAgICAgICAgICAgIGlmIChzZXNzaW9ucy5sZW5ndGggPj0gTUFYX1NFU1NJT05TKSB7CiAgICAgICAgICAgICAgICBicmVhazsKICAgICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBjdXJyZW50LnB1c2goaXRlbSk7CiAgICAgICAgaWYgKE51bWJlci5pc0Zpbml0ZShhdCkpIHsKICAgICAgICAgICAgbGFzdEF0ID0gYXQ7CiAgICAgICAgfQogICAgfQogICAgaWYgKGN1cnJlbnQubGVuZ3RoID4gMCAmJiBzZXNzaW9ucy5sZW5ndGggPCBNQVhfU0VTU0lPTlMpIHsKICAgICAgICBzZXNzaW9ucy5wdXNoKGN1cnJlbnQuc2xpY2UoMCwgTUFYX1NFU1NJT05fTEVOKSk7CiAgICB9CiAgICByZXR1cm4gc2Vzc2lvbnM7Cn0KCi8qKgogKiDorqHnrpfmr4/pppbmrYznmoTlh4Dlj43ppojnirbmgIHvvJoKICog5oyJ5pe26Ze06aG65bqP5Zue5pS+5LqL5Lu277yM5pyA5ZCO5LiA5qyh5Li6IHNraXAg5LiU6L+RIDIxIOWkqeWGheWPkeeUnyDihpIg6K6w5LiA5qyh5pyJ5pWI6LSf5Y+N6aaI77ybCiAqIOS5i+WQjuWPiOWujOaVtOaSreaUvui/h+WImeaSpOmUgOivpei0n+WPjemmiO+8jOmBv+WFjeOAjOaJi+a7keWIh+i1sOS4gOasoeOAjeawuOS5heaLiem7keS4gOmmluatjOOAggogKi8KZXhwb3J0IGZ1bmN0aW9uIHJlc29sdmVTa2lwU3RhdGUoCiAgICBmZWVkYmFjazogcmVhZG9ubHkgRmVlZGJhY2tFdmVudFtdLAogICAgbm93OiBudW1iZXIsCik6IHsgc2tpcENvdW50czogTWFwPHN0cmluZywgbnVtYmVyPjsgc2tpcHBlZEFydGlzdHM6IE1hcDxzdHJpbmcsIG51bWJlcj4gfSB7CiAgICBjb25zdCBvcmRlcmVkID0gWy4uLmZlZWRiYWNrXS5zb3J0KChhLCBiKSA9PiBhLmF0IC0gYi5hdCk7CiAgICBjb25zdCBsYXN0S2luZCA9IG5ldyBNYXA8c3RyaW5nLCAncGxheScgfCAnc2tpcCc+KCk7CiAgICBjb25zdCBsYXN0QXQgPSBuZXcgTWFwPHN0cmluZywgbnVtYmVyPigpOwogICAgY29uc3Qgc2tpcFRpbWVzID0gbmV3IE1hcDxzdHJpbmcsIG51bWJlcltdPigpOwogICAgZm9yIChjb25zdCBldmVudCBvZiBvcmRlcmVkKSB7CiAgICAgICAgbGFzdEtpbmQuc2V0KGV2ZW50LmtleSwgZXZlbnQua2luZCk7CiAgICAgICAgbGFzdEF0LnNldChldmVudC5rZXksIGV2ZW50LmF0KTsKICAgICAgICBpZiAoZXZlbnQua2luZCA9PT0gJ3NraXAnKSB7CiAgICAgICAgICAgIGNvbnN0IHRpbWVzID0gc2tpcFRpbWVzLmdldChldmVudC5rZXkpID8/IFtdOwogICAgICAgICAgICB0aW1lcy5wdXNoKGV2ZW50LmF0KTsKICAgICAgICAgICAgc2tpcFRpbWVzLnNldChldmVudC5rZXksIHRpbWVzKTsKICAgICAgICB9CiAgICB9CiAgICBjb25zdCBza2lwQ291bnRzID0gbmV3IE1hcDxzdHJpbmcsIG51bWJlcj4oKTsKICAgIGNvbnN0IHNraXBwZWRBcnRpc3RzID0gbmV3IE1hcDxzdHJpbmcsIG51bWJlcj4oKTsKICAgIGZvciAoY29uc3QgW2tleSwga2luZF0gb2YgbGFzdEtpbmQpIHsKICAgICAgICBpZiAoa2luZCAhPT0gJ3NraXAnKSB7CiAgICAgICAgICAgIGNvbnRpbnVlOwogICAgICAgIH0KICAgICAgICBjb25zdCBhdCA9IGxhc3RBdC5nZXQoa2V5KSA/PyAwOwogICAgICAgIGNvbnN0IHcgPSBkZWNheShub3cgLSBhdCwgU0tJUF9IQUxGX0xJRkVfREFZUyk7CiAgICAgICAgaWYgKHcgPCAwLjMpIHsKICAgICAgICAgICAgY29udGludWU7CiAgICAgICAgfQogICAgICAgIGNvbnN0IHJhd0NvdW50ID0gKHNraXBUaW1lcy5nZXQoa2V5KSA/PyBbXSkuZmlsdGVyKAogICAgICAgICAgICB0ID0+IG5vdyAtIHQgPCAzMCAqIDI0ICogNjAgKiA2MCAqIDEwMDAsCiAgICAgICAgKS5sZW5ndGg7CiAgICAgICAgY29uc3QgY291bnQgPSBNYXRoLm1pbigzLCBNYXRoLm1heCgxLCByYXdDb3VudCkpOwogICAgICAgIHNraXBDb3VudHMuc2V0KGtleSwgY291bnQpOwogICAgfQogICAgcmV0dXJuIHsgc2tpcENvdW50cywgc2tpcHBlZEFydGlzdHMgfTsKfQoKLyoqIOaKiuWPjemmiOmHjOeahOatjOaJi+e6p+aDqee9muS7jiBza2lwQ291bnRzIOaxh+aAu+WHuuadpSAqLwpmdW5jdGlvbiBidWlsZFNraXBwZWRBcnRpc3RzKAogICAgc2tpcENvdW50czogUmVhZG9ubHlNYXA8c3RyaW5nLCBudW1iZXI+LAogICAgYnlLZXk6IFJlYWRvbmx5TWFwPHN0cmluZywgTXVzaWNJdGVtPiwKKTogTWFwPHN0cmluZywgbnVtYmVyPiB7CiAgICBjb25zdCBvdXQgPSBuZXcgTWFwPHN0cmluZywgbnVtYmVyPigpOwogICAgZm9yIChjb25zdCBba2V5LCBjb3VudF0gb2Ygc2tpcENvdW50cykgewogICAgICAgIGNvbnN0IGFydGlzdCA9IG5vcm1GaWVsZChieUtleS5nZXQoa2V5KT8uYXJ0aXN0KTsKICAgICAgICBpZiAoYXJ0aXN0KSB7CiAgICAgICAgICAgIG91dC5zZXQoYXJ0aXN0LCBNYXRoLm1pbigzLCAob3V0LmdldChhcnRpc3QpID8/IDApICsgY291bnQpKTsKICAgICAgICB9CiAgICB9CiAgICByZXR1cm4gb3V0Owp9CgovKioKICog5LuO5pys5py65Y6G5Y+yIC8g5pS26JePIC8g5pKt5pS+5Y+N6aaI5p6E5bu655So5oi355S75YOPCiAqIOe6r+WHveaVsOOAgeWPquivu+i+k+WFpe+8jOaWueS+v+WNlea1i++8m+aJgOacieadg+mHjemDveaYr+ebuOWvueWAvO+8jOacgOe7iOeUseaJk+WIhuWxguW9kuS4gOWMlgogKi8KZXhwb3J0IGZ1bmN0aW9uIGJ1aWxkUHJvZmlsZShpbnB1dDogewogICAgaGlzdG9yeTogcmVhZG9ubHkgTXVzaWNJdGVtW107CiAgICBmYXZvcml0ZTogcmVhZG9ubHkgTXVzaWNJdGVtW107CiAgICBmZWVkYmFjazogcmVhZG9ubHkgRmVlZGJhY2tFdmVudFtdOwogICAgbm93OiBudW1iZXI7Cn0pOiBVc2VyUHJvZmlsZSB7CiAgICBjb25zdCB7IGhpc3RvcnksIGZhdm9yaXRlLCBmZWVkYmFjaywgbm93IH0gPSBpbnB1dDsKICAgIGNvbnN0IHBvc2l0aXZlID0gbmV3IE1hcDxzdHJpbmcsIFByb2ZpbGVFbnRyeT4oKTsKICAgIGNvbnN0IGJ5S2V5ID0gbmV3IE1hcDxzdHJpbmcsIE11c2ljSXRlbT4oKTsKICAgIGNvbnN0IGhlYXJkS2V5cyA9IG5ldyBTZXQ8c3RyaW5nPigpOwoKICAgIGNvbnN0IGFkZFBvc2l0aXZlID0gKGl0ZW06IE11c2ljSXRlbSwgd2VpZ2h0OiBudW1iZXIsIGF0OiBudW1iZXIpID0+IHsKICAgICAgICBjb25zdCBrZXkgPSBtZWRpYUtleShpdGVtKTsKICAgICAgICBieUtleS5zZXQoa2V5LCBpdGVtKTsKICAgICAgICBoZWFyZEtleXMuYWRkKGtleSk7CiAgICAgICAgY29uc3QgcHJldiA9IHBvc2l0aXZlLmdldChrZXkpOwogICAgICAgIGlmIChwcmV2KSB7CiAgICAgICAgICAgIHByZXYud2VpZ2h0ICs9IHdlaWdodDsKICAgICAgICAgICAgcHJldi5sYXN0QXQgPSBNYXRoLm1heChwcmV2Lmxhc3RBdCwgYXQpOwogICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgIHBvc2l0aXZlLnNldChrZXksIHsgaXRlbSwgd2VpZ2h0LCBsYXN0QXQ6IGF0IH0pOwogICAgICAgIH0KICAgIH07CgogICAgLy8g5Y+N6aaI5Lit55qE5a6M5pW05pKt5pS+77ya55u05o6l5oyJ5pS25ZCs5pe26ZW/5Yqg5p2DCiAgICBjb25zdCBwbGF5RmVlZGJhY2tCeUtleSA9IG5ldyBNYXA8c3RyaW5nLCBGZWVkYmFja0V2ZW50PigpOwogICAgZm9yIChjb25zdCBldmVudCBvZiBmZWVkYmFjaykgewogICAgICAgIGlmIChldmVudC5raW5kID09PSAncGxheScpIHsKICAgICAgICAgICAgY29uc3QgcHJldiA9IHBsYXlGZWVkYmFja0J5S2V5LmdldChldmVudC5rZXkpOwogICAgICAgICAgICBpZiAoIXByZXYgfHwgZXZlbnQuYXQgPiBwcmV2LmF0KSB7CiAgICAgICAgICAgICAgICBwbGF5RmVlZGJhY2tCeUtleS5zZXQoZXZlbnQua2V5LCBldmVudCk7CiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9CgogICAgLy8g5Y6G5Y+y77ya5Li75L+h5Y+377yM6LaK6L+R5p2D6YeN6LaK6auYCiAgICBmb3IgKGNvbnN0IGl0ZW0gb2YgaGlzdG9yeSkgewogICAgICAgIGNvbnN0IGF0ID0gdHlwZW9mIGl0ZW0ucGxheWVkQXQgPT09ICdudW1iZXInID8gaXRlbS5wbGF5ZWRBdCA6IG5vdzsKICAgICAgICBhZGRQb3NpdGl2ZShpdGVtLCAxLjAgKiBkZWNheShub3cgLSBhdCwgSEFMRl9MSUZFX0RBWVMpLCBhdCk7CiAgICB9CiAgICAvLyDmlLbol4/vvJrlvLrlgY/lpb3vvIzlvLHml7bpl7ToobDlh48KICAgIGZvciAoY29uc3QgaXRlbSBvZiBmYXZvcml0ZSkgewogICAgICAgIGFkZFBvc2l0aXZlKGl0ZW0sIDIuNSwgbm93KTsKICAgIH0KICAgIC8vIOWujOaVtOaSreaUvuWPjemmiO+8muWvuei2hei/hyAxIOWIhumSn+eahOaUtuWQrOi/veWKoOadg+mHjQogICAgZm9yIChjb25zdCBba2V5LCBldmVudF0gb2YgcGxheUZlZWRiYWNrQnlLZXkpIHsKICAgICAgICBjb25zdCBpdGVtID0gYnlLZXkuZ2V0KGtleSk7CiAgICAgICAgaWYgKCFpdGVtKSB7CiAgICAgICAgICAgIGNvbnRpbnVlOwogICAgICAgIH0KICAgICAgICBjb25zdCB3ID0gKGV2ZW50LnNlY29uZHMgPj0gNjAgPyAwLjcgOiAwLjM1KSAqIGRlY2F5KG5vdyAtIGV2ZW50LmF0LCBIQUxGX0xJRkVfREFZUyk7CiAgICAgICAgYWRkUG9zaXRpdmUoaXRlbSwgdywgZXZlbnQuYXQpOwogICAgfQoKICAgIGNvbnN0IHsgc2tpcENvdW50cyB9ID0gcmVzb2x2ZVNraXBTdGF0ZShmZWVkYmFjaywgbm93KTsKICAgIGNvbnN0IHNraXBwZWRBcnRpc3RzID0gYnVpbGRTa2lwcGVkQXJ0aXN0cyhza2lwQ291bnRzLCBieUtleSk7CgogICAgLy8g6LSf5Y+N6aaI5omj5YeP77ya5ZCM5LiA6aaW6KKr6Lez6L+H5pe277yM5LuO5q2j5Y+N6aaI6YeM5omj5o6J5a+55bqU5p2D6YeN77yM5pyA5L2O55WZIDAuMDUKICAgIGZvciAoY29uc3QgW2tleSwgY291bnRdIG9mIHNraXBDb3VudHMpIHsKICAgICAgICBjb25zdCBlbnRyeSA9IHBvc2l0aXZlLmdldChrZXkpOwogICAgICAgIGlmIChlbnRyeSkgewogICAgICAgICAgICBlbnRyeS53ZWlnaHQgPSBNYXRoLm1heCgwLjA1LCBlbnRyeS53ZWlnaHQgLSBjb3VudCAqIDAuOSk7CiAgICAgICAgfQogICAgfQoKICAgIC8vIOatjOaJiyAvIOS4k+i+keadg+mHje+8muato+WPjemmiOaxh+aAu+WQju+8jOWHj+WOu+atjOaJi+e6p+i3s+i/h+aDqee9mgogICAgY29uc3QgYXJ0aXN0V2VpZ2h0cyA9IG5ldyBNYXA8c3RyaW5nLCBudW1iZXI+KCk7CiAgICBjb25zdCBhbGJ1bVdlaWdodHMgPSBuZXcgTWFwPHN0cmluZywgbnVtYmVyPigpOwogICAgZm9yIChjb25zdCBlbnRyeSBvZiBwb3NpdGl2ZS52YWx1ZXMoKSkgewogICAgICAgIGNvbnN0IGFydGlzdCA9IG5vcm1GaWVsZChlbnRyeS5pdGVtLmFydGlzdCk7CiAgICAgICAgY29uc3QgYWxidW0gPSBub3JtRmllbGQoZW50cnkuaXRlbS5hbGJ1bSk7CiAgICAgICAgaWYgKGFydGlzdCkgewogICAgICAgICAgICBhcnRpc3RXZWlnaHRzLnNldCgKICAgICAgICAgICAgICAgIGFydGlzdCwKICAgICAgICAgICAgICAgIChhcnRpc3RXZWlnaHRzLmdldChhcnRpc3QpID8/IDApICsgZW50cnkud2VpZ2h0LAogICAgICAgICAgICApOwogICAgICAgIH0KICAgICAgICBpZiAoYWxidW0pIHsKICAgICAgICAgICAgYWxidW1XZWlnaHRzLnNldCgKICAgICAgICAgICAgICAgIGFsYnVtLAogICAgICAgICAgICAgICAgKGFsYnVtV2VpZ2h0cy5nZXQoYWxidW0pID8/IDApICsgZW50cnkud2VpZ2h0LAogICAgICAgICAgICApOwogICAgICAgIH0KICAgIH0KICAgIGZvciAoY29uc3QgW2FydGlzdCwgY291bnRdIG9mIHNraXBwZWRBcnRpc3RzKSB7CiAgICAgICAgY29uc3QgY3VyID0gYXJ0aXN0V2VpZ2h0cy5nZXQoYXJ0aXN0KSA/PyAwOwogICAgICAgIGFydGlzdFdlaWdodHMuc2V0KGFydGlzdCwgTWF0aC5tYXgoMCwgY3VyIC0gY291bnQgKiAxLjIpKTsKICAgIH0KCiAgICBjb25zdCBzZXNzaW9ucyA9IHNwbGl0U2Vzc2lvbnMoaGlzdG9yeSwgbm93KTsKCiAgICByZXR1cm4gewogICAgICAgIHBvc2l0aXZlLAogICAgICAgIGFydGlzdFdlaWdodHMsCiAgICAgICAgYWxidW1XZWlnaHRzLAogICAgICAgIHNlc3Npb25zLAogICAgICAgIHJlY2VudDogaGlzdG9yeS5zbGljZSgwLCAxMiksCiAgICAgICAgc2tpcENvdW50cywKICAgICAgICBza2lwcGVkQXJ0aXN0cywKICAgICAgICBoZWFyZEtleXMsCiAgICAgICAgZmVlZGJhY2tDb3VudDogZmVlZGJhY2subGVuZ3RoLAogICAgfTsKfQo=
+import { mediaKey } from '@/utils/media';
+
+import { normField } from './text';
+
+import type { FeedbackEvent, ProfileEntry, UserProfile } from './types';
+import type { MusicItem } from '@/types';
+
+/** 听歌会话间隔上限：相邻两次播放超过 30 分钟视为新会话 */
+const SESSION_GAP_MS = 30 * 60 * 1000;
+/** 正反馈时间衰减半衰期（天） */
+const HALF_LIFE_DAYS = 14;
+/** 跳过惩罚半衰期（天） */
+const SKIP_HALF_LIFE_DAYS = 21;
+/** 单个会话最多保留多少首（防止一次的长时间循环播放压垮共现图） */
+const MAX_SESSION_LEN = 30;
+/** 最多保留多少个历史会话 */
+const MAX_SESSIONS = 20;
+
+/** 指数时间衰减：age 越久权重越低，下限 0.05 */
+export function decay(ageMs: number, halfLifeDays: number): number {
+    const ageDays = Math.max(0, ageMs) / (24 * 60 * 60 * 1000);
+    return Math.max(0.05, Math.pow(0.5, ageDays / halfLifeDays));
+}
+
+/** 按时间间隔把 newest-first 的历史切成会话，结果仍按会话新旧与会话内新旧降序 */
+export function splitSessions(
+    history: readonly MusicItem[],
+    now: number,
+): MusicItem[][] {
+    const sessions: MusicItem[][] = [];
+    let current: MusicItem[] = [];
+    let lastAt = now;
+    for (const item of history) {
+        const at = typeof item.playedAt === 'number' ? item.playedAt : NaN;
+        // 历史项不保证带 playedAt：无时间戳时按相邻关系归入上一会话，避免整表碎成单曲会话
+        const gap = Number.isFinite(at) ? lastAt - at : 0;
+        if (current.length > 0 && gap > SESSION_GAP_MS) {
+            sessions.push(current.slice(0, MAX_SESSION_LEN));
+            current = [];
+            if (sessions.length >= MAX_SESSIONS) {
+                break;
+            }
+        }
+        current.push(item);
+        if (Number.isFinite(at)) {
+            lastAt = at;
+        }
+    }
+    if (current.length > 0 && sessions.length < MAX_SESSIONS) {
+        sessions.push(current.slice(0, MAX_SESSION_LEN));
+    }
+    return sessions;
+}
+
+/**
+ * 计算每首歌的净反馈状态：
+ * 按时间顺序回放事件，最后一次为 skip 且近 21 天内发生 → 记一次有效负反馈；
+ * 之后又完整播放过则撤销该负反馈，避免「手滑切走一次」永久拉黑一首歌。
+ */
+export function resolveSkipState(
+    feedback: readonly FeedbackEvent[],
+    now: number,
+): { skipCounts: Map<string, number>; skippedArtists: Map<string, number> } {
+    const ordered = [...feedback].sort((a, b) => a.at - b.at);
+    const lastKind = new Map<string, 'play' | 'skip'>();
+    const lastAt = new Map<string, number>();
+    const skipTimes = new Map<string, number[]>();
+    for (const event of ordered) {
+        lastKind.set(event.key, event.kind);
+        lastAt.set(event.key, event.at);
+        if (event.kind === 'skip') {
+            const times = skipTimes.get(event.key) ?? [];
+            times.push(event.at);
+            skipTimes.set(event.key, times);
+        }
+    }
+    const skipCounts = new Map<string, number>();
+    const skippedArtists = new Map<string, number>();
+    for (const [key, kind] of lastKind) {
+        if (kind !== 'skip') {
+            continue;
+        }
+        const at = lastAt.get(key) ?? 0;
+        const w = decay(now - at, SKIP_HALF_LIFE_DAYS);
+        if (w < 0.3) {
+            continue;
+        }
+        const rawCount = (skipTimes.get(key) ?? []).filter(
+            t => now - t < 30 * 24 * 60 * 60 * 1000,
+        ).length;
+        const count = Math.min(3, Math.max(1, rawCount));
+        skipCounts.set(key, count);
+    }
+    return { skipCounts, skippedArtists };
+}
+
+/** 把反馈里的歌手级惩罚从 skipCounts 汇总出来 */
+function buildSkippedArtists(
+    skipCounts: ReadonlyMap<string, number>,
+    byKey: ReadonlyMap<string, MusicItem>,
+): Map<string, number> {
+    const out = new Map<string, number>();
+    for (const [key, count] of skipCounts) {
+        const artist = normField(byKey.get(key)?.artist);
+        if (artist) {
+            out.set(artist, Math.min(3, (out.get(artist) ?? 0) + count));
+        }
+    }
+    return out;
+}
+
+/**
+ * 从本机历史 / 收藏 / 播放反馈构建用户画像
+ * 纯函数、只读输入，方便单测；所有权重都是相对值，最终由打分层归一化
+ */
+export function buildProfile(input: {
+    history: readonly MusicItem[];
+    favorite: readonly MusicItem[];
+    feedback: readonly FeedbackEvent[];
+    now: number;
+}): UserProfile {
+    const { history, favorite, feedback, now } = input;
+    const positive = new Map<string, ProfileEntry>();
+    const byKey = new Map<string, MusicItem>();
+    const heardKeys = new Set<string>();
+
+    const addPositive = (item: MusicItem, weight: number, at: number) => {
+        const key = mediaKey(item);
+        byKey.set(key, item);
+        heardKeys.add(key);
+        const prev = positive.get(key);
+        if (prev) {
+            prev.weight += weight;
+            prev.lastAt = Math.max(prev.lastAt, at);
+        } else {
+            positive.set(key, { item, weight, lastAt: at });
+        }
+    };
+
+    // 反馈中的完整播放：直接按收听时长加权
+    const playFeedbackByKey = new Map<string, FeedbackEvent>();
+    for (const event of feedback) {
+        if (event.kind === 'play') {
+            const prev = playFeedbackByKey.get(event.key);
+            if (!prev || event.at > prev.at) {
+                playFeedbackByKey.set(event.key, event);
+            }
+        }
+    }
+
+    // 历史：主信号，越近权重越高
+    for (const item of history) {
+        const at = typeof item.playedAt === 'number' ? item.playedAt : now;
+        addPositive(item, 1.0 * decay(now - at, HALF_LIFE_DAYS), at);
+    }
+    // 收藏：强偏好，弱时间衰减
+    for (const item of favorite) {
+        addPositive(item, 2.5, now);
+    }
+    // 完整播放反馈：对超过 1 分钟的收听追加权重
+    for (const [key, event] of playFeedbackByKey) {
+        const item = byKey.get(key);
+        if (!item) {
+            continue;
+        }
+        const w = (event.seconds >= 60 ? 0.7 : 0.35) * decay(now - event.at, HALF_LIFE_DAYS);
+        addPositive(item, w, event.at);
+    }
+
+    const { skipCounts } = resolveSkipState(feedback, now);
+    const skippedArtists = buildSkippedArtists(skipCounts, byKey);
+
+    // 负反馈扣减：同一首被跳过时，从正反馈里扣掉对应权重，最低留 0.05
+    for (const [key, count] of skipCounts) {
+        const entry = positive.get(key);
+        if (entry) {
+            entry.weight = Math.max(0.05, entry.weight - count * 0.9);
+        }
+    }
+
+    // 歌手 / 专辑权重：正反馈汇总后，减去歌手级跳过惩罚
+    const artistWeights = new Map<string, number>();
+    const albumWeights = new Map<string, number>();
+    for (const entry of positive.values()) {
+        const artist = normField(entry.item.artist);
+        const album = normField(entry.item.album);
+        if (artist) {
+            artistWeights.set(
+                artist,
+                (artistWeights.get(artist) ?? 0) + entry.weight,
+            );
+        }
+        if (album) {
+            albumWeights.set(
+                album,
+                (albumWeights.get(album) ?? 0) + entry.weight,
+            );
+        }
+    }
+    for (const [artist, count] of skippedArtists) {
+        const cur = artistWeights.get(artist) ?? 0;
+        artistWeights.set(artist, Math.max(0, cur - count * 1.2));
+    }
+
+    const sessions = splitSessions(history, now);
+
+    return {
+        positive,
+        artistWeights,
+        albumWeights,
+        sessions,
+        recent: history.slice(0, 12),
+        skipCounts,
+        skippedArtists,
+        heardKeys,
+        feedbackCount: feedback.length,
+    };
+}

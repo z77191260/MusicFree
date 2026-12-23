@@ -1,1 +1,93 @@
-aW1wb3J0IHsgdXNlTmF2aWdhdGlvbiB9IGZyb20gJ0ByZWFjdC1uYXZpZ2F0aW9uL25hdGl2ZSc7CmltcG9ydCB7IHVzZUVmZmVjdCwgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCc7CmltcG9ydCB7IFByZXNzYWJsZSwgU3R5bGVTaGVldCwgVmlldyB9IGZyb20gJ3JlYWN0LW5hdGl2ZSc7CgppbXBvcnQgeyBJY29uIH0gZnJvbSAnQC9jb21wb25lbnRzL3VpL0ljb24nOwppbXBvcnQgeyBUZXh0IH0gZnJvbSAnQC9jb21wb25lbnRzL3VpL1RleHQnOwppbXBvcnQgeyByZWNvbW1lbmQsIHR5cGUgUmVjb21tZW5kU25hcHNob3QgfSBmcm9tICdAL2NvcmUvcmVjb21tZW5kJzsKaW1wb3J0IHsgYm9yZGVyV2lkdGgsIG9wYWNpdHksIHJhZGl1cywgc3BhY2UsIHVzZUNvbG9ycyB9IGZyb20gJ0AvZGVzaWduJzsKaW1wb3J0IHsgdXNlVCB9IGZyb20gJ0AvaTE4bic7CgovKiog5LiO44CM5pyA6L+R5pKt5pS+44CN6YCa5qCP5Y2h5ZCM6auY77yM5L+d6K+B6aaW6aG1IGhlYWRlciDpq5jluqbmgZLlrpogKi8KY29uc3QgQ0FSRF9IRUlHSFQgPSA3MjsKY29uc3QgSUNPTl9XRUxMID0gNDA7CgovKiog44CM54yc5L2g5Zac5qyi44CN5YWl5Y+j77ya5pys5Zyw566X5rOV5o6o6I2Q77yM5Ymv6aKY5bGV56S65bey55Sf5oiQ5p2h5pWw5oiW5Ya35ZCv5Yqo5o+Q56S6ICovCmV4cG9ydCBmdW5jdGlvbiBHdWVzc1lvdUxpa2VFbnRyeUNhcmQoKSB7CiAgICBjb25zdCB0ID0gdXNlVCgpOwogICAgY29uc3QgY29sb3JzID0gdXNlQ29sb3JzKCk7CiAgICBjb25zdCBuYXZpZ2F0aW9uID0gdXNlTmF2aWdhdGlvbigpOwogICAgY29uc3QgW3NuYXBzaG90LCBzZXRTbmFwc2hvdF0gPSB1c2VTdGF0ZTxSZWNvbW1lbmRTbmFwc2hvdCB8IG51bGw+KCgpID0+CiAgICAgICAgcmVjb21tZW5kPy5nZXRTbmFwc2hvdCgpID8/IG51bGwsCiAgICApOwoKICAgIHVzZUVmZmVjdCgoKSA9PiB7CiAgICAgICAgc2V0U25hcHNob3QocmVjb21tZW5kLmdldFNuYXBzaG90KCkpOwogICAgICAgIHJldHVybiByZWNvbW1lbmQuc3Vic2NyaWJlKCgpID0+IHNldFNuYXBzaG90KHJlY29tbWVuZC5nZXRTbmFwc2hvdCgpKSk7CiAgICB9LCBbXSk7CgogICAgY29uc3Qgc3VidGl0bGUgPSBzbmFwc2hvdD8uaXRlbXMubGVuZ3RoCiAgICAgICAgPyB0KCdtZWRpYS5zb25nQ291bnQnLCB7IGNvdW50OiBzbmFwc2hvdC5pdGVtcy5sZW5ndGggfSkKICAgICAgICA6IHQoJ3JlY29tbWVuZEZvcllvdS5lbnRyeUVtcHR5Jyk7CgogICAgcmV0dXJuICgKICAgICAgICA8UHJlc3NhYmxlCiAgICAgICAgICAgIG9uUHJlc3M9eygpID0+IG5hdmlnYXRpb24ubmF2aWdhdGUoJ1JlY29tbWVuZEZvcllvdScpfQogICAgICAgICAgICBhY2Nlc3NpYmlsaXR5Um9sZT0iYnV0dG9uIgogICAgICAgICAgICBhY2Nlc3NpYmlsaXR5TGFiZWw9e3QoJ2hvbWUuYTExeS5vcGVuUmVjb21tZW5kRm9yWW91Jyl9CiAgICAgICAgICAgIGFjY2Vzc2liaWxpdHlWYWx1ZT17eyB0ZXh0OiBzdWJ0aXRsZSB9fQogICAgICAgICAgICBzdHlsZT17KHsgcHJlc3NlZCB9KSA9PiBbCiAgICAgICAgICAgICAgICBzdHlsZXMuY2FyZCwKICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kQ29sb3I6IGNvbG9ycy5zdXJmYWNlLAogICAgICAgICAgICAgICAgICAgIGJvcmRlckNvbG9yOiBjb2xvcnMuYm9yZGVyLAogICAgICAgICAgICAgICAgICAgIG9wYWNpdHk6IHByZXNzZWQgPyBvcGFjaXR5LnByZXNzZWQgOiAxLAogICAgICAgICAgICAgICAgfSwKICAgICAgICAgICAgXX0KICAgICAgICA+CiAgICAgICAgICAgIDxWaWV3CiAgICAgICAgICAgICAgICBzdHlsZT17WwogICAgICAgICAgICAgICAgICAgIHN0eWxlcy5pY29uV2VsbCwKICAgICAgICAgICAgICAgICAgICB7IGJhY2tncm91bmRDb2xvcjogY29sb3JzLnByaW1hcnlTb2Z0IH0sCiAgICAgICAgICAgICAgICBdfQogICAgICAgICAgICA+CiAgICAgICAgICAgICAgICA8SWNvbiBuYW1lPSJkaXNjLTMiIHNpemU9Im1kIiBjb2xvcj0ib25QcmltYXJ5U29mdCIgLz4KICAgICAgICAgICAgPC9WaWV3PgogICAgICAgICAgICA8VmlldyBzdHlsZT17c3R5bGVzLnRleHR9PgogICAgICAgICAgICAgICAgPFRleHQgc2l6ZT0ibWQiIHdlaWdodD0ibWVkaXVtIiBudW1iZXJPZkxpbmVzPXsxfT4KICAgICAgICAgICAgICAgICAgICB7dCgncmVjb21tZW5kRm9yWW91LnRpdGxlJyl9CiAgICAgICAgICAgICAgICA8L1RleHQ+CiAgICAgICAgICAgICAgICA8VGV4dCBzaXplPSJ4cyIgY29sb3I9InRleHRTZWNvbmRhcnkiIG51bWJlck9mTGluZXM9ezF9PgogICAgICAgICAgICAgICAgICAgIHtzdWJ0aXRsZX0gwrcge3QoJ3JlY29tbWVuZEZvcllvdS5lbnRyeVN1YnRpdGxlJyl9CiAgICAgICAgICAgICAgICA8L1RleHQ+CiAgICAgICAgICAgIDwvVmlldz4KICAgICAgICAgICAgPEljb24gbmFtZT0iY2hldnJvbi1yaWdodCIgc2l6ZT0ic20iIGNvbG9yPSJ0ZXh0U2Vjb25kYXJ5IiAvPgogICAgICAgIDwvUHJlc3NhYmxlPgogICAgKTsKfQoKY29uc3Qgc3R5bGVzID0gU3R5bGVTaGVldC5jcmVhdGUoewogICAgY2FyZDogewogICAgICAgIHdpZHRoOiAnMTAwJScsCiAgICAgICAgZmxleERpcmVjdGlvbjogJ3JvdycsCiAgICAgICAgYWxpZ25JdGVtczogJ2NlbnRlcicsCiAgICAgICAgZ2FwOiBzcGFjZS5tZCwKICAgICAgICBoZWlnaHQ6IENBUkRfSEVJR0hULAogICAgICAgIHBhZGRpbmdMZWZ0OiBzcGFjZS5zbSwKICAgICAgICBwYWRkaW5nUmlnaHQ6IHNwYWNlLm1kLAogICAgICAgIGJvcmRlclJhZGl1czogcmFkaXVzLm1kLAogICAgICAgIGJvcmRlcldpZHRoOiBib3JkZXJXaWR0aC5oYWlybGluZSwKICAgIH0sCiAgICBpY29uV2VsbDogewogICAgICAgIHdpZHRoOiBJQ09OX1dFTEwsCiAgICAgICAgaGVpZ2h0OiBJQ09OX1dFTEwsCiAgICAgICAgYm9yZGVyUmFkaXVzOiByYWRpdXMubWQsCiAgICAgICAgYWxpZ25JdGVtczogJ2NlbnRlcicsCiAgICAgICAganVzdGlmeUNvbnRlbnQ6ICdjZW50ZXInLAogICAgfSwKICAgIHRleHQ6IHsKICAgICAgICBmbGV4OiAxLAogICAgICAgIG1pbldpZHRoOiAwLAogICAgICAgIGdhcDogc3BhY2UueHMsCiAgICB9LAp9KTsK
+import { useNavigation } from '@react-navigation/native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Icon } from '@/components/ui/Icon';
+import { Text } from '@/components/ui/Text';
+import { recommend, type RecommendSnapshot } from '@/core/recommend';
+import { borderWidth, opacity, radius, space, useColors } from '@/design';
+import { useT } from '@/i18n';
+
+/** 与「最近播放」通栏卡同高，保证首页 header 高度恒定 */
+const CARD_HEIGHT = 72;
+const ICON_WELL = 40;
+
+/** 「猜你喜欢」入口：本地算法推荐，副题展示已生成条数或冷启动提示 */
+export function GuessYouLikeEntryCard() {
+    const t = useT();
+    const colors = useColors();
+    const navigation = useNavigation();
+    const [snapshot, setSnapshot] = useState<RecommendSnapshot | null>(() =>
+        recommend?.getSnapshot() ?? null,
+    );
+
+    useEffect(() => {
+        setSnapshot(recommend.getSnapshot());
+        return recommend.subscribe(() => setSnapshot(recommend.getSnapshot()));
+    }, []);
+
+    const subtitle = snapshot?.items.length
+        ? t('media.songCount', { count: snapshot.items.length })
+        : t('recommendForYou.entryEmpty');
+
+    return (
+        <Pressable
+            onPress={() => navigation.navigate('RecommendForYou')}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.a11y.openRecommendForYou')}
+            accessibilityValue={{ text: subtitle }}
+            style={({ pressed }) => [
+                styles.card,
+                {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                    opacity: pressed ? opacity.pressed : 1,
+                },
+            ]}
+        >
+            <View
+                style={[
+                    styles.iconWell,
+                    { backgroundColor: colors.primarySoft },
+                ]}
+            >
+                <Icon name="disc-3" size="md" color="onPrimarySoft" />
+            </View>
+            <View style={styles.text}>
+                <Text size="md" weight="medium" numberOfLines={1}>
+                    {t('recommendForYou.title')}
+                </Text>
+                <Text size="xs" color="textSecondary" numberOfLines={1}>
+                    {subtitle} · {t('recommendForYou.entrySubtitle')}
+                </Text>
+            </View>
+            <Icon name="chevron-right" size="sm" color="textSecondary" />
+        </Pressable>
+    );
+}
+
+const styles = StyleSheet.create({
+    card: {
+        width: '100%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+        height: CARD_HEIGHT,
+        paddingLeft: space.sm,
+        paddingRight: space.md,
+        borderRadius: radius.md,
+        borderWidth: borderWidth.hairline,
+    },
+    iconWell: {
+        width: ICON_WELL,
+        height: ICON_WELL,
+        borderRadius: radius.md,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    text: {
+        flex: 1,
+        minWidth: 0,
+        gap: space.xs,
+    },
+});

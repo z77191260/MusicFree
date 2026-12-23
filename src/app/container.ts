@@ -1,1 +1,166 @@
-LyoqCiAqIOe7hOWQiOagueijhemFje+8muaMieaLk+aJkeW6jyBwcm92aWRlWHh4KG5ldyBYeHgoZGVwcykpIOijhemFjSBjb3JlIOWNleS+iwogKiDllK/kuIDnn6XpgZPlkIQgY29yZSDlhbfkvZPlrp7njrDnmoTlnLDmlrnvvJvlj6roo4XphY3jgIHkuI3lkKvkuJrliqHvvJvpmo/lkITova7lop7ph4/ooaUKICovCgppbXBvcnQgeyBBcHBVcGRhdGUsIHByb3ZpZGVBcHBVcGRhdGUgfSBmcm9tICdAL2NvcmUvYXBwVXBkYXRlJzsKaW1wb3J0IHsgQXBwV2lkZ2V0LCBwcm92aWRlQXBwV2lkZ2V0IH0gZnJvbSAnQC9jb3JlL2FwcFdpZGdldCc7CmltcG9ydCB7IEF1ZGlvRWZmZWN0LCBwcm92aWRlQXVkaW9FZmZlY3QgfSBmcm9tICdAL2NvcmUvYXVkaW9FZmZlY3QnOwppbXBvcnQgeyBCYWNrdXAsIHByb3ZpZGVCYWNrdXAgfSBmcm9tICdAL2NvcmUvYmFja3VwJzsKaW1wb3J0IHsgQ2FzdCwgcHJvdmlkZUNhc3QgfSBmcm9tICdAL2NvcmUvY2FzdCc7CmltcG9ydCB7IENvbmZpZywgcHJvdmlkZUNvbmZpZyB9IGZyb20gJ0AvY29yZS9jb25maWcnOwppbXBvcnQgeyBEb3dubG9hZCwgcHJvdmlkZURvd25sb2FkIH0gZnJvbSAnQC9jb3JlL2Rvd25sb2FkJzsKaW1wb3J0IHsgRXJyb3JMb2csIHByb3ZpZGVFcnJvckxvZyB9IGZyb20gJ0AvY29yZS9lcnJvckxvZyc7CmltcG9ydCB7IEZsb2F0aW5nTHlyaWMsIHByb3ZpZGVGbG9hdGluZ0x5cmljIH0gZnJvbSAnQC9jb3JlL2Zsb2F0aW5nTHlyaWMnOwppbXBvcnQgeyBIaXN0b3J5LCBwcm92aWRlSGlzdG9yeSB9IGZyb20gJ0AvY29yZS9oaXN0b3J5JzsKaW1wb3J0IHsgTG9jYWxNdXNpYywgcHJvdmlkZUxvY2FsTXVzaWMgfSBmcm9tICdAL2NvcmUvbG9jYWxNdXNpYyc7CmltcG9ydCB7IEx5cmljLCBwcm92aWRlTHlyaWMgfSBmcm9tICdAL2NvcmUvbHlyaWMnOwppbXBvcnQgeyBNZWRpYUxpYnJhcnksIHByb3ZpZGVNZWRpYUxpYnJhcnkgfSBmcm9tICdAL2NvcmUvbWVkaWFMaWJyYXJ5JzsKaW1wb3J0IHsgTWVkaWFNZXRhLCBwcm92aWRlTWVkaWFNZXRhIH0gZnJvbSAnQC9jb3JlL21lZGlhTWV0YSc7CmltcG9ydCB7IFBsYXliYWNrU3RhdGUsIFBsYXllciwgcHJvdmlkZVBsYXllciB9IGZyb20gJ0AvY29yZS9wbGF5ZXInOwppbXBvcnQgeyBQbGF5bGlzdCwgcHJvdmlkZVBsYXlsaXN0IH0gZnJvbSAnQC9jb3JlL3BsYXlsaXN0JzsKaW1wb3J0IHsgUGx1Z2luTWFuYWdlciwgcHJvdmlkZVBsdWdpbk1hbmFnZXIgfSBmcm9tICdAL2NvcmUvcGx1Z2luJzsKaW1wb3J0IHsgUmVjb21tZW5kLCBwcm92aWRlUmVjb21tZW5kIH0gZnJvbSAnQC9jb3JlL3JlY29tbWVuZCc7CmltcG9ydCB7IHByb3ZpZGVTZXNzaW9uTHlyaWMsIFNlc3Npb25MeXJpYyB9IGZyb20gJ0AvY29yZS9zZXNzaW9uTHlyaWMnOwppbXBvcnQgeyBTbGVlcFRpbWVyLCBwcm92aWRlU2xlZXBUaW1lciB9IGZyb20gJ0AvY29yZS9zbGVlcFRpbWVyJzsKaW1wb3J0IHsgcHJvdmlkZVRoZW1lLCBUaGVtZSB9IGZyb20gJ0AvY29yZS90aGVtZSc7CmltcG9ydCB7IGdldExvY2FsZSB9IGZyb20gJ0AvaTE4bic7CmltcG9ydCB7CiAgICBhcHBWZXJzaW9uLAogICAgYnVpbGROdW1iZXIsCiAgICBkZXZpY2VNb2RlbCwKICAgIG9zLAogICAgb3NWZXJzaW9uLAp9IGZyb20gJ0AvaW5mcmEvZGV2aWNlJzsKCi8qKiDlkIzmraXoo4XphY0gY29yZSDljZXkvovvvIjmjInmi5PmiZHluo/vvJrooqvkvp3otZbnmoTlnKjliY3vvIkgKi8KZXhwb3J0IGZ1bmN0aW9uIGFzc2VtYmxlQ29udGFpbmVyKCk6IHZvaWQgewogICAgLy8g4oCU4oCUIOmFjee9ru+8muacgOW6leWxgu+8jOWFtuS7luaooeWdl+eahOS+nei1liDigJTigJQKICAgIGNvbnN0IGNvbmZpZyA9IG5ldyBDb25maWcoKTsKICAgIHByb3ZpZGVDb25maWcoY29uZmlnKTsKCiAgICAvLyDigJTigJQgbWVkaWFNZXRh77ya5peg5L6d6LWW77yM5LuF6K+75Y+WIE1NS1Yg4oCU4oCUCiAgICBjb25zdCBtZWRpYU1ldGEgPSBuZXcgTWVkaWFNZXRhKCk7CiAgICBwcm92aWRlTWVkaWFNZXRhKG1lZGlhTWV0YSk7CgogICAgLy8g4oCU4oCUIOaPkuS7tu+8muaehOmAoOS+nei1liBjb25maWcg4oCU4oCUCiAgICBjb25zdCBwbHVnaW5NYW5hZ2VyID0gbmV3IFBsdWdpbk1hbmFnZXIoeyBjb25maWcgfSk7CiAgICBwcm92aWRlUGx1Z2luTWFuYWdlcihwbHVnaW5NYW5hZ2VyKTsKCiAgICAvLyDigJTigJQg6ZSZ6K+v5pel5b+X77ya5L6d6LWWIHBsdWdpbk1hbmFnZXLvvIjlj6rlv6vnhacgcGxhdGZvcm0rdmVyc2lvbu+8jOS4jeeisOeUqOaIt+WPmOmHj++8ieKAlOKAlAogICAgLy8g57Sn6Lef5o+S5Lu25LmL5ZCO6KOF6YWN77ya5q2k5ZCO5Lu75L2VIGNvcmUg55qE5p6E6YCg5byC5bi46YO95bey6IO96KKr5LiK5oqlCiAgICBjb25zdCBlcnJvckxvZyA9IG5ldyBFcnJvckxvZyh7CiAgICAgICAgcGx1Z2luTWFuYWdlciwKICAgICAgICBlbnZpcm9ubWVudDogewogICAgICAgICAgICBhcHBWZXJzaW9uLAogICAgICAgICAgICBidWlsZE51bWJlciwKICAgICAgICAgICAgb3MsCiAgICAgICAgICAgIG9zVmVyc2lvbiwKICAgICAgICAgICAgZGV2aWNlTW9kZWwsCiAgICAgICAgICAgIG5vdzogKCkgPT4gRGF0ZS5ub3coKSwKICAgICAgICB9LAogICAgfSk7CiAgICBwcm92aWRlRXJyb3JMb2coZXJyb3JMb2cpOwoKICAgIC8vIOKAlOKAlCDkuLvpopjvvJrkvp3otZYgZXJyb3JMb2fvvIjlgY/lpb3mjZ/lnY/ml7bot7Pov4fmlofku7bmuIXnkIblubbnlZnnl5XvvInvvJvlkIzmraXor7vlj5bmjIHkuYXlgY/lpb3vvIzmlofku7blr7notKbnlLEgYm9vdHN0cmFwIOWQjuWPsOWQr+WKqCDigJTigJQKICAgIHByb3ZpZGVUaGVtZShuZXcgVGhlbWUoeyBlcnJvckxvZyB9KSk7CgogICAgLy8g4oCU4oCUIHBsYXllcu+8muS+nei1liBwbHVnaW5NYW5hZ2Vy44CBY29uZmlnIOWSjCBtZWRpYU1ldGEg4oCU4oCUCiAgICBjb25zdCBwbGF5ZXIgPSBuZXcgUGxheWVyKHsgcGx1Z2luTWFuYWdlciwgY29uZmlnLCBtZWRpYU1ldGEgfSk7CiAgICBwcm92aWRlUGxheWVyKHBsYXllcik7CgogICAgLy8g4oCU4oCUIGhpc3RvcnnvvJrku4Xkvp3otZYgY29uZmlnIOKAlOKAlAogICAgY29uc3QgaGlzdG9yeSA9IG5ldyBIaXN0b3J5KHsgY29uZmlnIH0pOwogICAgcHJvdmlkZUhpc3RvcnkoaGlzdG9yeSk7CgogICAgLy8g4oCU4oCUIHBsYXlsaXN077ya5L6d6LWWIGNvbmZpZyArIGVycm9yTG9n77yI6L+B56e7IC8g5rC05ZCI6ZmN57qn5Y+q55WZ55eV5LiN5o+Q56S677yJ77ybc2V0dXAoKSDnlLEgYm9vdHN0cmFwIOiwg+OAgei3kei/geenu+mYtuairyDigJTigJQKICAgIGNvbnN0IHBsYXlsaXN0ID0gbmV3IFBsYXlsaXN0KHsgY29uZmlnLCBlcnJvckxvZyB9KTsKICAgIHByb3ZpZGVQbGF5bGlzdChwbGF5bGlzdCk7CgogICAgLy8g4oCU4oCUIGx5cmlj77ya5L6d6LWWIGNvbmZpZ++8iOiHquWKqOaQnOe0ou+8iSsgcGxheWVy77yI5YiH5q2MIC8g6L+b5bqmIC8g5Y+W5Yid5YC877yJKyBwbHVnaW5NYW5hZ2Vy77yI5Y+W6K+N77yJKyBtZWRpYU1ldGHvvIjmiYvliqjlgY/np7vvvInigJTigJQKICAgIGNvbnN0IGx5cmljID0gbmV3IEx5cmljKHsgY29uZmlnLCBwbGF5ZXIsIHBsdWdpbk1hbmFnZXIsIG1lZGlhTWV0YSB9KTsKICAgIHByb3ZpZGVMeXJpYyhseXJpYyk7CgogICAgLy8g4oCU4oCUIOahjOmdouatjOivje+8muS+nei1liBjb25maWfvvIjor7vlhpnphY3nva7vvIkrIGx5cmlj77yI5b2T5YmN5YaF5a6577yJKyBwbGF5ZXLvvIjlhZzlupXmrYzlkI0gLyDmmL7pmpDvvInigJTigJQKICAgIGNvbnN0IGZsb2F0aW5nTHlyaWMgPSBuZXcgRmxvYXRpbmdMeXJpYyh7IGNvbmZpZywgbHlyaWMsIHBsYXllciB9KTsKICAgIHByb3ZpZGVGbG9hdGluZ0x5cmljKGZsb2F0aW5nTHlyaWMpOwoKICAgIC8vIOKAlOKAlCDmoYzpnaLlsI/pg6jku7bvvJrkvp3otZYgbHlyaWPvvIjmrYzor43ljaHkuKTooYzvvIkrIHBsYXllcu+8iOW9k+WJjeabsui6q+S7ve+8iSsgcGxheWxpc3TvvIjmlLbol4/mgIHvvInvvJvog4zmma/po47moLznlLHljp/nlJ/mjIHmnIkg4oCU4oCUCiAgICBwcm92aWRlQXBwV2lkZ2V0KG5ldyBBcHBXaWRnZXQoeyBseXJpYywgcGxheWVyLCBwbGF5bGlzdCB9KSk7CgogICAgLy8g4oCU4oCUIOi9puacuuS4juiTneeJmeatjOivje+8muS+nei1liBjb25maWfvvIjlvIDlhbPvvIkrIGx5cmlj77yI5b2T5YmN5Y+l77yJKyBwbGF5ZXLvvIjlvZPliY3mrYzouqvku73vvInigJTigJQKICAgIHByb3ZpZGVTZXNzaW9uTHlyaWMobmV3IFNlc3Npb25MeXJpYyh7IGNvbmZpZywgbHlyaWMsIHBsYXllciB9KSk7CgogICAgLy8g4oCU4oCUIOezu+e7nyAvIOi9puacuua1j+iniOagke+8muS4ieS4quWIl+ihqOeahOaVsOaNrua6kCArIOeCueaSreiQveWIsCBwbGF5ZXIg4oCU4oCUCiAgICBwcm92aWRlTWVkaWFMaWJyYXJ5KG5ldyBNZWRpYUxpYnJhcnkoeyBwbGF5ZXIsIHBsYXlsaXN0LCBoaXN0b3J5IH0pKTsKCiAgICAvLyDigJTigJQg5pys5Zyw6Z+z5LmQ77ya5oeS5Yqg6L295bqT77yI5LiN6L+b5rWP6KeI6aG15LiN5Y2g5YaF5a2Y77yJ77yb5L6d6LWWIG1lZGlhTWV0YSDlhpnmnKzlnLDot6/lvoTkvpsgcGxheWVyIOmfs+a6kCDigJTigJQKICAgIC8vIGdldERvd25sb2FkRGlyIOWPluWAvOWHveaVsOWcqOatpOmXreWQiCBkb3dubG9hZCDljZXkvovvvIjlroPkuIvpnaLmiY3oo4XphY3vvIzmlYXlv4Xpobvmg7DmgKflj5bvvInvvJoKICAgIC8vIOOAjOS4i+i9veeahOatjOeul+S9nOacrOWcsOmfs+S5kOOAjeW8gOedgOaXtuaJq+aPj+imgeS4gOW5tueci+mCo+S4quebruW9le+8jOingSBMb2NhbE11c2ljRGVwcwogICAgY29uc3QgbG9jYWxNdXNpYyA9IG5ldyBMb2NhbE11c2ljKHsKICAgICAgICBtZWRpYU1ldGEsCiAgICAgICAgLy8g5pi+5byP5qCH5rOo6L+U5Zue57G75Z6L77ya5LiN5qCH55qE6K+dIFRTIOS8mumhuuedgCBsb2NhbE11c2ljIOKGkiBkb3dubG9hZCDihpIgbG9jYWxNdXNpYyDlhZzlnIjlrZDmjqjkuI3lh7rmnaUKICAgICAgICBnZXREb3dubG9hZFRhcmdldDogKCk6IHsgZGlyOiBzdHJpbmc7IGlzQXBwUHJpdmF0ZTogYm9vbGVhbiB9ID0+ICh7CiAgICAgICAgICAgIGRpcjogZG93bmxvYWQuZ2V0RG93bmxvYWREaXIoKSwKICAgICAgICAgICAgaXNBcHBQcml2YXRlOiBkb3dubG9hZC5pc1VzaW5nRGVmYXVsdERvd25sb2FkRGlyKCksCiAgICAgICAgfSksCiAgICAgICAgLy8g546w6Zeu546w5Y+W77ya55So5oi35pS56K+t6KiA5ZCO5LiL5LiA5qyh5omr5o+P5bCx6K+l5o2i56CB6KGo77yI6KeBIExvY2FsTXVzaWNEZXBz77yJCiAgICAgICAgZ2V0TG9jYWxlLAogICAgfSk7CiAgICBwcm92aWRlTG9jYWxNdXNpYyhsb2NhbE11c2ljKTsKCiAgICAvLyDigJTigJQg6Z+z5pWI77ya5L6d6LWWIGNvbmZpZ++8iOaMgeS5heWMlumAieaLqeS4jumfs+aViOWMhee0ouW8le+8iSsgcGxheWVy77yI5piv5ZCm5Zyo5pKt5pS+77yJ77ybc2V0dXAoKSDnlLEgYm9vdHN0cmFwIOS6jiBwbGF5ZXIuc2V0dXAg5ZCO6LCDIOKAlOKAlAogICAgY29uc3QgYXVkaW9FZmZlY3QgPSBuZXcgQXVkaW9FZmZlY3QoewogICAgICAgIGNvbmZpZywKICAgICAgICBpc1BsYXlpbmc6ICgpID0+IHBsYXllci5nZXRQbGF5YmFja1N0YXRlKCkgPT09IFBsYXliYWNrU3RhdGUuUGxheWluZywKICAgIH0pOwogICAgcHJvdmlkZUF1ZGlvRWZmZWN0KGF1ZGlvRWZmZWN0KTsKCiAgICAvLyDigJTigJQg5oqV5pS+77yaY29uZmlnIOiusOS4iuasoeiuvuWkh++8m+aSreaUvumTvui3r+WcqOWOn+eUn++8jOS4jeS+nei1liBwbGF5ZXIg4oCU4oCUCiAgICBwcm92aWRlQ2FzdChuZXcgQ2FzdCh7IGNvbmZpZyB9KSk7CgogICAgLy8g4oCU4oCUIOWumuaXtuWFs+mXre+8muWIsOeCueiwgyBwbGF5ZXIg5YGc5q2i77ybY29uZmlnIOWtmOS4pOmhueWBj+Wlve+8iOWAkuiuoeaXtuacrOi6q+S4jeaMgeS5heWMlu+8ieKAlOKAlAogICAgY29uc3Qgc2xlZXBUaW1lciA9IG5ldyBTbGVlcFRpbWVyKHsgcGxheWVyLCBjb25maWcgfSk7CiAgICBwcm92aWRlU2xlZXBUaW1lcihzbGVlcFRpbWVyKTsKCiAgICAvLyDigJTigJQg5LiL6L2977yaY29uZmlnIOaOp+W5tuWPkS/pl7TpmpQv6Z+z6LSo77yMcGx1Z2luTWFuYWdlciDop6PmnpDpn7PmupDvvIxsb2NhbE11c2ljIOaOpeaUtuWujOaIkOeahOaWh+S7tu+8jG1lZGlhTWV0YSDlrZjnprvnur/plJrngrkg4oCU4oCUCiAgICBjb25zdCBkb3dubG9hZCA9IG5ldyBEb3dubG9hZCh7CiAgICAgICAgY29uZmlnLAogICAgICAgIHBsdWdpbk1hbmFnZXIsCiAgICAgICAgbG9jYWxNdXNpYywKICAgICAgICBtZWRpYU1ldGEsCiAgICB9KTsKICAgIHByb3ZpZGVEb3dubG9hZChkb3dubG9hZCk7CgogICAgLy8g4oCU4oCUIOWkh+S7ve+8mue8luaOkuWQhOS8oOi+k+err+WPoyArIGNvbmZpZ++8iOivu+W/q+eFp+e7hOijheS/oeWwge+8ieKAlOKAlAogICAgY29uc3QgYmFja3VwID0gbmV3IEJhY2t1cCh7CiAgICAgICAgcGxheWxpc3QsCiAgICAgICAgcGx1Z2luTWFuYWdlciwKICAgICAgICBtZWRpYU1ldGEsCiAgICAgICAgY29uZmlnLAogICAgfSk7CiAgICBwcm92aWRlQmFja3VwKGJhY2t1cCk7CgogICAgLy8g4oCU4oCUIOeul+azleaOqOiNkO+8mue6r+acrOWcsOeUu+WDjyArIOaPkuS7tuamnOWNlS/mjqjojZDmrYzljZXlgJnpgInvvIzkuI3kvp3otZbmj5Lku7bljY/orq7mlLnliqgg4oCU4oCUCiAgICBwcm92aWRlUmVjb21tZW5kKAogICAgICAgIG5ldyBSZWNvbW1lbmQoewogICAgICAgICAgICBnZXRIaXN0b3J5OiAoKSA9PiBoaXN0b3J5LmdldEhpc3RvcnkoKSwKICAgICAgICAgICAgZ2V0RmF2b3JpdGU6ICgpID0+IHBsYXlsaXN0LmdldEZhdm9yaXRlTXVzaWMoKSwKICAgICAgICAgICAgZ2V0TG9jYWxQbGF5bGlzdHM6ICgpID0+CiAgICAgICAgICAgICAgICBwbGF5bGlzdC5nZXRMb2NhbFBsYXlsaXN0cygpLm1hcChwID0+ICh7IGlkOiBwLmlkLCB0aXRsZTogcC50aXRsZSB9KSksCiAgICAgICAgICAgIGxvYWRMb2NhbFBsYXlsaXN0OiBpZCA9PiBwbGF5bGlzdC5sb2FkTG9jYWxQbGF5bGlzdChpZCksCiAgICAgICAgICAgIGdldEVuYWJsZWRQbHVnaW5zOiAoKSA9PgogICAgICAgICAgICAgICAgcGx1Z2luTWFuYWdlcgogICAgICAgICAgICAgICAgICAgIC5nZXRBbGwoKQogICAgICAgICAgICAgICAgICAgIC5maWx0ZXIocCA9PiBwbHVnaW5NYW5hZ2VyLmlzRW5hYmxlZChwLnBsYXRmb3JtKSksCiAgICAgICAgICAgIHN1YnNjcmliZVBsYXliYWNrU3RhcnRlZDogcGxheWVyLnN1YnNjcmliZVBsYXliYWNrU3RhcnRlZC5iaW5kKHBsYXllciksCiAgICAgICAgICAgIHN1YnNjcmliZUN1cnJlbnRNdXNpYzogcGxheWVyLnN1YnNjcmliZUN1cnJlbnRNdXNpYy5iaW5kKHBsYXllciksCiAgICAgICAgICAgIHN1YnNjcmliZVBsYXliYWNrU3RhdGU6IHBsYXllci5zdWJzY3JpYmVQbGF5YmFja1N0YXRlLmJpbmQocGxheWVyKSwKICAgICAgICAgICAgc3Vic2NyaWJlUHJvZ3Jlc3M6IGNiID0+IHBsYXllci5zdWJzY3JpYmVQcm9ncmVzcyhwID0+IGNiKHAucG9zaXRpb24sIHAuZHVyYXRpb24pKSwKICAgICAgICAgICAgbm93OiBEYXRlLm5vdywKICAgICAgICB9KSwKICAgICk7CgogICAgLy8g4oCU4oCUIOabtOaWsOajgOafpe+8muaXoOS+nei1lu+8jOWPquWPlui/nOerr+a4heWNleS4juacrOacuueJiOacrOavlOWvuSDigJTigJQKICAgIHByb3ZpZGVBcHBVcGRhdGUobmV3IEFwcFVwZGF0ZSgpKTsKfQo=
+/**
+ * 组合根装配：按拓扑序 provideXxx(new Xxx(deps)) 装配 core 单例
+ * 唯一知道各 core 具体实现的地方；只装配、不含业务；随各轮增量补
+ */
+
+import { AppUpdate, provideAppUpdate } from '@/core/appUpdate';
+import { AppWidget, provideAppWidget } from '@/core/appWidget';
+import { AudioEffect, provideAudioEffect } from '@/core/audioEffect';
+import { Backup, provideBackup } from '@/core/backup';
+import { Cast, provideCast } from '@/core/cast';
+import { Config, provideConfig } from '@/core/config';
+import { Download, provideDownload } from '@/core/download';
+import { ErrorLog, provideErrorLog } from '@/core/errorLog';
+import { FloatingLyric, provideFloatingLyric } from '@/core/floatingLyric';
+import { History, provideHistory } from '@/core/history';
+import { LocalMusic, provideLocalMusic } from '@/core/localMusic';
+import { Lyric, provideLyric } from '@/core/lyric';
+import { MediaLibrary, provideMediaLibrary } from '@/core/mediaLibrary';
+import { MediaMeta, provideMediaMeta } from '@/core/mediaMeta';
+import { PlaybackState, Player, providePlayer } from '@/core/player';
+import { Playlist, providePlaylist } from '@/core/playlist';
+import { PluginManager, providePluginManager } from '@/core/plugin';
+import { Recommend, provideRecommend } from '@/core/recommend';
+import { provideSessionLyric, SessionLyric } from '@/core/sessionLyric';
+import { SleepTimer, provideSleepTimer } from '@/core/sleepTimer';
+import { provideTheme, Theme } from '@/core/theme';
+import { getLocale } from '@/i18n';
+import {
+    appVersion,
+    buildNumber,
+    deviceModel,
+    os,
+    osVersion,
+} from '@/infra/device';
+
+/** 同步装配 core 单例（按拓扑序：被依赖的在前） */
+export function assembleContainer(): void {
+    // —— 配置：最底层，其他模块的依赖 ——
+    const config = new Config();
+    provideConfig(config);
+
+    // —— mediaMeta：无依赖，仅读取 MMKV ——
+    const mediaMeta = new MediaMeta();
+    provideMediaMeta(mediaMeta);
+
+    // —— 插件：构造依赖 config ——
+    const pluginManager = new PluginManager({ config });
+    providePluginManager(pluginManager);
+
+    // —— 错误日志：依赖 pluginManager（只快照 platform+version，不碰用户变量）——
+    // 紧跟插件之后装配：此后任何 core 的构造异常都已能被上报
+    const errorLog = new ErrorLog({
+        pluginManager,
+        environment: {
+            appVersion,
+            buildNumber,
+            os,
+            osVersion,
+            deviceModel,
+            now: () => Date.now(),
+        },
+    });
+    provideErrorLog(errorLog);
+
+    // —— 主题：依赖 errorLog（偏好损坏时跳过文件清理并留痕）；同步读取持久偏好，文件对账由 bootstrap 后台启动 ——
+    provideTheme(new Theme({ errorLog }));
+
+    // —— player：依赖 pluginManager、config 和 mediaMeta ——
+    const player = new Player({ pluginManager, config, mediaMeta });
+    providePlayer(player);
+
+    // —— history：仅依赖 config ——
+    const history = new History({ config });
+    provideHistory(history);
+
+    // —— playlist：依赖 config + errorLog（迁移 / 水合降级只留痕不提示）；setup() 由 bootstrap 调、跑迁移阶梯 ——
+    const playlist = new Playlist({ config, errorLog });
+    providePlaylist(playlist);
+
+    // —— lyric：依赖 config（自动搜索）+ player（切歌 / 进度 / 取初值）+ pluginManager（取词）+ mediaMeta（手动偏移）——
+    const lyric = new Lyric({ config, player, pluginManager, mediaMeta });
+    provideLyric(lyric);
+
+    // —— 桌面歌词：依赖 config（读写配置）+ lyric（当前内容）+ player（兜底歌名 / 显隐）——
+    const floatingLyric = new FloatingLyric({ config, lyric, player });
+    provideFloatingLyric(floatingLyric);
+
+    // —— 桌面小部件：依赖 lyric（歌词卡两行）+ player（当前曲身份）+ playlist（收藏态）；背景风格由原生持有 ——
+    provideAppWidget(new AppWidget({ lyric, player, playlist }));
+
+    // —— 车机与蓝牙歌词：依赖 config（开关）+ lyric（当前句）+ player（当前歌身份）——
+    provideSessionLyric(new SessionLyric({ config, lyric, player }));
+
+    // —— 系统 / 车机浏览树：三个列表的数据源 + 点播落到 player ——
+    provideMediaLibrary(new MediaLibrary({ player, playlist, history }));
+
+    // —— 本地音乐：懒加载库（不进浏览页不占内存）；依赖 mediaMeta 写本地路径供 player 音源 ——
+    // getDownloadDir 取值函数在此闭合 download 单例（它下面才装配，故必须惰性取）：
+    // 「下载的歌算作本地音乐」开着时扫描要一并看那个目录，见 LocalMusicDeps
+    const localMusic = new LocalMusic({
+        mediaMeta,
+        // 显式标注返回类型：不标的话 TS 会顺着 localMusic → download → localMusic 兜圈子推不出来
+        getDownloadTarget: (): { dir: string; isAppPrivate: boolean } => ({
+            dir: download.getDownloadDir(),
+            isAppPrivate: download.isUsingDefaultDownloadDir(),
+        }),
+        // 现问现取：用户改语言后下一次扫描就该换码表（见 LocalMusicDeps）
+        getLocale,
+    });
+    provideLocalMusic(localMusic);
+
+    // —— 音效：依赖 config（持久化选择与音效包索引）+ player（是否在播放）；setup() 由 bootstrap 于 player.setup 后调 ——
+    const audioEffect = new AudioEffect({
+        config,
+        isPlaying: () => player.getPlaybackState() === PlaybackState.Playing,
+    });
+    provideAudioEffect(audioEffect);
+
+    // —— 投放：config 记上次设备；播放链路在原生，不依赖 player ——
+    provideCast(new Cast({ config }));
+
+    // —— 定时关闭：到点调 player 停止；config 存两项偏好（倒计时本身不持久化）——
+    const sleepTimer = new SleepTimer({ player, config });
+    provideSleepTimer(sleepTimer);
+
+    // —— 下载：config 控并发/间隔/音质，pluginManager 解析音源，localMusic 接收完成的文件，mediaMeta 存离线锚点 ——
+    const download = new Download({
+        config,
+        pluginManager,
+        localMusic,
+        mediaMeta,
+    });
+    provideDownload(download);
+
+    // —— 备份：编排各传输端口 + config（读快照组装信封）——
+    const backup = new Backup({
+        playlist,
+        pluginManager,
+        mediaMeta,
+        config,
+    });
+    provideBackup(backup);
+
+    // —— 算法推荐：纯本地画像 + 插件榜单/推荐歌单候选，不依赖插件协议改动 ——
+    provideRecommend(
+        new Recommend({
+            getHistory: () => history.getHistory(),
+            getFavorite: () => playlist.getFavoriteMusic(),
+            getLocalPlaylists: () =>
+                playlist.getLocalPlaylists().map(p => ({ id: p.id, title: p.title })),
+            loadLocalPlaylist: id => playlist.loadLocalPlaylist(id),
+            getEnabledPlugins: () =>
+                pluginManager
+                    .getAll()
+                    .filter(p => pluginManager.isEnabled(p.platform)),
+            subscribePlaybackStarted: player.subscribePlaybackStarted.bind(player),
+            subscribeCurrentMusic: player.subscribeCurrentMusic.bind(player),
+            subscribePlaybackState: player.subscribePlaybackState.bind(player),
+            subscribeProgress: cb => player.subscribeProgress(p => cb(p.position, p.duration)),
+            now: Date.now,
+        }),
+    );
+
+    // —— 更新检查：无依赖，只取远端清单与本机版本比对 ——
+    provideAppUpdate(new AppUpdate());
+}

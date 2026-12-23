@@ -1,1 +1,186 @@
-aW1wb3J0IHsgYnVpbGRDb3BsYXlHcmFwaCB9IGZyb20gJy4vZ3JhcGgnOwppbXBvcnQgeyBidWlsZFByb2ZpbGUsIHJlc29sdmVTa2lwU3RhdGUsIHNwbGl0U2Vzc2lvbnMgfSBmcm9tICcuL3Byb2ZpbGUnOwppbXBvcnQgeyBnZW5lcmF0ZVJhbmtpbmdzLCByYW5rQ2FuZGlkYXRlcyB9IGZyb20gJy4vZW5naW5lJzsKaW1wb3J0IHsgYnVpbGRJZGYsIGNvbnRlbnRTaW1pbGFyaXR5LCBpdGVtVG9rZW5zLCB0ZmlkZlZlY3RvciwgdG9rZW5pemUgfSBmcm9tICcuL3RleHQnOwoKaW1wb3J0IHR5cGUgeyBDYW5kaWRhdGUsIEZlZWRiYWNrRXZlbnQgfSBmcm9tICcuL3R5cGVzJzsKaW1wb3J0IHR5cGUgeyBNdXNpY0l0ZW0gfSBmcm9tICdAL3R5cGVzJzsKCmNvbnN0IG5vdyA9IDFfODAwXzAwMF8wMDBfMDAwOwoKZnVuY3Rpb24gdHJhY2soCiAgICBpZDogc3RyaW5nLAogICAgdGl0bGU6IHN0cmluZywKICAgIGFydGlzdDogc3RyaW5nLAogICAgYWxidW0gPSAnQWxidW0nLAogICAgcGxhdGZvcm0gPSAndGVzdCcsCik6IE11c2ljSXRlbSB7CiAgICByZXR1cm4geyBwbGF0Zm9ybSwgaWQsIHRpdGxlLCBhcnRpc3QsIGFsYnVtLCBhcnR3b3JrOiAnJywgZHVyYXRpb246IDIwMCB9Owp9CgpmdW5jdGlvbiBjYW5kaWRhdGUoaXRlbTogTXVzaWNJdGVtLCBleHRyYTogUGFydGlhbDxDYW5kaWRhdGU+ID0ge30pOiBDYW5kaWRhdGUgewogICAgcmV0dXJuIHsgaXRlbSwgb3JpZ2luOiAndG9wTGlzdCcsIG9jY3VycmVuY2VzOiAxLCAuLi5leHRyYSB9Owp9CgpkZXNjcmliZSgncmVjb21tZW5kL3RleHQnLCAoKSA9PiB7CiAgICB0ZXN0KCfkuK3mlocgYmlncmFtIOS4juiLseaWh+ivjeWIh+WIhicsICgpID0+IHsKICAgICAgICBjb25zdCB0b2tlbnMgPSB0b2tlbml6ZSgn5LiD6YeM6aaZIC0g5ZGo5p2w5LymIEpheSBDaG91IChMaXZlKScpOwogICAgICAgIGV4cGVjdCh0b2tlbnMpLnRvQ29udGFpbign5LiD6YeMJyk7CiAgICAgICAgZXhwZWN0KHRva2VucykudG9Db250YWluKCfph4zpppknKTsKICAgICAgICBleHBlY3QodG9rZW5zKS50b0NvbnRhaW4oJ+WRqOadsCcpOwogICAgICAgIGV4cGVjdCh0b2tlbnMpLnRvQ29udGFpbignamF5Jyk7CiAgICAgICAgZXhwZWN0KHRva2VucykudG9Db250YWluKCdjaG91Jyk7CiAgICAgICAgZXhwZWN0KHRva2Vucykubm90LnRvQ29udGFpbignbGl2ZScpOwogICAgfSk7CgogICAgdGVzdCgn5ZCM5q2M5omL5ZCM5puy6aOO5YaF5a6555u45Ly85bqm6auY77yM6ZmM55Sf5puy5L2OJywgKCkgPT4gewogICAgICAgIGNvbnN0IGEgPSB0cmFjaygnMScsICfmmbTlpKknLCAn5ZGo5p2w5LymJywgJ+WPtuaDoOe+jicpOwogICAgICAgIGNvbnN0IGIgPSB0cmFjaygnMicsICfkuIPph4zpppknLCAn5ZGo5p2w5LymJywgJ+S4g+mHjOmmmScpOwogICAgICAgIGNvbnN0IGMgPSB0cmFjaygnMycsICdCb2hlbWlhbiBSaGFwc29keScsICdRdWVlbicsICdBIE5pZ2h0IGF0IHRoZSBPcGVyYScpOwogICAgICAgIGNvbnN0IGlkZiA9IGJ1aWxkSWRmKFtpdGVtVG9rZW5zKGEpLCBpdGVtVG9rZW5zKGIpLCBpdGVtVG9rZW5zKGMpXSk7CiAgICAgICAgY29uc3Qgc2ltQUIgPSBjb250ZW50U2ltaWxhcml0eSgKICAgICAgICAgICAgdGZpZGZWZWN0b3IoaXRlbVRva2VucyhhKSwgaWRmKSwKICAgICAgICAgICAgdGZpZGZWZWN0b3IoaXRlbVRva2VucyhiKSwgaWRmKSwKICAgICAgICAgICAgYSwKICAgICAgICAgICAgYiwKICAgICAgICApOwogICAgICAgIGNvbnN0IHNpbUFDID0gY29udGVudFNpbWlsYXJpdHkoCiAgICAgICAgICAgIHRmaWRmVmVjdG9yKGl0ZW1Ub2tlbnMoYSksIGlkZiksCiAgICAgICAgICAgIHRmaWRmVmVjdG9yKGl0ZW1Ub2tlbnMoYyksIGlkZiksCiAgICAgICAgICAgIGEsCiAgICAgICAgICAgIGMsCiAgICAgICAgKTsKICAgICAgICBleHBlY3Qoc2ltQUIpLnRvQmVHcmVhdGVyVGhhbihzaW1BQyk7CiAgICAgICAgZXhwZWN0KHNpbUFCKS50b0JlR3JlYXRlclRoYW4oMC4zKTsKICAgIH0pOwp9KTsKCmRlc2NyaWJlKCdyZWNvbW1lbmQvcHJvZmlsZScsICgpID0+IHsKICAgIHRlc3QoJ+aMieaXtumXtOmXtOmameWIh+WIhuWQrOatjOS8muivnScsICgpID0+IHsKICAgICAgICBjb25zdCBoaXN0b3J5ID0gWwogICAgICAgICAgICB7IC4uLnRyYWNrKCcxJywgJ0EnLCAnWCcpLCBwbGF5ZWRBdDogbm93IC0gNiAqIDYwXzAwMCB9LAogICAgICAgICAgICB7IC4uLnRyYWNrKCcyJywgJ0InLCAnWCcpLCBwbGF5ZWRBdDogbm93IC0gNSAqIDYwXzAwMCB9LAogICAgICAgICAgICB7IC4uLnRyYWNrKCczJywgJ0MnLCAnWScpLCBwbGF5ZWRBdDogbm93IC0gMyAqIDM2MDBfMDAwIH0sCiAgICAgICAgXTsKICAgICAgICBjb25zdCBzZXNzaW9ucyA9IHNwbGl0U2Vzc2lvbnMoaGlzdG9yeSwgbm93KTsKICAgICAgICBleHBlY3Qoc2Vzc2lvbnMpLnRvSGF2ZUxlbmd0aCgyKTsKICAgICAgICBleHBlY3Qoc2Vzc2lvbnNbMF0/Lmxlbmd0aCA/PyAwKS50b0JlKDIpOwogICAgfSk7CgogICAgdGVzdCgn6Lez6L+H5LqL5Lu25Zyo5ZCO57ut5a6M5pW05pKt5pS+5ZCO5pKk6ZSAJywgKCkgPT4gewogICAgICAgIGNvbnN0IGEgPSB0cmFjaygnMScsICdBJywgJ1gnKTsKICAgICAgICBjb25zdCBldmVudHM6IEZlZWRiYWNrRXZlbnRbXSA9IFsKICAgICAgICAgICAgeyBrZXk6ICdbInRlc3QiLCIxIl0nLCBraW5kOiAnc2tpcCcsIGF0OiBub3cgLSA2MF8wMDAsIHNlY29uZHM6IDQgfSwKICAgICAgICAgICAgeyBrZXk6ICdbInRlc3QiLCIxIl0nLCBraW5kOiAncGxheScsIGF0OiBub3cgLSAxMF8wMDAsIHNlY29uZHM6IDE4MCB9LAogICAgICAgIF07CiAgICAgICAgZXhwZWN0KHJlc29sdmVTa2lwU3RhdGUoZXZlbnRzLCBub3cpLnNraXBDb3VudHMuc2l6ZSkudG9CZSgwKTsKICAgICAgICBjb25zdCBwcm9maWxlID0gYnVpbGRQcm9maWxlKHsgaGlzdG9yeTogW2FdLCBmYXZvcml0ZTogW10sIGZlZWRiYWNrOiBldmVudHMsIG5vdyB9KTsKICAgICAgICBleHBlY3QocHJvZmlsZS5za2lwQ291bnRzLnNpemUpLnRvQmUoMCk7CiAgICB9KTsKCiAgICB0ZXN0KCfov5HmnJ/ot7Pov4flkIzkuIDpppbmrYzorrDkuLrotJ/lj43ppognLCAoKSA9PiB7CiAgICAgICAgY29uc3QgZXZlbnRzOiBGZWVkYmFja0V2ZW50W10gPSBbCiAgICAgICAgICAgIHsga2V5OiAnWyJ0ZXN0IiwiMSJdJywga2luZDogJ3NraXAnLCBhdDogbm93IC0gNjBfMDAwLCBzZWNvbmRzOiA1IH0sCiAgICAgICAgXTsKICAgICAgICBleHBlY3QocmVzb2x2ZVNraXBTdGF0ZShldmVudHMsIG5vdykuc2tpcENvdW50cy5nZXQoJ1sidGVzdCIsIjEiXScpKS50b0JlKDEpOwogICAgfSk7Cn0pOwoKZGVzY3JpYmUoJ3JlY29tbWVuZC9ncmFwaCcsICgpID0+IHsKICAgIHRlc3QoJ+WQjOS8muivnei/nue7reaSreaUvuW7uueri+WFseeOsO+8jOS4lOebuOS8vOW6puS4jei2hei/hyAxJywgKCkgPT4gewogICAgICAgIGNvbnN0IGEgPSB0cmFjaygnMScsICdBJywgJ1gnKTsKICAgICAgICBjb25zdCBiID0gdHJhY2soJzInLCAnQicsICdYJyk7CiAgICAgICAgY29uc3QgYyA9IHRyYWNrKCczJywgJ0MnLCAnWScpOwogICAgICAgIGNvbnN0IGdyYXBoID0gYnVpbGRDb3BsYXlHcmFwaCh7CiAgICAgICAgICAgIHNlc3Npb25zOiBbW2EsIGIsIGNdXSwKICAgICAgICAgICAgcGxheWxpc3RzOiBbXSwKICAgICAgICAgICAgbm93LAogICAgICAgIH0pOwogICAgICAgIGNvbnN0IGthID0gJ1sidGVzdCIsIjEiXSc7CiAgICAgICAgY29uc3Qga2IgPSAnWyJ0ZXN0IiwiMiJdJzsKICAgICAgICBleHBlY3QoZ3JhcGguc2ltaWxhcml0eShrYSwga2IpKS50b0JlR3JlYXRlclRoYW4oMCk7CiAgICAgICAgZXhwZWN0KGdyYXBoLnNpbWlsYXJpdHkoa2EsICdbInRlc3QiLCI5Il0nKSkudG9CZSgwKTsKICAgICAgICBleHBlY3QoZ3JhcGgubmVpZ2hib3JzKGthKS5sZW5ndGgpLnRvQmVHcmVhdGVyVGhhbigwKTsKICAgIH0pOwp9KTsKCmRlc2NyaWJlKCdyZWNvbW1lbmQvZW5naW5lJywgKCkgPT4gewogICAgdGVzdCgn5Ya35ZCv5Yqo5pe25oyJ5p2l5rqQ54Ot5bqm5o6o6I2Q77yM5LiN5oqb6ZSZJywgKCkgPT4gewogICAgICAgIGNvbnN0IGEgPSB0cmFjaygnMScsICdBJywgJ1gnKTsKICAgICAgICBjb25zdCBiID0gdHJhY2soJzInLCAnQicsICdZJyk7CiAgICAgICAgY29uc3QgcHJvZmlsZSA9IGJ1aWxkUHJvZmlsZSh7IGhpc3Rvcnk6IFtdLCBmYXZvcml0ZTogW10sIGZlZWRiYWNrOiBbXSwgbm93IH0pOwogICAgICAgIGNvbnN0IHJhbmtlZCA9IGdlbmVyYXRlUmFua2luZ3MoewogICAgICAgICAgICBwcm9maWxlLAogICAgICAgICAgICBjYW5kaWRhdGVzOiBbY2FuZGlkYXRlKGEsIHsgb3JpZ2luOiAndG9wTGlzdCcsIG9jY3VycmVuY2VzOiAzIH0pLCBjYW5kaWRhdGUoYiwgeyBvcmlnaW46ICdyZWNvbW1lbmQnLCBvY2N1cnJlbmNlczogMSB9KV0sCiAgICAgICAgICAgIHBsYXlsaXN0czogW10sCiAgICAgICAgICAgIG5vdywKICAgICAgICB9KTsKICAgICAgICBleHBlY3QocmFua2VkKS50b0hhdmVMZW5ndGgoMik7CiAgICAgICAgZXhwZWN0KHJhbmtlZFswXT8ucmVhc29uKS50b0JlKCdob3QnKTsKICAgICAgICBleHBlY3QocmFua2VkWzBdPy5pdGVtLmlkKS50b0JlKCcxJyk7CiAgICB9KTsKCiAgICB0ZXN0KCdJdGVtQ0Yg5YWx546w5oqK44CM5LiA6LW35ZCs6L+H44CN55qE5q2M5o6S5Zyo6ZmM55Sf5q2M5LmL5YmNJywgKCkgPT4gewogICAgICAgIGNvbnN0IHNlZWQgPSB0cmFjaygncycsICfkuIPph4zpppknLCAn5ZGo5p2w5LymJyk7CiAgICAgICAgY29uc3QgY29wbGF5ID0gdHJhY2soJ2MnLCAn5pm05aSpJywgJ+WRqOadsOS8picpOwogICAgICAgIGNvbnN0IHN0cmFuZ2VyID0gdHJhY2soJ3gnLCAnQm9oZW1pYW4gUmhhcHNvZHknLCAnUXVlZW4nKTsKICAgICAgICBjb25zdCBwcm9maWxlID0gYnVpbGRQcm9maWxlKHsKICAgICAgICAgICAgaGlzdG9yeTogW3sgLi4uc2VlZCwgcGxheWVkQXQ6IG5vdyAtIDYwXzAwMCB9XSwKICAgICAgICAgICAgZmF2b3JpdGU6IFtdLAogICAgICAgICAgICBmZWVkYmFjazogW10sCiAgICAgICAgICAgIG5vdywKICAgICAgICB9KTsKICAgICAgICBjb25zdCByYW5rZWQgPSBnZW5lcmF0ZVJhbmtpbmdzKHsKICAgICAgICAgICAgcHJvZmlsZSwKICAgICAgICAgICAgY2FuZGlkYXRlczogWwogICAgICAgICAgICAgICAgY2FuZGlkYXRlKGNvcGxheSwgeyBvcmlnaW46ICd0b3BMaXN0Jywgb2NjdXJyZW5jZXM6IDEgfSksCiAgICAgICAgICAgICAgICBjYW5kaWRhdGUoc3RyYW5nZXIsIHsgb3JpZ2luOiAndG9wTGlzdCcsIG9jY3VycmVuY2VzOiA0IH0pLAogICAgICAgICAgICBdLAogICAgICAgICAgICBwbGF5bGlzdHM6IFtbc2VlZCwgY29wbGF5XV0sCiAgICAgICAgICAgIG5vdywKICAgICAgICB9KTsKICAgICAgICBleHBlY3QocmFua2VkWzBdPy5pdGVtLmlkKS50b0JlKCdjJyk7CiAgICB9KTsKCiAgICB0ZXN0KCfot7Pov4fov4fnmoTmm7Lnm67ooqvpmY3mnYPmiJbmjpLpmaQnLCAoKSA9PiB7CiAgICAgICAgY29uc3Qgc2VlZCA9IHRyYWNrKCdzJywgJ0EnLCAnWCcpOwogICAgICAgIGNvbnN0IHNraXBwZWQgPSB0cmFjaygnaycsICdCJywgJ1gnKTsKICAgICAgICBjb25zdCBjbGVhbiA9IHRyYWNrKCdjJywgJ0MnLCAnWCcpOwogICAgICAgIGNvbnN0IHByb2ZpbGUgPSBidWlsZFByb2ZpbGUoewogICAgICAgICAgICBoaXN0b3J5OiBbeyAuLi5zZWVkLCBwbGF5ZWRBdDogbm93IC0gNjBfMDAwIH1dLAogICAgICAgICAgICBmYXZvcml0ZTogW10sCiAgICAgICAgICAgIGZlZWRiYWNrOiBbeyBrZXk6ICdbInRlc3QiLCJrIl0nLCBraW5kOiAnc2tpcCcsIGF0OiBub3cgLSAzMF8wMDAsIHNlY29uZHM6IDMgfV0sCiAgICAgICAgICAgIG5vdywKICAgICAgICB9KTsKICAgICAgICBjb25zdCByYW5rZWQgPSByYW5rQ2FuZGlkYXRlcyh7CiAgICAgICAgICAgIHByb2ZpbGUsCiAgICAgICAgICAgIGdyYXBoOiBidWlsZENvcGxheUdyYXBoKHsgc2Vzc2lvbnM6IFtbc2VlZCwgY2xlYW5dXSwgcGxheWxpc3RzOiBbXSwgbm93IH0pLAogICAgICAgICAgICBjYW5kaWRhdGVzOiBbY2FuZGlkYXRlKHNraXBwZWQpLCBjYW5kaWRhdGUoY2xlYW4pXSwKICAgICAgICAgICAgbm93LAogICAgICAgIH0pOwogICAgICAgIGNvbnN0IGNsZWFuU2NvcmUgPSByYW5rZWQuZmluZChyID0+IHIuaXRlbS5pZCA9PT0gJ2MnKT8uc2NvcmUgPz8gLTE7CiAgICAgICAgY29uc3Qgc2tpcFNjb3JlID0gcmFua2VkLmZpbmQociA9PiByLml0ZW0uaWQgPT09ICdrJyk/LnNjb3JlID8/IC0xOwogICAgICAgIGV4cGVjdChjbGVhblNjb3JlKS50b0JlR3JlYXRlclRoYW4oc2tpcFNjb3JlKTsKICAgIH0pOwoKICAgIHRlc3QoJ+WQjOatjOaJi+e7k+aenOS4jei2hei/hyAyIOmmlu+8iE1NUiDlpJrmoLfmgKfvvIknLCAoKSA9PiB7CiAgICAgICAgY29uc3Qgc2VlZCA9IHRyYWNrKCdzJywgJ0EnLCAnU2VlZCcpOwogICAgICAgIGNvbnN0IHByb2ZpbGUgPSBidWlsZFByb2ZpbGUoewogICAgICAgICAgICBoaXN0b3J5OiBbeyAuLi5zZWVkLCBwbGF5ZWRBdDogbm93IC0gNjBfMDAwIH1dLAogICAgICAgICAgICBmYXZvcml0ZTogW10sCiAgICAgICAgICAgIGZlZWRiYWNrOiBbXSwKICAgICAgICAgICAgbm93LAogICAgICAgIH0pOwogICAgICAgIGNvbnN0IHNhbWVBcnRpc3QgPSBBcnJheS5mcm9tKHsgbGVuZ3RoOiA2IH0sIChfLCBpKSA9PgogICAgICAgICAgICB0cmFjayhgc2FtZSR7aX1gLCBgU29uZyAke2l9YCwgJ1NhbWVBcnRpc3QnKSwKICAgICAgICApOwogICAgICAgIGNvbnN0IHJhbmtlZCA9IGdlbmVyYXRlUmFua2luZ3MoewogICAgICAgICAgICBwcm9maWxlLAogICAgICAgICAgICBjYW5kaWRhdGVzOiBzYW1lQXJ0aXN0Lm1hcChpdGVtID0+IGNhbmRpZGF0ZShpdGVtKSksCiAgICAgICAgICAgIHBsYXlsaXN0czogW10sCiAgICAgICAgICAgIG5vdywKICAgICAgICAgICAgbGltaXQ6IDYsCiAgICAgICAgfSk7CiAgICAgICAgZXhwZWN0KHJhbmtlZC5maWx0ZXIociA9PiByLml0ZW0uYXJ0aXN0ID09PSAnU2FtZUFydGlzdCcpLmxlbmd0aCkudG9CZUxlc3NUaGFuT3JFcXVhbCgyKTsKICAgIH0pOwp9KTsK
+import { buildCoplayGraph } from './graph';
+import { buildProfile, resolveSkipState, splitSessions } from './profile';
+import { generateRankings, rankCandidates } from './engine';
+import { buildIdf, contentSimilarity, itemTokens, tfidfVector, tokenize } from './text';
+
+import type { Candidate, FeedbackEvent } from './types';
+import type { MusicItem } from '@/types';
+
+const now = 1_800_000_000_000;
+
+function track(
+    id: string,
+    title: string,
+    artist: string,
+    album = 'Album',
+    platform = 'test',
+): MusicItem {
+    return { platform, id, title, artist, album, artwork: '', duration: 200 };
+}
+
+function candidate(item: MusicItem, extra: Partial<Candidate> = {}): Candidate {
+    return { item, origin: 'topList', occurrences: 1, ...extra };
+}
+
+describe('recommend/text', () => {
+    test('中文 bigram 与英文词切分', () => {
+        const tokens = tokenize('七里香 - 周杰伦 Jay Chou (Live)');
+        expect(tokens).toContain('七里');
+        expect(tokens).toContain('里香');
+        expect(tokens).toContain('周杰');
+        expect(tokens).toContain('jay');
+        expect(tokens).toContain('chou');
+        expect(tokens).not.toContain('live');
+    });
+
+    test('同歌手同曲风内容相似度高，陌生曲低', () => {
+        const a = track('1', '晴天', '周杰伦', '叶惠美');
+        const b = track('2', '七里香', '周杰伦', '七里香');
+        const c = track('3', 'Bohemian Rhapsody', 'Queen', 'A Night at the Opera');
+        const idf = buildIdf([itemTokens(a), itemTokens(b), itemTokens(c)]);
+        const simAB = contentSimilarity(
+            tfidfVector(itemTokens(a), idf),
+            tfidfVector(itemTokens(b), idf),
+            a,
+            b,
+        );
+        const simAC = contentSimilarity(
+            tfidfVector(itemTokens(a), idf),
+            tfidfVector(itemTokens(c), idf),
+            a,
+            c,
+        );
+        expect(simAB).toBeGreaterThan(simAC);
+        expect(simAB).toBeGreaterThan(0.3);
+    });
+});
+
+describe('recommend/profile', () => {
+    test('按时间间隙切分听歌会话', () => {
+        const history = [
+            { ...track('1', 'A', 'X'), playedAt: now - 6 * 60_000 },
+            { ...track('2', 'B', 'X'), playedAt: now - 5 * 60_000 },
+            { ...track('3', 'C', 'Y'), playedAt: now - 3 * 3600_000 },
+        ];
+        const sessions = splitSessions(history, now);
+        expect(sessions).toHaveLength(2);
+        expect(sessions[0]?.length ?? 0).toBe(2);
+    });
+
+    test('跳过事件在后续完整播放后撤销', () => {
+        const a = track('1', 'A', 'X');
+        const events: FeedbackEvent[] = [
+            { key: '["test","1"]', kind: 'skip', at: now - 60_000, seconds: 4 },
+            { key: '["test","1"]', kind: 'play', at: now - 10_000, seconds: 180 },
+        ];
+        expect(resolveSkipState(events, now).skipCounts.size).toBe(0);
+        const profile = buildProfile({ history: [a], favorite: [], feedback: events, now });
+        expect(profile.skipCounts.size).toBe(0);
+    });
+
+    test('近期跳过同一首歌记为负反馈', () => {
+        const events: FeedbackEvent[] = [
+            { key: '["test","1"]', kind: 'skip', at: now - 60_000, seconds: 5 },
+        ];
+        expect(resolveSkipState(events, now).skipCounts.get('["test","1"]')).toBe(1);
+    });
+});
+
+describe('recommend/graph', () => {
+    test('同会话连续播放建立共现，且相似度不超过 1', () => {
+        const a = track('1', 'A', 'X');
+        const b = track('2', 'B', 'X');
+        const c = track('3', 'C', 'Y');
+        const graph = buildCoplayGraph({
+            sessions: [[a, b, c]],
+            playlists: [],
+            now,
+        });
+        const ka = '["test","1"]';
+        const kb = '["test","2"]';
+        expect(graph.similarity(ka, kb)).toBeGreaterThan(0);
+        expect(graph.similarity(ka, '["test","9"]')).toBe(0);
+        expect(graph.neighbors(ka).length).toBeGreaterThan(0);
+    });
+});
+
+describe('recommend/engine', () => {
+    test('冷启动时按来源热度推荐，不抛错', () => {
+        const a = track('1', 'A', 'X');
+        const b = track('2', 'B', 'Y');
+        const profile = buildProfile({ history: [], favorite: [], feedback: [], now });
+        const ranked = generateRankings({
+            profile,
+            candidates: [candidate(a, { origin: 'topList', occurrences: 3 }), candidate(b, { origin: 'recommend', occurrences: 1 })],
+            playlists: [],
+            now,
+        });
+        expect(ranked).toHaveLength(2);
+        expect(ranked[0]?.reason).toBe('hot');
+        expect(ranked[0]?.item.id).toBe('1');
+    });
+
+    test('ItemCF 共现把「一起听过」的歌排在陌生歌之前', () => {
+        const seed = track('s', '七里香', '周杰伦');
+        const coplay = track('c', '晴天', '周杰伦');
+        const stranger = track('x', 'Bohemian Rhapsody', 'Queen');
+        const profile = buildProfile({
+            history: [{ ...seed, playedAt: now - 60_000 }],
+            favorite: [],
+            feedback: [],
+            now,
+        });
+        const ranked = generateRankings({
+            profile,
+            candidates: [
+                candidate(coplay, { origin: 'topList', occurrences: 1 }),
+                candidate(stranger, { origin: 'topList', occurrences: 4 }),
+            ],
+            playlists: [[seed, coplay]],
+            now,
+        });
+        expect(ranked[0]?.item.id).toBe('c');
+    });
+
+    test('跳过过的曲目被降权或排除', () => {
+        const seed = track('s', 'A', 'X');
+        const skipped = track('k', 'B', 'X');
+        const clean = track('c', 'C', 'X');
+        const profile = buildProfile({
+            history: [{ ...seed, playedAt: now - 60_000 }],
+            favorite: [],
+            feedback: [{ key: '["test","k"]', kind: 'skip', at: now - 30_000, seconds: 3 }],
+            now,
+        });
+        const ranked = rankCandidates({
+            profile,
+            graph: buildCoplayGraph({ sessions: [[seed, clean]], playlists: [], now }),
+            candidates: [candidate(skipped), candidate(clean)],
+            now,
+        });
+        const cleanScore = ranked.find(r => r.item.id === 'c')?.score ?? -1;
+        const skipScore = ranked.find(r => r.item.id === 'k')?.score ?? -1;
+        expect(cleanScore).toBeGreaterThan(skipScore);
+    });
+
+    test('同歌手结果不超过 2 首（MMR 多样性）', () => {
+        const seed = track('s', 'A', 'Seed');
+        const profile = buildProfile({
+            history: [{ ...seed, playedAt: now - 60_000 }],
+            favorite: [],
+            feedback: [],
+            now,
+        });
+        const sameArtist = Array.from({ length: 6 }, (_, i) =>
+            track(`same${i}`, `Song ${i}`, 'SameArtist'),
+        );
+        const ranked = generateRankings({
+            profile,
+            candidates: sameArtist.map(item => candidate(item)),
+            playlists: [],
+            now,
+            limit: 6,
+        });
+        expect(ranked.filter(r => r.item.artist === 'SameArtist').length).toBeLessThanOrEqual(2);
+    });
+});

@@ -1,1 +1,135 @@
-aW1wb3J0IHsgdXNlQ2FsbGJhY2ssIHVzZU1lbW8gfSBmcm9tICdyZWFjdCc7CmltcG9ydCB7IFN0eWxlU2hlZXQsIFZpZXcgfSBmcm9tICdyZWFjdC1uYXRpdmUnOwoKaW1wb3J0IHsgQXBwQmFyIH0gZnJvbSAnQC9jb21wb25lbnRzL2xheW91dC9BcHBCYXInOwppbXBvcnQgeyBQYXBlclBhbmUgfSBmcm9tICdAL2NvbXBvbmVudHMvbGF5b3V0L1BhcGVyUGFuZSc7CmltcG9ydCB7IFNjcmVlbiB9IGZyb20gJ0AvY29tcG9uZW50cy9sYXlvdXQvU2NyZWVuJzsKaW1wb3J0IHsgTWVkaWFMaXN0IH0gZnJvbSAnQC9jb21wb25lbnRzL3VpL01lZGlhTGlzdCc7CmltcG9ydCB7IFRleHQgfSBmcm9tICdAL2NvbXBvbmVudHMvdWkvVGV4dCc7CmltcG9ydCB7IHJlY29tbWVuZCwgdXNlUmVjb21tZW5kYXRpb25zIH0gZnJvbSAnQC9jb3JlL3JlY29tbWVuZCc7CmltcG9ydCB7IHNwYWNlIH0gZnJvbSAnQC9kZXNpZ24nOwppbXBvcnQgeyB1c2VCYWNrQWN0aW9uIH0gZnJvbSAnQC9ob29rcy91c2VCYWNrQWN0aW9uJzsKaW1wb3J0IHsgdXNlVCB9IGZyb20gJ0AvaTE4bic7CmltcG9ydCB7IG1lZGlhS2V5IH0gZnJvbSAnQC91dGlscy9tZWRpYSc7CmltcG9ydCB7IE11c2ljQmFyIH0gZnJvbSAnQC93aWRnZXRzL011c2ljQmFyJzsKaW1wb3J0IHsgUGxheUFsbEJhciB9IGZyb20gJ0Avd2lkZ2V0cy9QbGF5QWxsQmFyJzsKaW1wb3J0IHsgc2hvd011c2ljSXRlbU9wdGlvbnNQYW5lbCB9IGZyb20gJ0Avd2lkZ2V0cy9vdmVybGF5cy9NdXNpY0l0ZW1PcHRpb25zUGFuZWwnOwoKaW1wb3J0IHsgUmVjb21tZW5kUm93IH0gZnJvbSAnLi9jb21wb25lbnRzL1JlY29tbWVuZFJvdyc7CgppbXBvcnQgdHlwZSB7IFJlY29tbWVuZGF0aW9uIH0gZnJvbSAnQC9jb3JlL3JlY29tbWVuZCc7CgovKiog5o6o6I2Q6aG177ya5pys5Zyw5re35ZCI566X5rOV55Sf5oiQ55qE44CM54yc5L2g5Zac5qyi44CN5puy55uu5YiX6KGo77yM5YWo6YOo5pKt5pS+IC8g5Y2V5puy5pu05aSaIC8g5LiL5ouJ6YeN5paw55Sf5oiQICovCmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIFJlY29tbWVuZFNjcmVlbigpIHsKICAgIGNvbnN0IHQgPSB1c2VUKCk7CiAgICBjb25zdCBiYWNrID0gdXNlQmFja0FjdGlvbigpOwogICAgY29uc3QgeyBzbmFwc2hvdCwgbG9hZGluZywgcmVmcmVzaCB9ID0gdXNlUmVjb21tZW5kYXRpb25zKCk7CiAgICBjb25zdCBpdGVtcyA9IHNuYXBzaG90Py5pdGVtcyA/PyBbXTsKCiAgICBjb25zdCBtdXNpY0xpc3QgPSB1c2VNZW1vKAogICAgICAgICgpID0+IGl0ZW1zLm1hcChyZWMgPT4gcmVjLml0ZW0pLAogICAgICAgIFtpdGVtc10sCiAgICApOwoKICAgIGNvbnN0IG9wZW5JdGVtTWVudSA9IHVzZUNhbGxiYWNrKChyZWM6IFJlY29tbWVuZGF0aW9uKSA9PiB7CiAgICAgICAgc2hvd011c2ljSXRlbU9wdGlvbnNQYW5lbCh7IGl0ZW06IHJlYy5pdGVtLCBzb3VyY2U6IHsga2luZDogJ2dlbmVyaWMnIH0gfSk7CiAgICB9LCBbXSk7CgogICAgY29uc3QgcmVuZGVySXRlbSA9IHVzZUNhbGxiYWNrKAogICAgICAgICh7IGl0ZW0sIGluZGV4IH06IHsgaXRlbTogUmVjb21tZW5kYXRpb247IGluZGV4OiBudW1iZXIgfSkgPT4gKAogICAgICAgICAgICA8UmVjb21tZW5kUm93CiAgICAgICAgICAgICAgICByZWM9e2l0ZW19CiAgICAgICAgICAgICAgICBwb3NpdGlvbj17aW5kZXggKyAxfQogICAgICAgICAgICAgICAgb25Nb3JlPXtvcGVuSXRlbU1lbnV9CiAgICAgICAgICAgIC8+CiAgICAgICAgKSwKICAgICAgICBbb3Blbkl0ZW1NZW51XSwKICAgICk7CgogICAgY29uc3QgcmVnZW5lcmF0ZSA9IHVzZUNhbGxiYWNrKCgpID0+IHsKICAgICAgICByZWNvbW1lbmQuY2xlYXJDYWNoZSgpOwogICAgICAgIHJlZnJlc2godHJ1ZSkuY2F0Y2goKCkgPT4ge30pOwogICAgfSwgW3JlZnJlc2hdKTsKCiAgICBjb25zdCBoZWFkZXIgPSB1c2VNZW1vKCgpID0+IHsKICAgICAgICBjb25zdCB0aW1lID0gc25hcHNob3Q/LmdlbmVyYXRlZEF0CiAgICAgICAgICAgID8gbmV3IERhdGUoc25hcHNob3QuZ2VuZXJhdGVkQXQpLnRvTG9jYWxlVGltZVN0cmluZyhbXSwgewogICAgICAgICAgICAgICAgICBob3VyOiAnMi1kaWdpdCcsCiAgICAgICAgICAgICAgICAgIG1pbnV0ZTogJzItZGlnaXQnLAogICAgICAgICAgICAgIH0pCiAgICAgICAgICAgIDogJyc7CiAgICAgICAgcmV0dXJuICgKICAgICAgICAgICAgPFZpZXcgc3R5bGU9e3N0eWxlcy5oZWFkZXJ9PgogICAgICAgICAgICAgICAgPFZpZXcgc3R5bGU9e3N0eWxlcy5pbnRyb30+CiAgICAgICAgICAgICAgICAgICAgPFRleHQgc2l6ZT0ic20iIGNvbG9yPSJ0ZXh0U2Vjb25kYXJ5IiBudW1iZXJPZkxpbmVzPXsxfT4KICAgICAgICAgICAgICAgICAgICAgICAge3QoJ3JlY29tbWVuZEZvcllvdS5zdWJ0aXRsZScpfQogICAgICAgICAgICAgICAgICAgIDwvVGV4dD4KICAgICAgICAgICAgICAgICAgICB7c25hcHNob3QgPyAoCiAgICAgICAgICAgICAgICAgICAgICAgIDxUZXh0IHNpemU9InhzIiBjb2xvcj0idGV4dFNlY29uZGFyeSIgbnVtYmVyT2ZMaW5lcz17MX0+CiAgICAgICAgICAgICAgICAgICAgICAgICAgICB7c25hcHNob3QuY29sZFN0YXJ0CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPyB0KCdyZWNvbW1lbmRGb3JZb3UuY29sZFN0YXJ0JykKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA6IHQoJ3JlY29tbWVuZEZvcllvdS5zdGF0cycsIHsKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBwbGF5ZWQ6IHNuYXBzaG90Lml0ZW1zLmxlbmd0aCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjYW5kaWRhdGVzOiBzbmFwc2hvdC5jYW5kaWRhdGVDb3VudCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIH0pfQogICAgICAgICAgICAgICAgICAgICAgICAgICAge3RpbWUgPyBgIMK3ICR7dCgncmVjb21tZW5kRm9yWW91LnVwZGF0ZWRBdCcsIHsgdGltZSB9KX1gIDogJyd9CiAgICAgICAgICAgICAgICAgICAgICAgIDwvVGV4dD4KICAgICAgICAgICAgICAgICAgICApIDogbnVsbH0KICAgICAgICAgICAgICAgIDwvVmlldz4KICAgICAgICAgICAgICAgIHtpdGVtcy5sZW5ndGggPiAwID8gKAogICAgICAgICAgICAgICAgICAgIDxQbGF5QWxsQmFyIG11c2ljTGlzdD17bXVzaWNMaXN0fSAvPgogICAgICAgICAgICAgICAgKSA6IG51bGx9CiAgICAgICAgICAgIDwvVmlldz4KICAgICAgICApOwogICAgfSwgW3NuYXBzaG90LCBpdGVtcy5sZW5ndGgsIG11c2ljTGlzdCwgdF0pOwoKICAgIHJldHVybiAoCiAgICAgICAgPFNjcmVlbiBlZGdlcz17W119PgogICAgICAgICAgICA8QXBwQmFyCiAgICAgICAgICAgICAgICB0aXRsZT17dCgncmVjb21tZW5kRm9yWW91LnRpdGxlJyl9CiAgICAgICAgICAgICAgICBsZWFkaW5nPXtiYWNrfQogICAgICAgICAgICAgICAgY29udGVudFdpZHRoPSJsaXN0IgogICAgICAgICAgICAgICAgYWN0aW9ucz17WwogICAgICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICAgICAgaWNvbjogJ3JlZnJlc2gtY3cnLAogICAgICAgICAgICAgICAgICAgICAgICBsYWJlbDogdCgncmVjb21tZW5kRm9yWW91LnJlZnJlc2gnKSwKICAgICAgICAgICAgICAgICAgICAgICAgb25QcmVzczogcmVnZW5lcmF0ZSwKICAgICAgICAgICAgICAgICAgICB9LAogICAgICAgICAgICAgICAgXX0KICAgICAgICAgICAgLz4KICAgICAgICAgICAgPFBhcGVyUGFuZSB3aWR0aD0ibGlzdCI+CiAgICAgICAgICAgICAgICA8TWVkaWFMaXN0CiAgICAgICAgICAgICAgICAgICAgZGF0YT17aXRlbXN9CiAgICAgICAgICAgICAgICAgICAga2V5RXh0cmFjdG9yPXtyZWMgPT4gbWVkaWFLZXkocmVjLml0ZW0pfQogICAgICAgICAgICAgICAgICAgIHJlbmRlckl0ZW09e3JlbmRlckl0ZW19CiAgICAgICAgICAgICAgICAgICAgaXNMb2FkaW5nPXtsb2FkaW5nICYmIGl0ZW1zLmxlbmd0aCA9PT0gMH0KICAgICAgICAgICAgICAgICAgICBpc1JlZnJlc2hpbmc9e2xvYWRpbmd9CiAgICAgICAgICAgICAgICAgICAgb25SZWZyZXNoPXtyZWdlbmVyYXRlfQogICAgICAgICAgICAgICAgICAgIExpc3RIZWFkZXJDb21wb25lbnQ9e2hlYWRlcn0KICAgICAgICAgICAgICAgICAgICBlbXB0eT17ewogICAgICAgICAgICAgICAgICAgICAgICBpY29uOiAnZGlzYy0zJywKICAgICAgICAgICAgICAgICAgICAgICAgdGl0bGU6IHQoJ3JlY29tbWVuZEZvcllvdS5lbXB0eScpLAogICAgICAgICAgICAgICAgICAgICAgICBkZXNjcmlwdGlvbjogdCgncmVjb21tZW5kRm9yWW91LmVtcHR5SGludCcpLAogICAgICAgICAgICAgICAgICAgICAgICBhY3Rpb246IHsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGxhYmVsOiB0KCdyZWNvbW1lbmRGb3JZb3UucmVmcmVzaCcpLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgaWNvbjogJ3JlZnJlc2gtY3cnLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgb25QcmVzczogcmVnZW5lcmF0ZSwKICAgICAgICAgICAgICAgICAgICAgICAgfSwKICAgICAgICAgICAgICAgICAgICB9fQogICAgICAgICAgICAgICAgLz4KICAgICAgICAgICAgPC9QYXBlclBhbmU+CiAgICAgICAgICAgIDxNdXNpY0JhciAvPgogICAgICAgIDwvU2NyZWVuPgogICAgKTsKfQoKY29uc3Qgc3R5bGVzID0gU3R5bGVTaGVldC5jcmVhdGUoewogICAgaGVhZGVyOiB7CiAgICAgICAgZ2FwOiBzcGFjZS5zbSwKICAgIH0sCiAgICBpbnRybzogewogICAgICAgIHBhZGRpbmdIb3Jpem9udGFsOiBzcGFjZS5tZCwKICAgICAgICBwYWRkaW5nVG9wOiBzcGFjZS5tZCwKICAgICAgICBnYXA6IHNwYWNlLnhzLAogICAgfSwKfSk7Cg==
+import { useCallback, useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { AppBar } from '@/components/layout/AppBar';
+import { PaperPane } from '@/components/layout/PaperPane';
+import { Screen } from '@/components/layout/Screen';
+import { MediaList } from '@/components/ui/MediaList';
+import { Text } from '@/components/ui/Text';
+import { recommend, useRecommendations } from '@/core/recommend';
+import { space } from '@/design';
+import { useBackAction } from '@/hooks/useBackAction';
+import { useT } from '@/i18n';
+import { mediaKey } from '@/utils/media';
+import { MusicBar } from '@/widgets/MusicBar';
+import { PlayAllBar } from '@/widgets/PlayAllBar';
+import { showMusicItemOptionsPanel } from '@/widgets/overlays/MusicItemOptionsPanel';
+
+import { RecommendRow } from './components/RecommendRow';
+
+import type { Recommendation } from '@/core/recommend';
+
+/** 推荐页：本地混合算法生成的「猜你喜欢」曲目列表，全部播放 / 单曲更多 / 下拉重新生成 */
+export default function RecommendScreen() {
+    const t = useT();
+    const back = useBackAction();
+    const { snapshot, loading, refresh } = useRecommendations();
+    const items = snapshot?.items ?? [];
+
+    const musicList = useMemo(
+        () => items.map(rec => rec.item),
+        [items],
+    );
+
+    const openItemMenu = useCallback((rec: Recommendation) => {
+        showMusicItemOptionsPanel({ item: rec.item, source: { kind: 'generic' } });
+    }, []);
+
+    const renderItem = useCallback(
+        ({ item, index }: { item: Recommendation; index: number }) => (
+            <RecommendRow
+                rec={item}
+                position={index + 1}
+                onMore={openItemMenu}
+            />
+        ),
+        [openItemMenu],
+    );
+
+    const regenerate = useCallback(() => {
+        recommend.clearCache();
+        refresh(true).catch(() => {});
+    }, [refresh]);
+
+    const header = useMemo(() => {
+        const time = snapshot?.generatedAt
+            ? new Date(snapshot.generatedAt).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+              })
+            : '';
+        return (
+            <View style={styles.header}>
+                <View style={styles.intro}>
+                    <Text size="sm" color="textSecondary" numberOfLines={1}>
+                        {t('recommendForYou.subtitle')}
+                    </Text>
+                    {snapshot ? (
+                        <Text size="xs" color="textSecondary" numberOfLines={1}>
+                            {snapshot.coldStart
+                                ? t('recommendForYou.coldStart')
+                                : t('recommendForYou.stats', {
+                                      played: snapshot.items.length,
+                                      candidates: snapshot.candidateCount,
+                                  })}
+                            {time ? ` · ${t('recommendForYou.updatedAt', { time })}` : ''}
+                        </Text>
+                    ) : null}
+                </View>
+                {items.length > 0 ? (
+                    <PlayAllBar musicList={musicList} />
+                ) : null}
+            </View>
+        );
+    }, [snapshot, items.length, musicList, t]);
+
+    return (
+        <Screen edges={[]}>
+            <AppBar
+                title={t('recommendForYou.title')}
+                leading={back}
+                contentWidth="list"
+                actions={[
+                    {
+                        icon: 'refresh-cw',
+                        label: t('recommendForYou.refresh'),
+                        onPress: regenerate,
+                    },
+                ]}
+            />
+            <PaperPane width="list">
+                <MediaList
+                    data={items}
+                    keyExtractor={rec => mediaKey(rec.item)}
+                    renderItem={renderItem}
+                    isLoading={loading && items.length === 0}
+                    isRefreshing={loading}
+                    onRefresh={regenerate}
+                    ListHeaderComponent={header}
+                    empty={{
+                        icon: 'disc-3',
+                        title: t('recommendForYou.empty'),
+                        description: t('recommendForYou.emptyHint'),
+                        action: {
+                            label: t('recommendForYou.refresh'),
+                            icon: 'refresh-cw',
+                            onPress: regenerate,
+                        },
+                    }}
+                />
+            </PaperPane>
+            <MusicBar />
+        </Screen>
+    );
+}
+
+const styles = StyleSheet.create({
+    header: {
+        gap: space.sm,
+    },
+    intro: {
+        paddingHorizontal: space.md,
+        paddingTop: space.md,
+        gap: space.xs,
+    },
+});

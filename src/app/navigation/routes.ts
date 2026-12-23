@@ -1,1 +1,77 @@
-aW1wb3J0IHR5cGUgeyBBcnRpc3REZXRhaWxQYXJhbXMgfSBmcm9tICdAL3BhZ2VzL2FydGlzdERldGFpbCc7CmltcG9ydCB0eXBlIHsgQXVkaW9FZmZlY3RQYXJhbXMgfSBmcm9tICdAL3BhZ2VzL2F1ZGlvRWZmZWN0JzsKaW1wb3J0IHR5cGUgeyBEaXJlY3RvcnlCcm93c2VyUGFyYW1zIH0gZnJvbSAnQC9wYWdlcy9kaXJlY3RvcnlCcm93c2VyJzsKaW1wb3J0IHR5cGUgeyBFZGl0THlyaWNQYXJhbXMgfSBmcm9tICdAL3BhZ2VzL2VkaXRMeXJpYyc7CmltcG9ydCB0eXBlIHsgRWRpdFBsYXlsaXN0SW5mb1BhcmFtcyB9IGZyb20gJ0AvcGFnZXMvZWRpdFBsYXlsaXN0SW5mbyc7CmltcG9ydCB0eXBlIHsgTG9jYWxDb2xsZWN0aW9uRGV0YWlsUGFyYW1zIH0gZnJvbSAnQC9wYWdlcy9sb2NhbENvbGxlY3Rpb25EZXRhaWwnOwppbXBvcnQgdHlwZSB7IE11c2ljQ29tbWVudHNQYXJhbXMgfSBmcm9tICdAL3BhZ2VzL211c2ljQ29tbWVudHMnOwppbXBvcnQgdHlwZSB7IE11c2ljU2VsZWN0aW9uUGFyYW1zIH0gZnJvbSAnQC9wYWdlcy9tdXNpY1NlbGVjdGlvbic7CmltcG9ydCB0eXBlIHsgUGxheWxpc3REZXRhaWxQYXJhbXMgfSBmcm9tICdAL3BhZ2VzL3BsYXlsaXN0RGV0YWlsJzsKaW1wb3J0IHR5cGUgeyBQbGF5bGlzdEVkaXRvclBhcmFtcyB9IGZyb20gJ0AvcGFnZXMvcGxheWxpc3RFZGl0b3InOwppbXBvcnQgdHlwZSB7IFBsdWdpbkFsYnVtRGV0YWlsUGFyYW1zIH0gZnJvbSAnQC9wYWdlcy9wbHVnaW5BbGJ1bURldGFpbCc7CmltcG9ydCB0eXBlIHsgUGx1Z2luUGxheWxpc3REZXRhaWxQYXJhbXMgfSBmcm9tICdAL3BhZ2VzL3BsdWdpblBsYXlsaXN0RGV0YWlsJzsKaW1wb3J0IHR5cGUgeyBSZXN0b3JlUmVzdWx0UGFyYW1zIH0gZnJvbSAnQC9wYWdlcy9yZXN0b3JlUmVzdWx0JzsKaW1wb3J0IHR5cGUgeyBTY2FuU2V0dGluZ3NQYXJhbXMgfSBmcm9tICdAL3BhZ2VzL3NjYW5TZXR0aW5ncyc7CmltcG9ydCB0eXBlIHsgU2VhcmNoSW5MaXN0UGFyYW1zIH0gZnJvbSAnQC9wYWdlcy9zZWFyY2hJbkxpc3QnOwppbXBvcnQgdHlwZSB7IFNldHRpbmdzUGFyYW1zIH0gZnJvbSAnQC9wYWdlcy9zZXR0aW5ncyc7CmltcG9ydCB0eXBlIHsgVGhlbWVFZGl0b3JQYXJhbXMgfSBmcm9tICdAL3BhZ2VzL3RoZW1lRWRpdG9yJzsKaW1wb3J0IHR5cGUgeyBUb3BMaXN0RGV0YWlsUGFyYW1zIH0gZnJvbSAnQC9wYWdlcy90b3BMaXN0RGV0YWlsJzsKCi8qKiDnlJ/kuqfot6/nlLHms6jlhozooajvvJrmlrDlop7ot6/nlLEgPSDlnKjmraTliqDkuIDooYwgKyDlu7rlr7nlupTlsY/vvJvluKblj4Lot6/nlLHnmoTlj4LmlbDnsbvlnovnlLHlr7nlupTpobUgb3du44CB5Zyo5q2kIGltcG9ydCDnu4Too4XvvIjnu4/kuIvmlrnlhajlsYDlop7lvLrkvpsgdXNlTmF2aWdhdGlvbiDnsbvlnovvvIkgKi8KdHlwZSBSb290U3RhY2tQYXJhbUxpc3QgPSB7CiAgICBIb21lOiB1bmRlZmluZWQ7CiAgICBTZWFyY2hQYWdlOiB1bmRlZmluZWQ7CiAgICBIaXN0b3J5OiB1bmRlZmluZWQ7CiAgICBMb2NhbE11c2ljOiB1bmRlZmluZWQ7CiAgICBMb2NhbENvbGxlY3Rpb25EZXRhaWw6IExvY2FsQ29sbGVjdGlvbkRldGFpbFBhcmFtczsKICAgIERpcmVjdG9yeUJyb3dzZXI6IERpcmVjdG9yeUJyb3dzZXJQYXJhbXM7CiAgICBTY2FuU2V0dGluZ3M6IFNjYW5TZXR0aW5nc1BhcmFtczsKICAgIFBsdWdpbk1hbmFnZXI6IHVuZGVmaW5lZDsKICAgIFBsdWdpblN1YnNjcmlwdGlvbnM6IHVuZGVmaW5lZDsKICAgIERvd25sb2FkTWFuYWdlcjogdW5kZWZpbmVkOwogICAgTXVzaWNEZXRhaWw6IHVuZGVmaW5lZDsKICAgIE11c2ljQ29tbWVudHM6IE11c2ljQ29tbWVudHNQYXJhbXM7CiAgICBQbGF5bGlzdERldGFpbDogUGxheWxpc3REZXRhaWxQYXJhbXM7CiAgICBQbGF5bGlzdEVkaXRvcjogUGxheWxpc3RFZGl0b3JQYXJhbXM7CiAgICBFZGl0UGxheWxpc3RJbmZvOiBFZGl0UGxheWxpc3RJbmZvUGFyYW1zOwogICAgRWRpdEx5cmljOiBFZGl0THlyaWNQYXJhbXM7CiAgICBNdXNpY1NlbGVjdGlvbjogTXVzaWNTZWxlY3Rpb25QYXJhbXM7CiAgICBQbHVnaW5BbGJ1bURldGFpbDogUGx1Z2luQWxidW1EZXRhaWxQYXJhbXM7CiAgICBQbHVnaW5QbGF5bGlzdERldGFpbDogUGx1Z2luUGxheWxpc3REZXRhaWxQYXJhbXM7CiAgICBUb3BMaXN0OiB1bmRlZmluZWQ7CiAgICBUb3BMaXN0RGV0YWlsOiBUb3BMaXN0RGV0YWlsUGFyYW1zOwogICAgUmVjb21tZW5kUGxheWxpc3RzOiB1bmRlZmluZWQ7CiAgICBSZWNvbW1lbmRGb3JZb3U6IHVuZGVmaW5lZDsKICAgIEFydGlzdERldGFpbDogQXJ0aXN0RGV0YWlsUGFyYW1zOwogICAgU2VhcmNoSW5MaXN0OiBTZWFyY2hJbkxpc3RQYXJhbXM7CiAgICBCYWNrdXBSZXN0b3JlOiB1bmRlZmluZWQ7CiAgICBSZXN0b3JlUmVzdWx0OiBSZXN0b3JlUmVzdWx0UGFyYW1zOwogICAgQXBwZWFyYW5jZTogdW5kZWZpbmVkOwogICAgVGhlbWVFZGl0b3I6IFRoZW1lRWRpdG9yUGFyYW1zOwogICAgU2V0dGluZ3M6IFNldHRpbmdzUGFyYW1zIHwgdW5kZWZpbmVkOwogICAgQXVkaW9FZmZlY3Q6IEF1ZGlvRWZmZWN0UGFyYW1zIHwgdW5kZWZpbmVkOwogICAgQWJvdXQ6IHVuZGVmaW5lZDsKICAgIEVycm9yTG9nOiB1bmRlZmluZWQ7Cn07CgovKiogZGV2IOiviuaWrei3r+eUse+8muS7hSBfX0RFVl9fIOeUsSBhcHAvbmF2aWdhdGlvbiDms6jlhozvvIzkuI3lubblhaXnlJ/kuqflhazlvIDlpZHnuqYgKi8KZXhwb3J0IHR5cGUgRGV2U3RhY2tQYXJhbUxpc3QgPSBSb290U3RhY2tQYXJhbUxpc3QgJiB7CiAgICBEZXZBdWRpb1Byb2JlOiB1bmRlZmluZWQ7CiAgICBEZXZDb21wb25lbnRHYWxsZXJ5OiB1bmRlZmluZWQ7CiAgICBEZXZQbGF5ZXJQcm9iZTogdW5kZWZpbmVkOwogICAgRGV2UGxheWxpc3RQcm9iZTogdW5kZWZpbmVkOwogICAgRGV2VGFnUHJvYmU6IHVuZGVmaW5lZDsKICAgIERldkxvY2FsTXVzaWNQcm9iZTogdW5kZWZpbmVkOwogICAgRGV2UmVvcmRlcmFibGVMaXN0UHJvYmU6IHVuZGVmaW5lZDsKICAgIERldlNraWFMaXN0U3Bpa2U6IHVuZGVmaW5lZDsKICAgIERldlNraWFSb3dDb21wYXJlOiB1bmRlZmluZWQ7CiAgICBEZXZTa2lhTWVkaWFMaXN0UHJvYmU6IHVuZGVmaW5lZDsKICAgIERldkRvd25sb2FkUHJvYmU6IHVuZGVmaW5lZDsKfTsKCi8vIOWFqOWxgOexu+Wei+WinuW8uu+8mnVzZU5hdmlnYXRpb24oKSDnrYnlnKjlhajpobnnm67nsbvlnovlronlhajvvIzpobXpnaLml6DpnIDlj43lkJEgaW1wb3J0IOacrOaWh+S7tueahOi3r+eUseexu+WeiwpkZWNsYXJlIGdsb2JhbCB7CiAgICBuYW1lc3BhY2UgUmVhY3ROYXZpZ2F0aW9uIHsKICAgICAgICBpbnRlcmZhY2UgUm9vdFBhcmFtTGlzdCBleHRlbmRzIFJvb3RTdGFja1BhcmFtTGlzdCB7fQogICAgfQp9Cg==
+import type { ArtistDetailParams } from '@/pages/artistDetail';
+import type { AudioEffectParams } from '@/pages/audioEffect';
+import type { DirectoryBrowserParams } from '@/pages/directoryBrowser';
+import type { EditLyricParams } from '@/pages/editLyric';
+import type { EditPlaylistInfoParams } from '@/pages/editPlaylistInfo';
+import type { LocalCollectionDetailParams } from '@/pages/localCollectionDetail';
+import type { MusicCommentsParams } from '@/pages/musicComments';
+import type { MusicSelectionParams } from '@/pages/musicSelection';
+import type { PlaylistDetailParams } from '@/pages/playlistDetail';
+import type { PlaylistEditorParams } from '@/pages/playlistEditor';
+import type { PluginAlbumDetailParams } from '@/pages/pluginAlbumDetail';
+import type { PluginPlaylistDetailParams } from '@/pages/pluginPlaylistDetail';
+import type { RestoreResultParams } from '@/pages/restoreResult';
+import type { ScanSettingsParams } from '@/pages/scanSettings';
+import type { SearchInListParams } from '@/pages/searchInList';
+import type { SettingsParams } from '@/pages/settings';
+import type { ThemeEditorParams } from '@/pages/themeEditor';
+import type { TopListDetailParams } from '@/pages/topListDetail';
+
+/** 生产路由注册表：新增路由 = 在此加一行 + 建对应屏；带参路由的参数类型由对应页 own、在此 import 组装（经下方全局增强供 useNavigation 类型） */
+type RootStackParamList = {
+    Home: undefined;
+    SearchPage: undefined;
+    History: undefined;
+    LocalMusic: undefined;
+    LocalCollectionDetail: LocalCollectionDetailParams;
+    DirectoryBrowser: DirectoryBrowserParams;
+    ScanSettings: ScanSettingsParams;
+    PluginManager: undefined;
+    PluginSubscriptions: undefined;
+    DownloadManager: undefined;
+    MusicDetail: undefined;
+    MusicComments: MusicCommentsParams;
+    PlaylistDetail: PlaylistDetailParams;
+    PlaylistEditor: PlaylistEditorParams;
+    EditPlaylistInfo: EditPlaylistInfoParams;
+    EditLyric: EditLyricParams;
+    MusicSelection: MusicSelectionParams;
+    PluginAlbumDetail: PluginAlbumDetailParams;
+    PluginPlaylistDetail: PluginPlaylistDetailParams;
+    TopList: undefined;
+    TopListDetail: TopListDetailParams;
+    RecommendPlaylists: undefined;
+    RecommendForYou: undefined;
+    ArtistDetail: ArtistDetailParams;
+    SearchInList: SearchInListParams;
+    BackupRestore: undefined;
+    RestoreResult: RestoreResultParams;
+    Appearance: undefined;
+    ThemeEditor: ThemeEditorParams;
+    Settings: SettingsParams | undefined;
+    AudioEffect: AudioEffectParams | undefined;
+    About: undefined;
+    ErrorLog: undefined;
+};
+
+/** dev 诊断路由：仅 __DEV__ 由 app/navigation 注册，不并入生产公开契约 */
+export type DevStackParamList = RootStackParamList & {
+    DevAudioProbe: undefined;
+    DevComponentGallery: undefined;
+    DevPlayerProbe: undefined;
+    DevPlaylistProbe: undefined;
+    DevTagProbe: undefined;
+    DevLocalMusicProbe: undefined;
+    DevReorderableListProbe: undefined;
+    DevSkiaListSpike: undefined;
+    DevSkiaRowCompare: undefined;
+    DevSkiaMediaListProbe: undefined;
+    DevDownloadProbe: undefined;
+};
+
+// 全局类型增强：useNavigation() 等在全项目类型安全，页面无需反向 import 本文件的路由类型
+declare global {
+    namespace ReactNavigation {
+        interface RootParamList extends RootStackParamList {}
+    }
+}
