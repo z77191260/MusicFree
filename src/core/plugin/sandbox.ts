@@ -19,6 +19,11 @@ import { URL as PolyfillURL } from 'react-native-url-polyfill';
 import * as webdav from 'webdav';
 
 import { appVersion, os } from '@/infra/device';
+import {
+    clearNativeTimeout,
+    setNativeInterval,
+    setNativeTimeout,
+} from '@/infra/timer';
 
 import { deprecatedMethodFallbacks } from './normalizer';
 
@@ -293,6 +298,26 @@ const consoleShim = {
     error: (...args: unknown[]) => console.error('[plugin]', ...args),
 };
 
+/** 插件定时器处理器（与 DOM 版 setTimeout 同形，额外实参原样透传） */
+type PluginTimerHandler = (...args: unknown[]) => void;
+
+/**
+ * 插件沙箱注入的定时器：恒走原生 timer（RN 的 JS setTimeout 在 App 退后台后被宿主暂停、回前台才补发）。
+ * 插件解析音源时的等待 / 鉴权轮询 / 重试延时若走全局 setTimeout，后台播完一首会卡到回前台才拿到下一首的源；
+ * 换成同语义的原生实现，后台照常推进（前台行为不变，只是一次轻量跨桥）
+ */
+const pluginSetTimeout = (
+    handler: PluginTimerHandler,
+    timeout?: number,
+    ...args: unknown[]
+): number => setNativeTimeout(() => handler(...args), timeout);
+
+const pluginSetInterval = (
+    handler: PluginTimerHandler,
+    timeout?: number,
+    ...args: unknown[]
+): number => setNativeInterval(() => handler(...args), timeout);
+
 type PluginFactory = (
     require: PluginRequire,
     __musicfree_require: PluginRequire,
@@ -302,6 +327,10 @@ type PluginFactory = (
     env: SandboxEnv,
     URL: typeof PolyfillURL,
     process: unknown,
+    setTimeout: typeof pluginSetTimeout,
+    clearTimeout: (id: number) => void,
+    setInterval: typeof pluginSetInterval,
+    clearInterval: (id: number) => void,
 ) => void;
 
 /**
@@ -319,7 +348,7 @@ export function compile(source: string, env: SandboxEnv): CompileResult {
 
     // eslint-disable-next-line no-new-func
     const factory = Function(
-        "'use strict';return function(require,__musicfree_require,module,exports,console,env,URL,process){" +
+        "'use strict';return function(require,__musicfree_require,module,exports,console,env,URL,process,setTimeout,clearTimeout,setInterval,clearInterval){" +
             source +
             '\n}',
     )() as PluginFactory;
@@ -334,6 +363,10 @@ export function compile(source: string, env: SandboxEnv): CompileResult {
         env,
         PolyfillURL,
         process_,
+        pluginSetTimeout,
+        clearNativeTimeout,
+        pluginSetInterval,
+        clearNativeTimeout,
     );
 
     const exported = module_.exports as

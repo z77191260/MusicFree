@@ -27,6 +27,54 @@ NativeTimer.onTimerFire(({ id }) => {
     }
 });
 
+/** 规范化延时：非法/负值按 0，避免传到原生 int64 转换未定义 */
+function normalizeWait(ms: number | undefined): number {
+    return Number.isFinite(ms) && (ms as number) > 0 ? (ms as number) : 0;
+}
+
+/** 注册一个原生计时器（一次性，到点按 id 派发）；返回不透明 id，与 delay 共用同一 id 空间 */
+function scheduleNative(callback: () => void, wait: number): number {
+    const id = nextId++;
+    resolvers.set(id, callback);
+    NativeTimer.setTimeout(id, wait);
+    return id;
+}
+
+/** 撤销一个尚未触发的原生计时器；已触发 / 未知 id 为 no-op */
+function cancelNative(id: number): void {
+    if (resolvers.delete(id)) {
+        NativeTimer.clearTimeout(id);
+    }
+}
+
+/**
+ * 原生计时器版 setTimeout：不随 App 退后台暂停（RN 的 JS setTimeout 在宿主 pause 后不触发，回前台才补发）。
+ * 给插件沙箱注入用：插件在后台解析音源时的等待 / 轮询不会卡到回前台才继续
+ * 返回值仍是 number（与 setTimeout 同形），配合 clearNativeTimeout 撤销
+ */
+export function setNativeTimeout(callback: () => void, ms?: number): number {
+    return scheduleNative(callback, normalizeWait(ms));
+}
+
+export function clearNativeTimeout(id: number): void {
+    cancelNative(id);
+}
+
+/** 原生计时器版 setInterval：每次回调前重新登记同一 id，clearNativeTimeout 可同时撤销 */
+export function setNativeInterval(callback: () => void, ms?: number): number {
+    const wait = normalizeWait(ms);
+    const id = nextId++;
+    const tick = (): void => {
+        // 先重排下一次再跑回调：回调里清掉自己（id）时能把重排一并撤掉
+        resolvers.set(id, tick);
+        NativeTimer.setTimeout(id, wait);
+        callback();
+    };
+    resolvers.set(id, tick);
+    NativeTimer.setTimeout(id, wait);
+    return id;
+}
+
 /**
  * 延时 Promise。runInBackground=true 走 NativeTimer（原生 Looper/GCD 驱动，进程存活期间后台也触发，
  * 不穿透进程死亡）；否则走 JS setTimeout（前台）。仅 signal.abort() 会 reject（AbortError）、到点 resolve
@@ -37,7 +85,7 @@ export function delay(ms: number, opts?: DelayOptions): Promise<void> {
         return Promise.reject(abortError());
     }
     // 净化非法 ms（NaN/Inf/负）→ 0 立即触发，避免传到原生 int64 转换未定义
-    const wait = Number.isFinite(ms) && ms > 0 ? ms : 0;
+    const wait = normalizeWait(ms);
 
     if (!runInBackground) {
         return new Promise<void>((resolve, reject) => {
@@ -55,19 +103,16 @@ export function delay(ms: number, opts?: DelayOptions): Promise<void> {
     }
 
     return new Promise<void>((resolve, reject) => {
-        const id = nextId++;
+        let id = 0;
         const onAbort = () => {
-            if (resolvers.delete(id)) {
-                NativeTimer.clearTimeout(id);
-            }
+            cancelNative(id);
             reject(abortError());
         };
-        resolvers.set(id, () => {
+        id = scheduleNative(() => {
             signal?.removeEventListener('abort', onAbort);
             resolve();
-        });
+        }, wait);
         signal?.addEventListener('abort', onAbort, { once: true });
-        NativeTimer.setTimeout(id, wait);
     });
 }
 

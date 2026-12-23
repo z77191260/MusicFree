@@ -1,5 +1,7 @@
 module.exports = {
     preset: '@react-native/jest-preset',
+    // 原生 TurboModule 替身（NativeTimer）在测试环境统一注入
+    setupFiles: ['<rootDir>/jest.setup.js'],
     // CI runner 核数少，个别重渲染用例冷启动会超过默认 5s
     testTimeout: 15000,
     // 预设只放行 `react-native/`、`@react-native*`；下列包发 ESM 源码，需一并转译

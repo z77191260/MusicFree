@@ -29,7 +29,13 @@ jest.mock('@/native/specs/NativeTimer', () => {
     };
 });
 
-import { withTimeout, TimeoutError } from './timer';
+import {
+    clearNativeTimeout,
+    setNativeInterval,
+    setNativeTimeout,
+    TimeoutError,
+    withTimeout,
+} from './timer';
 
 describe('withTimeout', () => {
     beforeEach(() => {
@@ -66,5 +72,65 @@ describe('withTimeout', () => {
 
         await expect(settled).resolves.toEqual(expect.any(TimeoutError));
         expect(mockNativeSetTimeout).not.toHaveBeenCalled();
+    });
+});
+
+describe('插件沙箱用原生计时器（setNativeTimeout / setNativeInterval）', () => {
+    beforeEach(() => {
+        jest.useFakeTimers();
+        mockNativeSetTimeout.mockClear();
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    it('setNativeTimeout 恒走原生 timer，到点只回调一次', () => {
+        const cb = jest.fn();
+        const id = setNativeTimeout(cb, 50);
+
+        expect(mockNativeSetTimeout).toHaveBeenCalledWith(id, 50);
+        jest.advanceTimersByTime(49);
+        expect(cb).not.toHaveBeenCalled();
+        jest.advanceTimersByTime(1);
+        expect(cb).toHaveBeenCalledTimes(1);
+        jest.advanceTimersByTime(100);
+        expect(cb).toHaveBeenCalledTimes(1);
+    });
+
+    it('clearNativeTimeout 撤掉未触发的回调', () => {
+        const cb = jest.fn();
+        const id = setNativeTimeout(cb, 10);
+
+        clearNativeTimeout(id);
+        jest.advanceTimersByTime(100);
+        expect(cb).not.toHaveBeenCalled();
+    });
+
+    it('非法延时按 0 处理，不把脏值传到原生', () => {
+        const cb = jest.fn();
+
+        setNativeTimeout(cb, Number.NaN);
+        expect(mockNativeSetTimeout).toHaveBeenCalledWith(
+            expect.any(Number),
+            0,
+        );
+        jest.advanceTimersByTime(0);
+        expect(cb).toHaveBeenCalledTimes(1);
+    });
+
+    it('setNativeInterval 按间隔重复触发，回调内可自清', () => {
+        let count = 0;
+        const id = setNativeInterval(() => {
+            count += 1;
+            if (count === 2) {
+                clearNativeTimeout(id);
+            }
+        }, 100);
+
+        jest.advanceTimersByTime(250);
+        expect(count).toBe(2);
+        jest.advanceTimersByTime(500);
+        expect(count).toBe(2);
     });
 });

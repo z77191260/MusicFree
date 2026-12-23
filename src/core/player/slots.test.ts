@@ -1238,6 +1238,138 @@ describe('SlotController · 进度消费完成时机', () => {
     });
 });
 
+describe('SlotController · 次曲音源预热', () => {
+    const warmNext = () =>
+        jest.fn(
+            async (
+                _item: MusicItem,
+                _quality: QualityKey,
+                _opts?: Record<string, unknown>,
+            ) => ({
+                ok: true as const,
+                source: {
+                    source: { url: 'https://example.com/b.mp3' },
+                    streamType: 'progressive' as never,
+                    quality: 'standard' as never,
+                },
+            }),
+        );
+
+    it('播放进度到来时提前解析次曲，曲终不用现场联网', async () => {
+        const resolve = warmNext();
+        const { controller } = makeController(RepeatMode.Queue, {
+            resolve,
+        } as unknown as Partial<SourceResolver>);
+        await controller.setup();
+        await controller.play(A);
+        expect(resolve).not.toHaveBeenCalled();
+
+        const current = lastSetAudio().item;
+        await capturedProgress()(
+            { position: 1, duration: 180, buffered: 3 },
+            current.slotId!,
+        );
+        await flush();
+
+        expect(resolve).toHaveBeenCalledTimes(1);
+        expect(resolve.mock.calls[0]?.[0]).toMatchObject({ id: 'b' });
+        expect(resolve.mock.calls[0]?.[1]).toBe('standard');
+        expect(resolve.mock.calls[0]?.[2]).toMatchObject({
+            allowSimilarFallback: true,
+        });
+    });
+
+    it('同一首次曲只预热一次，不随进度 tick 重复解析', async () => {
+        const resolve = warmNext();
+        const { controller } = makeController(RepeatMode.Queue, {
+            resolve,
+        } as unknown as Partial<SourceResolver>);
+        await controller.setup();
+        await controller.play(A);
+        const current = lastSetAudio().item;
+
+        await capturedProgress()(
+            { position: 1, duration: 180, buffered: 3 },
+            current.slotId!,
+        );
+        await capturedProgress()(
+            { position: 2, duration: 180, buffered: 4 },
+            current.slotId!,
+        );
+        await capturedProgress()(
+            { position: 3, duration: 180, buffered: 5 },
+            current.slotId!,
+        );
+        await flush();
+
+        expect(resolve).toHaveBeenCalledTimes(1);
+    });
+
+    it('临尾窗口按间隔再刷一次次曲预热（链接临期也能保持新鲜）', async () => {
+        let now = 1_000_000;
+        const nowSpy = jest.spyOn(Date, 'now').mockImplementation(() => now);
+        const resolve = warmNext();
+        const { controller } = makeController(RepeatMode.Queue, {
+            resolve,
+        } as unknown as Partial<SourceResolver>);
+        await controller.setup();
+        await controller.play(A);
+        const current = lastSetAudio().item;
+
+        await capturedProgress()(
+            { position: 1, duration: 200, buffered: 3 },
+            current.slotId!,
+        );
+        await flush();
+        expect(resolve).toHaveBeenCalledTimes(1);
+
+        // 剩余 60s（未进尾窗）：不重复
+        await capturedProgress()(
+            { position: 140, duration: 200, buffered: 141 },
+            current.slotId!,
+        );
+        await flush();
+        expect(resolve).toHaveBeenCalledTimes(1);
+
+        // 剩余 40s（进尾窗）且距上次已过 25s：再刷一次
+        now += 25_000;
+        await capturedProgress()(
+            { position: 160, duration: 200, buffered: 161 },
+            current.slotId!,
+        );
+        await flush();
+        expect(resolve).toHaveBeenCalledTimes(2);
+
+        // 尾窗内间隔未到：不再发
+        await capturedProgress()(
+            { position: 163, duration: 200, buffered: 164 },
+            current.slotId!,
+        );
+        await flush();
+        expect(resolve).toHaveBeenCalledTimes(2);
+        nowSpy.mockRestore();
+    });
+
+    it('预热失败静默吞掉，不打断进度发布与后续预热', async () => {
+        const resolve = warmNext().mockRejectedValueOnce(new Error('network'));
+        const { controller, hooks } = makeController(RepeatMode.Queue, {
+            resolve,
+        } as unknown as Partial<SourceResolver>);
+        await controller.setup();
+        await controller.play(A);
+        const current = lastSetAudio().item;
+
+        await capturedProgress()(
+            { position: 1, duration: 180, buffered: 3 },
+            current.slotId!,
+        );
+        await flush();
+
+        expect(hooks.onProgress).toHaveBeenCalledTimes(1);
+        expect(engine.stop).not.toHaveBeenCalled();
+    });
+});
+
 describe('SlotController · 播完当前曲即停', () => {
     it('置位后撤走原生 next 槽（本曲播完无处可晋升）', async () => {
         const { controller } = makeController();

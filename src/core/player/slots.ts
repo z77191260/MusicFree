@@ -34,6 +34,12 @@ const ERROR_SKIP_DELAY_MS = 500;
 
 const MAX_ERROR_SKIP_DELAY_MS = 4000;
 
+/** 次曲预热的最小重发间隔（ms）：临尾窗口内按此节流，避免每个进度 tick 都重发 */
+const NEXT_PREFETCH_REFRESH_MS = 20_000;
+
+/** 剩余时长进入该窗口（秒）后允许刷新次曲预热：离曲终近，缓存里的签名链接更新鲜 */
+const NEXT_PREFETCH_TAIL_SEC = 45;
+
 /**
  * 播放意图（JS 侧记账）：由 JS 命令维护，远程控制后按原生实际意图校正（见 #syncIntentFromNative），
  * 不从状态事件回填。重建当前槽要不要出声交原生沿用此刻意图（见 #commitRebuild）
@@ -108,6 +114,12 @@ export class SlotController {
     readonly #cellularBlockedSlots = new Set<number>();
     /** 预取拉源失败的次曲 load（slotId）：原生切过去会复用这次失败、不再拉源，故切歌换新身份、晋升后的 E_RESOLVE 重拉一次 */
     readonly #prefetchFailedSlots = new Set<number>();
+    /**
+     * 次曲音源预热记录（slotId + 上次发起时刻）：播放中把 next 的音源提前解析进 SourceCache，
+     * 原生曲终晋升后请求解析时直接命中内存缓存，不必在后台 / 息屏下现场联网解析
+     * （息屏 Doze 网络受限时现场解析要干等到回前台，表现为「播完很久不出声、切回前台立刻播」）
+     */
+    #prefetchedNext: { slotId: number; at: number } | null = null;
     /** 出错延迟跳的取消句柄（可取消：用户命令 / 暂停 / seek / dispose 时取消） */
     #skipAbort: AbortController | null = null;
     /**
@@ -606,10 +618,53 @@ export class SlotController {
         return this.#reconcile(() => {
             if (this.#current?.slotId === slotId) {
                 this.#hooks.onProgress(progress);
+                // 边播边预热次曲：开播即解析一次，临尾再刷；不要让曲终那一刻才现场联网解析（见方法注释）
+                this.#prefetchNext(
+                    progress.duration > 0
+                        ? progress.duration - progress.position
+                        : undefined,
+                );
             }
             return Promise.resolve();
         });
     };
+
+    /**
+     * 预热次曲音源（fire and forget，不进 reconciler、不阻塞命令链）：
+     * 把 #next 的解析结果提前写进 SourceCache，原生曲终晋升并请求解析时命中内存缓存，
+     * 不用在后台 / 息屏下现场跑插件联网解析（息屏网络受限时要一直等到回前台，曲终就干等）
+     * 同槽只在首次 tick 预热一次；剩余时长进入尾窗后按间隔再刷，让缓存的签名链接保持新鲜
+     * 失败静默、不记 prefetchFailedSlots：真正播放时由 #resolveSource 照常解析并走正常错误处理
+     */
+    #prefetchNext(remainingSec?: number): void {
+        const next = this.#next;
+        if (!next || this.#disposed) {
+            return;
+        }
+        const now = Date.now();
+        const prev = this.#prefetchedNext;
+        const sameSlot = prev?.slotId === next.slotId;
+        const tail =
+            remainingSec !== undefined &&
+            remainingSec <= NEXT_PREFETCH_TAIL_SEC;
+        if (sameSlot) {
+            if (!tail || now - prev.at < NEXT_PREFETCH_REFRESH_MS) {
+                return;
+            }
+        }
+        this.#prefetchedNext = { slotId: next.slotId, at: now };
+        try {
+            this.#resolver
+                .resolve(next.item, next.quality, {
+                    allowSimilarFallback: true,
+                    preferredLocalPath: next.preferredLocalPath,
+                    similarOnly: next.similarOnly,
+                })
+                .catch(() => undefined);
+        } catch {
+            // 同步异常同样吞掉：预热是 best-effort，不影响播放与命令链
+        }
+    }
 
     // —— 内部实现 ——
 
