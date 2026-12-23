@@ -13,6 +13,9 @@ react {
     // 只在 expo CLI 里注入，react-native CLI 打出的包会缺
     cliFile = new File(["node", "--print", "require.resolve('@expo/cli', { paths: [require.resolve('expo/package.json')] })"].execute(null, rootDir).text.trim())
     bundleCommand = "export:embed"
+    // 独立分发的 debug 包必须自带 JS bundle（默认 debug 变体会跳过打包，
+    // 导致脱离 Metro 开发服务器时永远停在启动屏）；无 Metro 时 RN 会自动回退到 assets 内嵌 bundle
+    debuggableVariants = []
     /* Folders */
     //   The root of your project, i.e. where "package.json" lives. Default is '../..'
     // root = file("../../")
