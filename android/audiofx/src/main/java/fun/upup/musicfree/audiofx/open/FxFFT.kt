@@ -82,7 +82,7 @@ internal object FxFFT {
  * 采用固定 4096 点 FFT / 2048 hop，IR 按 hop 切成若干段分别预变换，
  * 每个输入块在频域累加所有分区，IFFT 后 overlap-add 输出。
  */
-internal class FxPartitionedConvolver(ir: FloatArray, fftSize: Int = 4096) {
+internal class FxPartitionedConvolver(ir: FloatArray, private val fftSize: Int = 4096) {
     private val hop = fftSize shr 1
     private val bins = fftSize shr 1
     private val parts: Array<Pair<FloatArray, FloatArray>>
@@ -137,8 +137,7 @@ internal class FxPartitionedConvolver(ir: FloatArray, fftSize: Int = 4096) {
         java.util.Arrays.fill(accRe, 0f)
         java.util.Arrays.fill(accIm, 0f)
         for (p in parts.indices) {
-            val irRe = p.first
-            val irIm = p.second
+            val (irRe, irIm) = parts[p]
             // 只用前 bins+1 个共轭对称 bin
             for (k in 0..bins) {
                 accRe[k] += inBlockRe[k] * irRe[k] - inBlockIm[k] * irIm[k]
