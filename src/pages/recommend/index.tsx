@@ -12,8 +12,8 @@ import { useBackAction } from '@/hooks/useBackAction';
 import { useT } from '@/i18n';
 import { mediaKey } from '@/utils/media';
 import { MusicBar } from '@/widgets/MusicBar';
-import { PlayAllBar } from '@/widgets/PlayAllBar';
 import { showMusicItemOptionsPanel } from '@/widgets/overlays/MusicItemOptionsPanel';
+import { PlayAllBar } from '@/widgets/PlayAllBar';
 
 import { RecommendRow } from './components/RecommendRow';
 
@@ -24,7 +24,7 @@ export default function RecommendScreen() {
     const t = useT();
     const back = useBackAction();
     const { snapshot, loading, refresh } = useRecommendations();
-    const items = snapshot?.items ?? [];
+    const items = useMemo(() => snapshot?.items ?? [], [snapshot]);
 
     const musicList = useMemo(
         () => items.map(rec => rec.item),

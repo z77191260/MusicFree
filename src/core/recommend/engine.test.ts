@@ -1,6 +1,6 @@
+import { generateRankings, rankCandidates } from './engine';
 import { buildCoplayGraph } from './graph';
 import { buildProfile, resolveSkipState, splitSessions } from './profile';
-import { generateRankings, rankCandidates } from './engine';
 import { buildIdf, contentSimilarity, itemTokens, tfidfVector, tokenize } from './text';
 
 import type { Candidate, FeedbackEvent } from './types';

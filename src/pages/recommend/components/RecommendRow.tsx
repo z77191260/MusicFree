@@ -1,3 +1,5 @@
+import { StyleSheet } from 'react-native';
+
 import { Box } from '@/components/ui/Box';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
@@ -62,7 +64,7 @@ export function RecommendRow({ rec, position, onMore }: RecommendRowProps) {
                         size="md"
                         color={isCurrent ? 'onPrimarySoft' : 'text'}
                         numberOfLines={1}
-                        style={{ flexShrink: 1 }}
+                        style={styles.flexShrink}
                     >
                         {title}
                     </Text>
@@ -75,7 +77,7 @@ export function RecommendRow({ rec, position, onMore }: RecommendRowProps) {
                         size="xs"
                         color="primary"
                         numberOfLines={1}
-                        style={{ flexShrink: 1 }}
+                        style={styles.flexShrink}
                     >
                         {reasonText}
                     </Text>
@@ -84,7 +86,7 @@ export function RecommendRow({ rec, position, onMore }: RecommendRowProps) {
                         size="xs"
                         color="textSecondary"
                         numberOfLines={1}
-                        style={{ flexShrink: 1 }}
+                        style={styles.flexShrink}
                     >
                         {subtitle}
                     </Text>
@@ -107,3 +109,9 @@ export function RecommendRow({ rec, position, onMore }: RecommendRowProps) {
         />
     );
 }
+
+const styles = StyleSheet.create({
+    flexShrink: {
+        flexShrink: 1,
+    },
+});
