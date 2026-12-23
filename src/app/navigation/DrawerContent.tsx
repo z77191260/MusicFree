@@ -239,8 +239,15 @@ export function DrawerContent(props: DrawerContentComponentProps) {
                     ]}
                 >
                     <View style={styles.brand}>
-                        <Text size="2xl" weight="bold">
-                            MusicFree
+                        <Text size="2xl" weight="bold" color="primary">
+                            星屿音乐
+                        </Text>
+                        <Text
+                            size="xs"
+                            color="textSecondary"
+                            style={styles.brandSubtitle}
+                        >
+                            STARISLE · 插件化音乐播放器
                         </Text>
                     </View>
 
@@ -333,6 +340,10 @@ const styles = StyleSheet.create({
         paddingHorizontal: layout.screenGutter,
         paddingTop: space.sm,
         paddingBottom: space.xl,
+        gap: space.xs,
+    },
+    brandSubtitle: {
+        letterSpacing: 1.2,
     },
     /** 组间距：本稿唯一的分组手段 */
     gap: {

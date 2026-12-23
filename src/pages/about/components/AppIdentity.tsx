@@ -14,8 +14,8 @@ import { appVersion } from '@/infra/device';
 
 import { useCheckUpdate } from '../hooks/useCheckUpdate';
 
-/** 产品名不进 i18n：它是标识本身，任何语言下都读作 MusicFree */
-const APP_NAME = 'MusicFree';
+/** 产品名不进 i18n：它是标识本身，任何语言下都读作「星屿音乐」（基于 MusicFree，AGPL-3.0） */
+const APP_NAME = '星屿音乐';
 
 /** 应用图标边长（dp）：全页最大的图形元素，与作者头像 40 拉开主次 */
 const APP_ICON_SIZE = 64;

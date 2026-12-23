@@ -1,6 +1,6 @@
 {
-  "name": "MusicFree",
-  "displayName": "MusicFree",
+  "name": "StarIsle Music",
+  "displayName": "星屿音乐",
   "plugins": [
     "expo-image",
     "expo-sharing",

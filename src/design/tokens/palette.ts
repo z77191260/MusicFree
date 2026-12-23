@@ -21,11 +21,11 @@ export const palette = {
     neutral950: '#101010',
     neutral1000: '#000000',
 
-    /* 品牌暖橙阶：数值越大越深（同中性阶约定）。浅色语境取 500，深色语境（深色主题 + 沉浸播放页）取更亮的 400 */
-    brandOrange400: '#ff6f3c',
-    brandOrange500: '#f2600a',
-    brandOrange550: '#e8590c',
-    brandOrange600: '#c2410c',
+    /* 品牌星蓝阶（星屿音乐）：数值越大越深（同中性阶约定）。浅色语境取 500，深色语境（深色主题 + 沉浸播放页）取更亮的 400 */
+    brandOrange400: '#60a5fa',
+    brandOrange500: '#3b82f6',
+    brandOrange550: '#2563eb',
+    brandOrange600: '#1d4ed8',
 
     red: '#dc2626',
     redBright: '#ef4444',
@@ -36,6 +36,6 @@ export const palette = {
     blue: '#0369a1',
     blueBright: '#0284c7',
 
-    /** 沉浸式正在播放页的遮罩基色（onCover 恒定深色） */
-    coverVeilDark: '#0a0e15',
+    /** 沉浸式正在播放页的遮罩基色（onCover 恒定深色，深空靛黑） */
+    coverVeilDark: '#070b18',
 } as const;
