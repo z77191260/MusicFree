@@ -13,7 +13,7 @@ import org.json.JSONObject
  * nameKey / labelKey 与 App 的 i18n 与图标表一一对应，界面无需改动即可显示中文名与图标。
  */
 internal object FxBuiltins {
-    const val BUILTINS_JSON: String = """
+    val BUILTINS_JSON: String = """
 {
   "chainVersion": 1,
   "builtins": [
