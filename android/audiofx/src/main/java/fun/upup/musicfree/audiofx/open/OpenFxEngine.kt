@@ -94,10 +94,11 @@ internal class OpenFxEngine {
                 val nodes = when (type) {
                     "gain" -> listOf(GainNode(num(n, "db", 0f)))
                     "eq" -> {
-                        val bands = n.optJSONArray("bands") ?: emptyList()
-                        val states = ArrayList<EqBandState>(minOf(bands.length(), 20))
-                        for (b in 0 until bands.length()) {
-                            val o = bands.getJSONObject(b)
+                        val bands = n.optJSONArray("bands")
+                        val count = minOf(bands?.length() ?: 0, 20)
+                        val states = ArrayList<EqBandState>(count)
+                        for (b in 0 until count) {
+                            val o = bands!!.getJSONObject(b)
                             states.add(EqBandState(
                                 o.optString("filter", "peaking"),
                                 o.optDouble("freq", 1000.0).toFloat(),
