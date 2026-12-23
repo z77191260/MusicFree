@@ -66,7 +66,7 @@ internal class BiquadCoeffs private constructor(
                 else -> sw / (2.0 * qq)
             }
 
-            val (b0, b1, b2, a0, a1, a2) = when (filter) {
+            val c = when (filter) {
                 "peaking" -> doubleArrayOf(
                     1 + alpha * a, -2 * cw, 1 - alpha * a,
                     1 + alpha / a, -2 * cw, 1 - alpha / a,
@@ -102,8 +102,8 @@ internal class BiquadCoeffs private constructor(
                 else -> doubleArrayOf(1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
             }
             return BiquadCoeffs(
-                (b0 / a0).toFloat(), (b1 / a0).toFloat(), (b2 / a0).toFloat(),
-                (a1 / a0).toFloat(), (a2 / a0).toFloat(),
+                (c[0] / c[3]).toFloat(), (c[1] / c[3]).toFloat(), (c[2] / c[3]).toFloat(),
+                (c[4] / c[3]).toFloat(), (c[5] / c[3]).toFloat(),
             )
         }
     }
