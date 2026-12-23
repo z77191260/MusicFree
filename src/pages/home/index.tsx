@@ -14,6 +14,7 @@ import {
     useStarredPlaylists,
 } from '@/core/playlist';
 import { layout, space } from '@/design';
+import { useBackAction } from '@/hooks/useBackAction';
 import { isCompactHeight } from '@/hooks/useCompactHeight';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
@@ -55,9 +56,10 @@ type PlaylistRowItem =
  * 矮窗（手机横屏）也不包——网格铺满 780dp 后四张入口卡由 2 × 2 收成一行，直接省下一整行
  * 抽屉在 app/navigation/HomeDrawer 外包（仅 Home 有抽屉）
  */
-export default function HomeScreen() {
+export default function HomeScreen({ library = false }: { library?: boolean }) {
     const t = useT();
     const navigation = useNavigation();
+    const back = useBackAction();
     const [tab, setTab] = useState<PlaylistTab>('local');
     const local = useLocalPlaylists();
     const starred = useStarredPlaylists();
@@ -140,12 +142,16 @@ export default function HomeScreen() {
     return (
         <Screen edges={[]}>
             <AppBar
-                leading={{
-                    icon: 'menu',
-                    label: t('home.a11y.openDrawer'),
-                    onPress: () =>
-                        navigation.dispatch(DrawerActions.openDrawer()),
-                }}
+                leading={
+                    library
+                        ? back
+                        : {
+                              icon: 'menu',
+                              label: t('home.a11y.openDrawer'),
+                              onPress: () =>
+                                  navigation.dispatch(DrawerActions.openDrawer()),
+                          }
+                }
                 center={
                     <SearchEntry
                         onPress={() => navigation.navigate('SearchPage')}

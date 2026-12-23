@@ -20,6 +20,7 @@ import type { TopListDetailParams } from '@/pages/topListDetail';
 /** 生产路由注册表：新增路由 = 在此加一行 + 建对应屏；带参路由的参数类型由对应页 own、在此 import 组装（经下方全局增强供 useNavigation 类型） */
 type RootStackParamList = {
     Home: undefined;
+    Library: undefined;
     SearchPage: undefined;
     History: undefined;
     LocalMusic: undefined;

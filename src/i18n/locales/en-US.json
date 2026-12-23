@@ -1100,6 +1100,14 @@
             "section": "Themes",
             "builtinLight": "Light",
             "builtinDark": "Dark",
+            "builtinOcean": "Deep Ocean",
+            "builtinLavender": "Twilight Violet",
+            "builtinForest": "Night Forest",
+            "builtinSunset": "Sunset Glow",
+            "builtinSakura": "Sakura Pink",
+            "builtinPaper": "Warm Paper",
+            "builtinMint": "Mint Fresh",
+            "builtinInk": "Ink Wash",
             "create": "New theme",
             "createTitle": "New theme",
             "defaultName": "My theme",
@@ -2037,5 +2045,18 @@
             "hot": "Popular",
             "anchor": "Because of {title}"
         }
+    },
+    "discover": {
+        "title": "For You",
+        "library": "Library",
+        "refresh": "Shuffle picks",
+        "openPlayer": "Open player",
+        "swipeHint": "Swipe up or down to switch songs",
+        "loading": "Preparing your picks…",
+        "emptyTitle": "Nothing to recommend yet",
+        "emptyHint": "Enable a music plugin and listen to a few songs; your personal picks will show up here",
+        "goLibrary": "Go to Library",
+        "openPlugins": "Manage plugins",
+        "a11yCover": "Open now playing"
     }
 }

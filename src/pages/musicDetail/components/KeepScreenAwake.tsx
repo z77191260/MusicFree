@@ -13,7 +13,7 @@ const KEEP_AWAKE_TAG = 'musicDetail';
  * 走 useFocusEffect 而非 useIsFocused：聚焦态变化不触发重渲染，且被其他页覆盖时也会释放
  * 无需处理切后台——常亮在 Android 是窗口标志、iOS 只对前台生效
  */
-export function KeepScreenAwake(): null {
+export function KeepScreenAwake({ tag = KEEP_AWAKE_TAG }: { tag?: string } = {}): null {
     const enabled = useConfig('basic.musicDetailAwake');
 
     useFocusEffect(
@@ -21,9 +21,9 @@ export function KeepScreenAwake(): null {
             if (!enabled) {
                 return;
             }
-            acquireKeepAwake(KEEP_AWAKE_TAG);
-            return () => releaseKeepAwake(KEEP_AWAKE_TAG);
-        }, [enabled]),
+            acquireKeepAwake(tag);
+            return () => releaseKeepAwake(tag);
+        }, [enabled, tag]),
     );
 
     return null;

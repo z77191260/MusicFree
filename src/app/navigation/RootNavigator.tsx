@@ -22,6 +22,7 @@ import EditLyricScreen from '@/pages/editLyric';
 import EditPlaylistInfoScreen from '@/pages/editPlaylistInfo';
 import ErrorLogScreen from '@/pages/errorLog';
 import HistoryScreen from '@/pages/history';
+import HomeScreen from '@/pages/home';
 import LocalCollectionDetailScreen from '@/pages/localCollectionDetail';
 import LocalMusicScreen from '@/pages/localMusic';
 import MusicCommentsScreen from '@/pages/musicComments';
@@ -51,6 +52,11 @@ import type { DevStackParamList } from './routes';
 // dev 诊断路由并入导航类型，运行时仅 __DEV__ 注册（见下）
 const Stack = createNativeStackNavigator<DevStackParamList>();
 
+/** 音乐库：原首页（歌单 / 入口 / 收藏），从发现流顶栏进入、带返回键 */
+function LibraryScreen() {
+    return <HomeScreen library />;
+}
+
 /** 根导航：生产屏 + __DEV__ 诊断路由 */
 export function RootNavigator() {
     return (
@@ -66,6 +72,7 @@ export function RootNavigator() {
             }}
         >
             <Stack.Screen name="Home" component={HomeDrawer} />
+            <Stack.Screen name="Library" component={LibraryScreen} />
             <Stack.Screen name="SearchPage" component={SearchPageScreen} />
             <Stack.Screen name="History" component={HistoryScreen} />
             <Stack.Screen name="LocalMusic" component={LocalMusicScreen} />

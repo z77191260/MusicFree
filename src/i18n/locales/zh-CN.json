@@ -1053,6 +1053,14 @@
             "section": "主题",
             "builtinLight": "浅色",
             "builtinDark": "深色",
+            "builtinOcean": "深海蓝",
+            "builtinLavender": "暮光紫",
+            "builtinForest": "森夜绿",
+            "builtinSunset": "暮霞橙",
+            "builtinSakura": "樱花粉",
+            "builtinPaper": "暖纸米",
+            "builtinMint": "薄荷青",
+            "builtinInk": "水墨灰",
             "create": "新建主题",
             "createTitle": "新建主题",
             "defaultName": "我的主题",
@@ -1896,5 +1904,18 @@
             "hot": "热门推荐",
             "anchor": "因《{title}》"
         }
+    },
+    "discover": {
+        "title": "猜你喜欢",
+        "library": "音乐库",
+        "refresh": "换一批",
+        "openPlayer": "打开播放页",
+        "swipeHint": "上下滑动切歌",
+        "loading": "正在为你准备歌单…",
+        "emptyTitle": "还没有可推荐的歌曲",
+        "emptyHint": "启用音乐插件并听几首歌后，这里会自动生成你的专属推荐",
+        "goLibrary": "去音乐库",
+        "openPlugins": "去插件管理",
+        "a11yCover": "打开正在播放页"
     }
 }

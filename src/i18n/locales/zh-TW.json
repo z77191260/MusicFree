@@ -1053,6 +1053,14 @@
             "section": "主題",
             "builtinLight": "淺色",
             "builtinDark": "深色",
+            "builtinOcean": "深海藍",
+            "builtinLavender": "暮光紫",
+            "builtinForest": "森夜綠",
+            "builtinSunset": "暮霞橙",
+            "builtinSakura": "櫻花粉",
+            "builtinPaper": "暖紙米",
+            "builtinMint": "薄荷青",
+            "builtinInk": "水墨灰",
             "create": "新增主題",
             "createTitle": "新增主題",
             "defaultName": "我的主題",
@@ -1896,5 +1904,18 @@
             "hot": "熱門推薦",
             "anchor": "因《{title}》"
         }
+    },
+    "discover": {
+        "title": "猜你喜歡",
+        "library": "音樂庫",
+        "refresh": "換一批",
+        "openPlayer": "開啟播放頁",
+        "swipeHint": "上下滑動切歌",
+        "loading": "正在為你準備歌單…",
+        "emptyTitle": "還沒有可推薦的歌曲",
+        "emptyHint": "啟用音樂外掛並聽幾首歌後，這裡會自動產生你的專屬推薦",
+        "goLibrary": "去音樂庫",
+        "openPlugins": "去外掛管理",
+        "a11yCover": "開啟正在播放頁"
     }
 }

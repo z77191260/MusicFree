@@ -66,6 +66,14 @@ const DISCARDED_STORAGE_VERSION = 1;
 
 const BUILTIN_LIGHT_PACK_ID = 'builtin.light';
 const BUILTIN_DARK_PACK_ID = 'builtin.dark';
+const BUILTIN_OCEAN_PACK_ID = 'builtin.ocean';
+const BUILTIN_LAVENDER_PACK_ID = 'builtin.lavender';
+const BUILTIN_FOREST_PACK_ID = 'builtin.forest';
+const BUILTIN_SUNSET_PACK_ID = 'builtin.sunset';
+const BUILTIN_SAKURA_PACK_ID = 'builtin.sakura';
+const BUILTIN_PAPER_PACK_ID = 'builtin.paper';
+const BUILTIN_MINT_PACK_ID = 'builtin.mint';
+const BUILTIN_INK_PACK_ID = 'builtin.ink';
 
 const THEME_BACKGROUND_BLUR_MIN = 0;
 const THEME_BACKGROUND_BLUR_MAX = 60;
@@ -139,6 +147,143 @@ const BUILTIN_THEME_PACKS: readonly ThemePack[] = Object.freeze([
         name: '',
         scheme: 'dark' as const,
         colors: Object.freeze({}),
+        background: null,
+        autoContrast: true,
+    }),
+    // —— 内置精选主题：固定色板常量，只读；主色一改覆盖，派生色（onPrimary / 音效强调色等）自动跟上 ——
+    Object.freeze({
+        id: BUILTIN_OCEAN_PACK_ID,
+        name: '',
+        scheme: 'dark' as const,
+        colors: Object.freeze({
+            background: '#0a1220',
+            surface: '#111d30',
+            surfaceVariant: '#182740',
+            text: '#eef4ff',
+            textSecondary: '#9db1d1',
+            textDisabled: '#5c7091',
+            primary: '#4da3ff',
+            border: 'rgba(255, 255, 255, 0.12)',
+        }),
+        background: null,
+        autoContrast: true,
+    }),
+    Object.freeze({
+        id: BUILTIN_LAVENDER_PACK_ID,
+        name: '',
+        scheme: 'dark' as const,
+        colors: Object.freeze({
+            background: '#0f0c1c',
+            surface: '#181430',
+            surfaceVariant: '#241e44',
+            text: '#f1ecff',
+            textSecondary: '#b0a5d4',
+            textDisabled: '#6a6089',
+            primary: '#9b7bff',
+            border: 'rgba(255, 255, 255, 0.12)',
+        }),
+        background: null,
+        autoContrast: true,
+    }),
+    Object.freeze({
+        id: BUILTIN_FOREST_PACK_ID,
+        name: '',
+        scheme: 'dark' as const,
+        colors: Object.freeze({
+            background: '#08140f',
+            surface: '#0f2119',
+            surfaceVariant: '#173326',
+            text: '#e8f7ef',
+            textSecondary: '#95b5a5',
+            textDisabled: '#567366',
+            primary: '#3dd68c',
+            border: 'rgba(255, 255, 255, 0.12)',
+        }),
+        background: null,
+        autoContrast: true,
+    }),
+    Object.freeze({
+        id: BUILTIN_SUNSET_PACK_ID,
+        name: '',
+        scheme: 'dark' as const,
+        colors: Object.freeze({
+            background: '#17100b',
+            surface: '#231812',
+            surfaceVariant: '#33231a',
+            text: '#fdf0e6',
+            textSecondary: '#c9a995',
+            textDisabled: '#7d6252',
+            primary: '#ff8b45',
+            border: 'rgba(255, 255, 255, 0.12)',
+        }),
+        background: null,
+        autoContrast: true,
+    }),
+    Object.freeze({
+        id: BUILTIN_SAKURA_PACK_ID,
+        name: '',
+        scheme: 'light' as const,
+        colors: Object.freeze({
+            background: '#fff6f9',
+            surface: '#ffffff',
+            surfaceVariant: '#fbe8ef',
+            text: '#3a2330',
+            textSecondary: '#7c5868',
+            textDisabled: '#b394a1',
+            primary: '#d94f86',
+            border: 'rgba(58, 35, 48, 0.12)',
+        }),
+        background: null,
+        autoContrast: true,
+    }),
+    Object.freeze({
+        id: BUILTIN_PAPER_PACK_ID,
+        name: '',
+        scheme: 'light' as const,
+        colors: Object.freeze({
+            background: '#f8f4ea',
+            surface: '#fffdf8',
+            surfaceVariant: '#eee5d3',
+            text: '#332b1e',
+            textSecondary: '#70634e',
+            textDisabled: '#a79b86',
+            primary: '#b07425',
+            border: 'rgba(51, 43, 30, 0.12)',
+        }),
+        background: null,
+        autoContrast: true,
+    }),
+    Object.freeze({
+        id: BUILTIN_MINT_PACK_ID,
+        name: '',
+        scheme: 'light' as const,
+        colors: Object.freeze({
+            background: '#f1faf5',
+            surface: '#ffffff',
+            surfaceVariant: '#dff1e8',
+            text: '#182f26',
+            textSecondary: '#4f6f61',
+            textDisabled: '#8ba398',
+            primary: '#149c70',
+            border: 'rgba(24, 47, 38, 0.12)',
+        }),
+        background: null,
+        autoContrast: true,
+    }),
+    Object.freeze({
+        id: BUILTIN_INK_PACK_ID,
+        name: '',
+        scheme: 'light' as const,
+        colors: Object.freeze({
+            background: '#f4f5f6',
+            surface: '#ffffff',
+            surfaceVariant: '#e7e9ec',
+            text: '#1d2229',
+            textSecondary: '#58616d',
+            textDisabled: '#939ba6',
+            primary: '#35587f',
+            border: 'rgba(29, 34, 41, 0.12)',
+        }),
         background: null,
         autoContrast: true,
     }),
@@ -1083,7 +1228,15 @@ function enqueueBackgroundOperation<T>(
 
 export {
     BUILTIN_DARK_PACK_ID,
+    BUILTIN_FOREST_PACK_ID,
+    BUILTIN_INK_PACK_ID,
+    BUILTIN_LAVENDER_PACK_ID,
     BUILTIN_LIGHT_PACK_ID,
+    BUILTIN_MINT_PACK_ID,
+    BUILTIN_OCEAN_PACK_ID,
+    BUILTIN_PAPER_PACK_ID,
+    BUILTIN_SAKURA_PACK_ID,
+    BUILTIN_SUNSET_PACK_ID,
     BUILTIN_THEME_PACKS,
     isBuiltinThemePackId,
     provideTheme,
