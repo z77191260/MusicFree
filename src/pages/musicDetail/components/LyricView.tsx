@@ -19,6 +19,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { Text } from '@/components/ui/Text';
 import { useConfig } from '@/core/config';
 import { useCurrentLyricLine, useLyric, useLyricOffset } from '@/core/lyric';
+import { useLyricFontFamily } from '@/core/lyricFont';
 import { player, useCurrentMusic, useDuration } from '@/core/player';
 import { layout, radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
@@ -56,6 +57,7 @@ export const LyricView = memo(function LyricViewBase({
 }) {
     const t = useT();
     const colors = useColors();
+    const lyricFontFamily = useLyricFontFamily();
     const fontSizeLevel = useConfig('lyric.fontSize') ?? 'standard';
     // 字号档位对应行字号和固定行高（大屏再整体放大）；字号变化后由 onContentSizeChange 重新测量并居中
     const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -340,6 +342,7 @@ export const LyricView = memo(function LyricViewBase({
                             clock={clock}
                             showTranslation={showTranslation}
                             showRomanization={showRomanization}
+                            fontFamily={lyricFontFamily}
                             dimColor={colors.coverTextSecondary}
                             activeColor={colors.coverAccent}
                             backgroundDimColor={backgroundDimColor}

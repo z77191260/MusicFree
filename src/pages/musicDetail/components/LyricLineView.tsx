@@ -49,6 +49,8 @@ interface LyricLineProps {
     textSize: LyricTextSize;
     /** 音译的字号 */
     romanizationSize: LyricTextSize;
+    /** 歌词字体 family；undefined = 系统默认（自定义字体不再叠 fontWeight，免得被合成粗体） */
+    fontFamily?: string;
     /** 贴近上一行（背景人声跟在它伴随的主行后面） */
     attached: boolean;
     onLayout: (index: number, y: number, height: number) => void;
@@ -110,6 +112,13 @@ function useFocusProgress(
  * 整行渲染的文字：音译 / 原文 / 译文同一 Text 换行叠放（共享高亮与缩放，onLayout 量到合并高度）
  * PlainLyricLine 与 StaticLyricLine 共用：两者排版一致，换组件时行高才不变
  */
+function fontStyleOf(fontFamily: string | undefined): {
+    fontFamily: string;
+    fontWeight: 'normal';
+} | null {
+    return fontFamily ? { fontFamily, fontWeight: 'normal' } : null;
+}
+
 function wholeLineText(
     line: LyricLine,
     showTranslation: boolean,
@@ -141,10 +150,12 @@ const PlainLyricLine = memo(function PlainLyricLineBase({
     activeColor,
     textSize,
     romanizationSize,
+    fontFamily,
     attached,
     onLayout,
     fadeIn,
 }: PlainLyricLineProps) {
+    const fontStyle = fontStyleOf(fontFamily);
     // 0=非激活（次文字色） 1=激活（强调色 + 轻微放大），平滑过渡
     const progress = useFocusProgress(active, fadeIn);
     /*
@@ -187,6 +198,7 @@ const PlainLyricLine = memo(function PlainLyricLineBase({
                 styles.line,
                 attached && styles.attached,
                 textSize,
+                fontStyle,
                 animStyle,
             ]}
         >
@@ -212,9 +224,11 @@ const StaticLyricLine = memo(function StaticLyricLineBase({
     dimColor,
     textSize,
     romanizationSize,
+    fontFamily,
     attached,
     onLayout,
 }: LyricLineProps) {
+    const fontStyle = fontStyleOf(fontFamily);
     const handleLayout = (e: LayoutChangeEvent) => {
         const { y, height } = e.nativeEvent.layout;
         onLayout(index, y, height);
@@ -227,6 +241,7 @@ const StaticLyricLine = memo(function StaticLyricLineBase({
                 styles.line,
                 attached && styles.attached,
                 textSize,
+                fontStyle,
                 { color: dimColor },
             ]}
         >
@@ -307,6 +322,7 @@ const ClockedLyricLineBase = memo(function ClockedLyricLineInner({
     activeColor,
     textSize,
     romanizationSize,
+    fontFamily,
     attached,
     onLayout,
     clock,
@@ -316,6 +332,7 @@ const ClockedLyricLineBase = memo(function ClockedLyricLineInner({
     karaoke,
 }: ClockedLyricLineProps) {
     const focus = useFocusProgress(active);
+    const fontStyle = fontStyleOf(fontFamily);
     const from = useMemo(() => toRgba(dimColor), [dimColor]);
     const to = useMemo(() => toRgba(activeColor), [activeColor]);
 
@@ -380,6 +397,7 @@ const ClockedLyricLineBase = memo(function ClockedLyricLineInner({
                 styles.line,
                 attached && styles.attached,
                 textSize,
+                fontStyle,
                 animStyle,
             ]}
         >

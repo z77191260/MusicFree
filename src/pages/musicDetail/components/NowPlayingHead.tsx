@@ -1,16 +1,15 @@
 /**
- * 封面页顶部信息区：歌名 - 歌手 + 当前歌词（下一句淡显）
+ * 封面页顶部歌词：只显示当前句与下一句两行歌词（不再固定歌名 / 歌手）
  *
- * 封面按 contain 居中后，上半屏留出一大片氛围底；这里把原来空着的地方用
- * 「正在唱到哪一句」填上，和参考的沉浸播放页一致。纯展示、不吃触摸，
- * 上下滑动切歌与左右滑动翻页的手势仍交给外层 Pager。
+ * 封面按 contain 居中后，上半屏留出一大片氛围底；这里把空着的地方用
+ * 「正在唱到哪一句」填上。纯展示、不吃触摸，上下滑动切歌与左右滑动翻页仍交给外层 Pager
  */
 import { memo, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { Text } from '@/components/ui/Text';
 import { useCurrentLyricLine, useLyric } from '@/core/lyric';
-import { layout, space } from '@/design';
+import { useLyricFontFamily } from '@/core/lyricFont';
+import { fontSize, layout, space, useColors } from '@/design';
 
 import type { LyricLine, ParsedLyric } from '@/types';
 
@@ -28,18 +27,11 @@ function nextReadableLine(
     return undefined;
 }
 
-interface NowPlayingHeadProps {
-    title: string;
-    artist?: string;
-}
-
-export const NowPlayingHead = memo(function NowPlayingHeadBase({
-    title,
-    artist,
-}: NowPlayingHeadProps) {
+export const NowPlayingHead = memo(function NowPlayingHeadBase() {
+    const colors = useColors();
+    const fontFamily = useLyricFontFamily();
     const { status, lines } = useLyric();
     const active = useCurrentLyricLine();
-    const heading = artist ? `${title} - ${artist}` : title;
 
     const peek = useMemo(() => {
         if (status !== 'loaded' || lines.length === 0) {
@@ -64,39 +56,40 @@ export const NowPlayingHead = memo(function NowPlayingHeadBase({
             : null;
     }, [active.index, active.line, lines, status]);
 
+    const fontStyle = fontFamily
+        ? { fontFamily, fontWeight: 'normal' as const }
+        : null;
+
     return (
         <View style={styles.wrap} pointerEvents="none">
-            <Text
-                size="lg"
-                weight="bold"
-                color="coverText"
-                lineHeight="tight"
-                numberOfLines={1}
-            >
-                {heading}
-            </Text>
             {peek ? (
-                <View style={styles.lyric}>
+                <>
                     <Text
-                        size="md"
-                        color="coverTextSecondary"
-                        lineHeight="normal"
-                        numberOfLines={2}
+                        allowFontScaling={false}
+                        numberOfLines={1}
+                        style={[
+                            styles.line,
+                            { color: colors.coverText },
+                            fontStyle,
+                        ]}
                     >
                         {peek.current.text}
                     </Text>
                     {peek.next ? (
                         <Text
-                            size="sm"
-                            color="coverTextSecondary"
-                            lineHeight="normal"
+                            allowFontScaling={false}
                             numberOfLines={1}
-                            style={styles.next}
+                            style={[
+                                styles.line,
+                                styles.next,
+                                { color: colors.coverTextSecondary },
+                                fontStyle,
+                            ]}
                         >
                             {peek.next.text}
                         </Text>
                     ) : null}
-                </View>
+                </>
             ) : null}
         </View>
     );
@@ -105,11 +98,14 @@ export const NowPlayingHead = memo(function NowPlayingHeadBase({
 const styles = StyleSheet.create({
     wrap: {
         paddingHorizontal: layout.screenGutter,
-        paddingBottom: space.lg,
-    },
-    lyric: {
-        marginTop: space.sm,
+        paddingBottom: space.md,
         gap: space.xs,
+    },
+    line: {
+        fontSize: fontSize.md,
+        // 行高按字号 1.35 固定：不随系统字号，两行节奏稳定
+        lineHeight: fontSize.md * 1.35,
+        textAlign: 'center',
     },
     next: {
         opacity: 0.72,

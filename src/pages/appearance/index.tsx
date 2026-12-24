@@ -10,6 +10,7 @@ import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { useT } from '@/i18n';
 
+import { LyricFontEntry } from './components/LyricFontEntry';
 import { SystemModeSection } from './components/SystemModeSection';
 import { ThemePackGrid } from './components/ThemePackGrid';
 import { useThemePackActions } from './hooks/useThemePackActions';
@@ -53,6 +54,9 @@ function AppearanceScreen() {
                             onToggleFollowSystem={actions.toggleFollowSystem}
                             onPickSlot={actions.pickSlot}
                         />
+                    </Section>
+                    <Section title={t('appearance.lyricFont.section')}>
+                        <LyricFontEntry />
                     </Section>
                 </ScrollView>
             </PaperPane>

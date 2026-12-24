@@ -48,6 +48,7 @@ type RootStackParamList = {
     BackupRestore: undefined;
     RestoreResult: RestoreResultParams;
     Appearance: undefined;
+    LyricFont: undefined;
     ThemeEditor: ThemeEditorParams;
     Settings: SettingsParams | undefined;
     AudioEffect: AudioEffectParams | undefined;

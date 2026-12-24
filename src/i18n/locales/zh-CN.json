@@ -1089,6 +1089,9 @@
             "dayTheme": "日间主题",
             "nightTheme": "夜间主题"
         },
+        "lyricFont": {
+            "section": "歌词"
+        },
         "a11y": {
             "themePack": "主题 {name}{binding}，长按查看更多操作",
             "bindingCurrent": "，当前使用",
@@ -1097,6 +1100,28 @@
             "bindingBoth": "，日间与夜间都使用",
             "pickSlotTheme": "选择该时段使用的主题"
         }
+    },
+    "lyricFont": {
+        "title": "歌词字体",
+        "systemDefault": "系统默认",
+        "inUse": "使用中",
+        "installed": "已安装",
+        "notInstalled": "未安装",
+        "installing": "安装中…",
+        "refresh": "刷新",
+        "import": "从文件安装",
+        "installHint": "点按下载并启用",
+        "refreshed": "已刷新字体列表",
+        "installedToast": "「{name}」安装成功",
+        "installFailed": "字体安装失败，请检查网络，或点右上角 + 从本地文件导入",
+        "importInvalid": "请选择 .ttf / .otf 格式的字体文件",
+        "importedToast": "已安装「{name}」",
+        "importFailed": "字体导入失败，请确认文件是有效的 .ttf / .otf 字体",
+        "removedToast": "已删除「{name}」",
+        "removeTitle": "删除字体",
+        "removeMessage": "删除「{name}」？删除后会恢复为系统默认字体。",
+        "localName": "本地字体",
+        "footer": "字体来自公开的开源字体库（SIL OFL 1.1），点按即可按需下载安装；也可点右上角 + 从本地导入 TTF / OTF 字体。"
     },
     "themeEditor": {
         "title": "编辑主题",

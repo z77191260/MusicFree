@@ -1136,6 +1136,9 @@
             "dayTheme": "Day theme",
             "nightTheme": "Night theme"
         },
+        "lyricFont": {
+            "section": "Lyrics"
+        },
         "a11y": {
             "themePack": "Theme {name}{binding}. Long press for more actions",
             "bindingCurrent": ", in use",
@@ -1144,6 +1147,28 @@
             "bindingBoth": ", used both day and night",
             "pickSlotTheme": "Choose the theme for this period"
         }
+    },
+    "lyricFont": {
+        "title": "Lyric font",
+        "systemDefault": "System default",
+        "inUse": "In use",
+        "installed": "Installed",
+        "notInstalled": "Not installed",
+        "installing": "Installing…",
+        "refresh": "Refresh",
+        "import": "Import from file",
+        "installHint": "Tap to download and enable",
+        "refreshed": "Font list refreshed",
+        "installedToast": "“{name}” installed",
+        "installFailed": "Couldn't install the font. Check your network, or tap + to import a local file.",
+        "importInvalid": "Please choose a .ttf or .otf font file",
+        "importedToast": "“{name}” installed",
+        "importFailed": "Couldn't import the font. Make sure it's a valid .ttf or .otf file.",
+        "removedToast": "“{name}” removed",
+        "removeTitle": "Remove font",
+        "removeMessage": "Remove “{name}”? Lyrics will fall back to the system font.",
+        "localName": "Local font",
+        "footer": "Fonts come from open-source libraries (SIL OFL 1.1) and are downloaded on demand. Tap + to import a local .ttf or .otf font."
     },
     "themeEditor": {
         "title": "Edit theme",

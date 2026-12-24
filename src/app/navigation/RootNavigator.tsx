@@ -25,6 +25,7 @@ import HistoryScreen from '@/pages/history';
 import HomeScreen from '@/pages/home';
 import LocalCollectionDetailScreen from '@/pages/localCollectionDetail';
 import LocalMusicScreen from '@/pages/localMusic';
+import LyricFontScreen from '@/pages/lyricFont';
 import MusicCommentsScreen from '@/pages/musicComments';
 import MusicDetailScreen from '@/pages/musicDetail';
 import MusicSelectionScreen from '@/pages/musicSelection';
@@ -157,6 +158,7 @@ export function RootNavigator() {
                 component={RestoreResultScreen}
             />
             <Stack.Screen name="Appearance" component={AppearanceScreen} />
+            <Stack.Screen name="LyricFont" component={LyricFontScreen} />
             <Stack.Screen name="ThemeEditor" component={ThemeEditorScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
             <Stack.Screen name="AudioEffect" component={AudioEffectScreen} />

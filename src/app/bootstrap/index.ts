@@ -11,6 +11,7 @@ import { floatingLyric } from '@/core/floatingLyric';
 import { history } from '@/core/history';
 import { localMusic, migrateLegacyDownloads } from '@/core/localMusic';
 import { lyric } from '@/core/lyric';
+import { lyricFont } from '@/core/lyricFont';
 import { mediaLibrary } from '@/core/mediaLibrary';
 import { mediaMeta } from '@/core/mediaMeta';
 import { player } from '@/core/player';
@@ -65,6 +66,8 @@ export async function bootstrap(): Promise<void> {
     installErrorHandlers();
     // 首个 await 前同步恢复主题并建立订阅，避免首屏先画默认主题；文件对账由内部后台启动
     activateTheme();
+    // 歌词字体：重建原生字体注册表并与持久状态对账；不阻塞首屏，完成后订阅方自动重渲染
+    lyricFont.setup().catch(() => undefined);
     captureDeepLinks();
     // 定时关闭：只注册内存订阅（不依赖 player.setup），故紧跟装配——
     // 首个 await 后用户已可能触发定时，此时订阅必须已建立，否则等待态无人收口

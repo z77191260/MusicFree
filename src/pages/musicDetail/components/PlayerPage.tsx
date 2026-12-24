@@ -322,7 +322,7 @@ export const PlayerPage = memo(function PlayerPageBase({
                         style={StyleSheet.absoluteFill}
                     />
                     <View style={{ paddingTop: topInset }}>
-                        <NowPlayingHead title={title} artist={artist} />
+                        <NowPlayingHead />
                     </View>
                 </View>
             ) : null}

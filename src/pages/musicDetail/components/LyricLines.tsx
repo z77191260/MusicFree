@@ -44,6 +44,8 @@ interface LyricLinesProps {
     /** 主行的普通色与高亮色 */
     dimColor: string;
     activeColor: string;
+    /** 歌词字体 family；undefined = 系统默认 */
+    fontFamily?: string;
     /** 背景人声的普通色与高亮色 */
     backgroundDimColor: string;
     backgroundActiveColor: string;
@@ -73,6 +75,7 @@ const LyricChunk = memo(function LyricChunkBase({
     showRomanization,
     dimColor,
     activeColor,
+    fontFamily,
     backgroundDimColor,
     backgroundActiveColor,
     sizes,
@@ -119,6 +122,7 @@ const LyricChunk = memo(function LyricChunkBase({
                         ? sizes.backgroundRomanization
                         : sizes.romanization,
                     attached: background && i > 0,
+                    fontFamily,
                     onLayout: onLineLayout,
                 };
                 const clocked = clockedWindow?.lines[i - clockedWindow.from];
