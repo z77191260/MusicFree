@@ -11,8 +11,8 @@ const MAX_FEEDBACK = 500;
 const MAX_CACHED_CANDIDATES = 400;
 
 const FEEDBACK_KEY = 'feedback.v1';
-const POOL_KEY = 'pool.v1';
-const SNAPSHOT_KEY = 'snapshot.v1';
+const POOL_KEY = 'pool.v2';
+const SNAPSHOT_KEY = 'snapshot.v2';
 
 export interface RecommendStore {
     getFeedback(): readonly FeedbackEvent[];

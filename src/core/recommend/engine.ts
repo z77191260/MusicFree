@@ -31,12 +31,15 @@ const MAX_PER_ARTIST = 2;
 /** 默认输出条数 */
 const DEFAULT_LIMIT = 40;
 
-/** 打分时的归一化常数 */
+/**
+ * 打分时的归一化常数：四路都来自你本人的数据（会话 / 自建歌单 / 收藏 / 播放历史）
+ * 歌手专辑亲和度占比上调，让收藏与自建歌单带来的偏好更有分量
+ */
 const WEIGHTS = {
-    cf: 0.42,
-    content: 0.28,
-    session: 0.18,
-    affinity: 0.12,
+    cf: 0.34,
+    content: 0.26,
+    session: 0.14,
+    affinity: 0.22,
 } as const;
 
 /** 计算单条候选的四路打分与主要贡献来源 */
@@ -55,18 +58,37 @@ function scoreOne(input: {
     reason: RecommendReason;
     anchor?: string;
 } {
-    const { candidate, profile, graph, seeds, vectors, maxArtistWeight, maxAlbumWeight, seedWeightSum } = input;
+    const {
+        candidate,
+        profile,
+        graph,
+        seeds,
+        vectors,
+        maxArtistWeight,
+        maxAlbumWeight,
+        seedWeightSum,
+    } = input;
     const key = mediaKey(candidate.item);
     const zero: ScoreBreakdown = {
-        cf: 0, content: 0, session: 0, affinity: 0, popularity: 0, penalty: 0, diversity: 0,
+        cf: 0,
+        content: 0,
+        session: 0,
+        affinity: 0,
+        popularity: 0,
+        penalty: 0,
+        diversity: 0,
     };
 
     // 冷启动：没有画像，按榜单热度与来源覆盖度排序
     if (seeds.length === 0) {
         const originBonus =
-            candidate.origin === 'topList' ? 0.12 :
-            candidate.origin === 'recommend' ? 0.08 :
-            candidate.origin === 'favorite' ? 0.06 : 0;
+            candidate.origin === 'topList'
+                ? 0.12
+                : candidate.origin === 'recommend'
+                ? 0.08
+                : candidate.origin === 'favorite'
+                ? 0.06
+                : 0;
         const popularity =
             originBonus +
             0.1 * (Math.log1p(candidate.occurrences) / Math.log1p(6)) +
@@ -110,10 +132,16 @@ function scoreOne(input: {
         }
     }
     contentHits.sort((a, b) => b.score - a.score);
-    const contentWeightSum = contentHits.slice(0, 3).reduce((s, h) => s + h.entry.weight, 0);
+    const contentWeightSum = contentHits
+        .slice(0, 3)
+        .reduce((s, h) => s + h.entry.weight, 0);
     const content =
         contentWeightSum > 0
-            ? Math.min(1, contentHits.slice(0, 3).reduce((s, h) => s + h.score, 0) / contentWeightSum)
+            ? Math.min(
+                  1,
+                  contentHits.slice(0, 3).reduce((s, h) => s + h.score, 0) /
+                      contentWeightSum,
+              )
             : 0;
 
     // 3) 会话序列：最近听过的 8 首，共现与内容各半，越近权重越高
@@ -139,15 +167,19 @@ function scoreOne(input: {
     // 4) 歌手 / 专辑亲和度
     const artist = normField(candidate.item.artist);
     const album = normField(candidate.item.album);
-    const artistAffinity = artist ? (profile.artistWeights.get(artist) ?? 0) / maxArtistWeight : 0;
-    const albumAffinity = album ? (profile.albumWeights.get(album) ?? 0) / maxAlbumWeight : 0;
+    const artistAffinity = artist
+        ? (profile.artistWeights.get(artist) ?? 0) / maxArtistWeight
+        : 0;
+    const albumAffinity = album
+        ? (profile.albumWeights.get(album) ?? 0) / maxAlbumWeight
+        : 0;
     const affinity = Math.min(1, artistAffinity * 0.75 + albumAffinity * 0.25);
 
-    // 5) 热度（多来源重复出现 / 榜单靠前）
+    // 5) 热度（多来源重复出现 / 榜单靠前）：只作补位，不再让平台榜单击穿个人偏好
     const popularity =
-        0.09 * (Math.log1p(candidate.occurrences) / Math.log1p(6)) +
-        (candidate.rank !== undefined && candidate.rank < 10 ? 0.03 : 0) +
-        (candidate.origin === 'topList' ? 0.03 : 0);
+        0.05 * (Math.log1p(candidate.occurrences) / Math.log1p(6)) +
+        (candidate.rank !== undefined && candidate.rank < 10 ? 0.02 : 0) +
+        (candidate.origin === 'topList' ? 0.015 : 0);
 
     // 6) 负反馈惩罚：跳过过的曲目与歌手降权
     let penalty = 0;
@@ -170,23 +202,39 @@ function scoreOne(input: {
         popularity -
         penalty;
 
-    // 主贡献来源 → 推荐理由；anchor 取最相关的种子曲名
+    // 主贡献来源 → 推荐理由；anchor 取最相关的种子曲名。四路都没贡献（纯靠热度补位）时标 hot
     const contributions: [RecommendReason, number, string | undefined][] = [
         ['coplay', WEIGHTS.cf * cf, cfHits[0]?.entry.item.title],
-        ['similar', WEIGHTS.content * content, contentHits[0]?.entry.item.title],
+        [
+            'similar',
+            WEIGHTS.content * content,
+            contentHits[0]?.entry.item.title,
+        ],
         ['session', WEIGHTS.session * session, recent[0]?.title],
         ['artist', WEIGHTS.affinity * affinity, artist],
     ];
     contributions.sort((a, b) => b[1] - a[1]);
-    const [reason, , anchor] = contributions[0] ?? [
-        'hot' as RecommendReason,
-        0,
-        undefined,
-    ];
+    const top = contributions[0];
+    const [reason, , anchor] =
+        top && top[1] >= 0.01
+            ? top
+            : (['hot', 0, undefined] as [
+                  RecommendReason,
+                  number,
+                  string | undefined,
+              ]);
 
     return {
         base,
-        breakdown: { ...zero, cf, content, session, affinity, popularity, penalty },
+        breakdown: {
+            ...zero,
+            cf,
+            content,
+            session,
+            affinity,
+            popularity,
+            penalty,
+        },
         reason,
         anchor,
     };
@@ -234,13 +282,20 @@ export function rankCandidates(input: {
     const maxAlbumWeight = Math.max(1, ...profile.albumWeights.values());
 
     // 明确不喜欢（近 30 天内跳过 ≥ 2 且最后状态仍是 skip）直接排除
-    let pool = candidates.filter(c => (profile.skipCounts.get(mediaKey(c.item)) ?? 0) < 2);
+    let pool = candidates.filter(
+        c => (profile.skipCounts.get(mediaKey(c.item)) ?? 0) < 2,
+    );
     // 已听过的默认不重复推；不足 limit 时再放宽（降权）
     let allowHeard = false;
-    if (pool.filter(c => !profile.heardKeys.has(mediaKey(c.item))).length < limit) {
+    if (
+        pool.filter(c => !profile.heardKeys.has(mediaKey(c.item))).length <
+        limit
+    ) {
         allowHeard = true;
     }
-    pool = pool.filter(c => allowHeard || !profile.heardKeys.has(mediaKey(c.item)));
+    pool = pool.filter(
+        c => allowHeard || !profile.heardKeys.has(mediaKey(c.item)),
+    );
 
     const scored = pool.map(candidate => {
         const key = mediaKey(candidate.item);
@@ -301,12 +356,17 @@ export function rankCandidates(input: {
                 maxSim = Math.max(maxSim, co, text);
             }
             const artist = normField(cand.candidate.item.artist);
-            const artistUsed = artist ? (artistCounts.get(artist) ?? 0) : 0;
-            const platformUsed = platformCounts.get(cand.candidate.item.platform) ?? 0;
+            const artistUsed = artist ? artistCounts.get(artist) ?? 0 : 0;
+            const platformUsed =
+                platformCounts.get(cand.candidate.item.platform) ?? 0;
             let diversityPenalty = DIVERSITY_LAMBDA * maxSim;
             if (artistUsed >= MAX_PER_ARTIST) {
                 diversityPenalty += 0.3;
-            } else if (picked.length > 0 && artist && artist === normField(picked[picked.length - 1]?.item.artist)) {
+            } else if (
+                picked.length > 0 &&
+                artist &&
+                artist === normField(picked[picked.length - 1]?.item.artist)
+            ) {
                 diversityPenalty += 0.15;
             }
             if (platformUsed >= 6) {
@@ -337,7 +397,10 @@ export function rankCandidates(input: {
             score: Math.round(bestValue * 1000) / 1000,
             reason: chosen.reason,
             anchor: chosen.anchor,
-            breakdown: { ...chosen.breakdown, diversity: Math.round(DIVERSITY_LAMBDA * 1000) / 1000 },
+            breakdown: {
+                ...chosen.breakdown,
+                diversity: Math.round(DIVERSITY_LAMBDA * 1000) / 1000,
+            },
         });
     }
     return picked;
@@ -365,10 +428,11 @@ export function generateRankings(input: {
     });
 }
 
-/** 从历史 / 收藏 / 反馈直接构造画像的便捷入口 */
+/** 从历史 / 收藏 / 自建歌单 / 反馈直接构造画像的便捷入口 */
 export function profileFrom(input: {
     history: readonly MusicItem[];
     favorite: readonly MusicItem[];
+    playlists?: readonly (readonly MusicItem[])[];
     feedback: readonly FeedbackEvent[];
     now: number;
 }): UserProfile {

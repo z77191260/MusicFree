@@ -1,7 +1,13 @@
 import { generateRankings, rankCandidates } from './engine';
 import { buildCoplayGraph } from './graph';
 import { buildProfile, resolveSkipState, splitSessions } from './profile';
-import { buildIdf, contentSimilarity, itemTokens, tfidfVector, tokenize } from './text';
+import {
+    buildIdf,
+    contentSimilarity,
+    itemTokens,
+    tfidfVector,
+    tokenize,
+} from './text';
 
 import type { Candidate, FeedbackEvent } from './types';
 import type { MusicItem } from '@/types';
@@ -36,7 +42,12 @@ describe('recommend/text', () => {
     test('同歌手同曲风内容相似度高，陌生曲低', () => {
         const a = track('1', '晴天', '周杰伦', '叶惠美');
         const b = track('2', '七里香', '周杰伦', '七里香');
-        const c = track('3', 'Bohemian Rhapsody', 'Queen', 'A Night at the Opera');
+        const c = track(
+            '3',
+            'Bohemian Rhapsody',
+            'Queen',
+            'A Night at the Opera',
+        );
         const idf = buildIdf([itemTokens(a), itemTokens(b), itemTokens(c)]);
         const simAB = contentSimilarity(
             tfidfVector(itemTokens(a), idf),
@@ -71,10 +82,20 @@ describe('recommend/profile', () => {
         const a = track('1', 'A', 'X');
         const events: FeedbackEvent[] = [
             { key: '["test","1"]', kind: 'skip', at: now - 60_000, seconds: 4 },
-            { key: '["test","1"]', kind: 'play', at: now - 10_000, seconds: 180 },
+            {
+                key: '["test","1"]',
+                kind: 'play',
+                at: now - 10_000,
+                seconds: 180,
+            },
         ];
         expect(resolveSkipState(events, now).skipCounts.size).toBe(0);
-        const profile = buildProfile({ history: [a], favorite: [], feedback: events, now });
+        const profile = buildProfile({
+            history: [a],
+            favorite: [],
+            feedback: events,
+            now,
+        });
         expect(profile.skipCounts.size).toBe(0);
     });
 
@@ -82,7 +103,9 @@ describe('recommend/profile', () => {
         const events: FeedbackEvent[] = [
             { key: '["test","1"]', kind: 'skip', at: now - 60_000, seconds: 5 },
         ];
-        expect(resolveSkipState(events, now).skipCounts.get('["test","1"]')).toBe(1);
+        expect(
+            resolveSkipState(events, now).skipCounts.get('["test","1"]'),
+        ).toBe(1);
     });
 });
 
@@ -108,10 +131,18 @@ describe('recommend/engine', () => {
     test('冷启动时按来源热度推荐，不抛错', () => {
         const a = track('1', 'A', 'X');
         const b = track('2', 'B', 'Y');
-        const profile = buildProfile({ history: [], favorite: [], feedback: [], now });
+        const profile = buildProfile({
+            history: [],
+            favorite: [],
+            feedback: [],
+            now,
+        });
         const ranked = generateRankings({
             profile,
-            candidates: [candidate(a, { origin: 'topList', occurrences: 3 }), candidate(b, { origin: 'recommend', occurrences: 1 })],
+            candidates: [
+                candidate(a, { origin: 'topList', occurrences: 3 }),
+                candidate(b, { origin: 'recommend', occurrences: 1 }),
+            ],
             playlists: [],
             now,
         });
@@ -149,18 +180,71 @@ describe('recommend/engine', () => {
         const profile = buildProfile({
             history: [{ ...seed, playedAt: now - 60_000 }],
             favorite: [],
-            feedback: [{ key: '["test","k"]', kind: 'skip', at: now - 30_000, seconds: 3 }],
+            feedback: [
+                {
+                    key: '["test","k"]',
+                    kind: 'skip',
+                    at: now - 30_000,
+                    seconds: 3,
+                },
+            ],
             now,
         });
         const ranked = rankCandidates({
             profile,
-            graph: buildCoplayGraph({ sessions: [[seed, clean]], playlists: [], now }),
+            graph: buildCoplayGraph({
+                sessions: [[seed, clean]],
+                playlists: [],
+                now,
+            }),
             candidates: [candidate(skipped), candidate(clean)],
             now,
         });
         const cleanScore = ranked.find(r => r.item.id === 'c')?.score ?? -1;
         const skipScore = ranked.find(r => r.item.id === 'k')?.score ?? -1;
         expect(cleanScore).toBeGreaterThan(skipScore);
+    });
+
+    test('收藏权重最高、自建歌单纳入画像、歌单曲目不再重复推', () => {
+        const fav = track('f', '晴天', '周杰伦');
+        const pl = track('p', '稻香', '周杰伦');
+        const fresh = track('n', '夜曲', '周杰伦');
+        const profile = buildProfile({
+            history: [],
+            favorite: [fav],
+            playlists: [[pl]],
+            feedback: [],
+            now,
+        });
+        expect(profile.positive.get('["test","f"]')?.weight).toBe(5);
+        expect(profile.positive.get('["test","p"]')?.weight).toBe(1.5);
+        const ranked = generateRankings({
+            profile,
+            candidates: [candidate(fav), candidate(pl), candidate(fresh)],
+            playlists: [[pl]],
+            now,
+            limit: 1,
+        });
+        // 收藏与自建歌单里的歌视为「已拥有」，不重复推荐给自己
+        expect(ranked.map(r => r.item.id)).toEqual(['n']);
+    });
+
+    test('无个人信号命中的候选标为热度补位而非伪造共现理由', () => {
+        const seed = track('s', '七里香', '周杰伦', '七里香');
+        const stranger = track('x', 'Bohemian Rhapsody', 'Queen', 'A Night at the Opera');
+        const profile = buildProfile({
+            history: [{ ...seed, playedAt: now - 60_000 }],
+            favorite: [],
+            feedback: [],
+            now,
+        });
+        const ranked = generateRankings({
+            profile,
+            candidates: [candidate(stranger, { occurrences: 2 })],
+            playlists: [],
+            now,
+        });
+        expect(ranked[0]?.reason).toBe('hot');
     });
 
     test('同歌手结果不超过 2 首（MMR 多样性）', () => {
@@ -181,6 +265,8 @@ describe('recommend/engine', () => {
             now,
             limit: 6,
         });
-        expect(ranked.filter(r => r.item.artist === 'SameArtist').length).toBeLessThanOrEqual(2);
+        expect(
+            ranked.filter(r => r.item.artist === 'SameArtist').length,
+        ).toBeLessThanOrEqual(2);
     });
 });

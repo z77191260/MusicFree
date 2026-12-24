@@ -28,7 +28,7 @@ export interface StoredCandidate {
 export interface CandidatePool {
     generatedAt: number;
     candidates: StoredCandidate[];
-    /** 参与共现建模的曲目列表（本地歌单 + 榜单 / 推荐歌单） */
+    /** 只含用户自建歌单：用于共现建模与偏好画像；插件榜单 / 推荐歌单只贡献候选，不进入这里 */
     playlists: MusicItem[][];
     sourceCount: number;
     pluginCount: number;
@@ -95,7 +95,11 @@ export function mergeCandidates(
             const key = mediaKey(clean);
             const prev = map.get(key);
             if (!prev) {
-                map.set(key, { ...candidate, item: slimMusicItem(clean), occurrences: 1 });
+                map.set(key, {
+                    ...candidate,
+                    item: slimMusicItem(clean),
+                    occurrences: 1,
+                });
                 continue;
             }
             prev.occurrences = Math.min(20, prev.occurrences + 1);
@@ -129,7 +133,13 @@ function toBatch(
 ): Candidate[] {
     return items
         .filter(item => coerceMusicItem(item) !== null)
-        .map((item, rank) => ({ item, origin, sourceId, rank, occurrences: 1 }));
+        .map((item, rank) => ({
+            item,
+            origin,
+            sourceId,
+            rank,
+            occurrences: 1,
+        }));
 }
 
 /** 候选池是否仍新鲜 */
@@ -139,31 +149,49 @@ export function isPoolFresh(pool: CandidatePool | null, now: number): boolean {
 
 /**
  * 抓取候选池：本地（历史 / 收藏 / 自建歌单）+ 插件（榜单 / 推荐歌单里的曲目）
+ *
+ * 插件榜单与推荐歌单只是「平台内容」，只用来补充候选曲目，不当作你的口味：
+ * 它们不进入 playlists（共现图只由你的会话 + 自建歌单构成），也不进偏好画像。
  * 全部失败时也至少返回本地数据；不阻塞首屏，由调用方异步触发
  */
 export async function collectCandidates(input: {
     history: readonly MusicItem[];
     favorite: readonly MusicItem[];
     localPlaylists: readonly { id: string; title: string }[];
-    loadLocalPlaylist(id: string): Promise<{ musicList: readonly MusicItem[] } | null>;
+    loadLocalPlaylist(
+        id: string,
+    ): Promise<{ musicList: readonly MusicItem[] } | null>;
     plugins: readonly PluginPort[];
     now: number;
 }): Promise<CandidatePool> {
-    const { history, favorite, localPlaylists, loadLocalPlaylist, plugins, now } = input;
+    const {
+        history,
+        favorite,
+        localPlaylists,
+        loadLocalPlaylist,
+        plugins,
+        now,
+    } = input;
     const batches: Candidate[][] = [
         toBatch(history, 'history'),
         toBatch(favorite, 'favorite'),
     ];
     const playlists: MusicItem[][] = [];
 
-    // 本地歌单：优先加载前 12 张，够建共现图
+    // 本地自建歌单：优先加载前 20 张，够建共现图
     const loadedLocal = await runPool(
-        localPlaylists.slice(0, 12).map(p => () => loadLocalPlaylist(p.id)),
+        localPlaylists.slice(0, 20).map(p => () => loadLocalPlaylist(p.id)),
     );
     for (let i = 0; i < loadedLocal.length; i++) {
         const list = loadedLocal[i]?.musicList;
         if (list && list.length > 0) {
-            batches.push(toBatch(list, 'playlist', `local:${localPlaylists[i]?.id ?? i}`));
+            batches.push(
+                toBatch(
+                    list,
+                    'playlist',
+                    `local:${localPlaylists[i]?.id ?? i}`,
+                ),
+            );
             playlists.push(list.map(slimMusicItem));
         }
     }
@@ -201,19 +229,25 @@ export async function collectCandidates(input: {
                         tops.push(item);
                     }
                 }
-                const detailTasks = tops.slice(0, 3).map((top, rank) => async () => {
-                    const detail = await withTimeout(
-                        plugin.methods.getTopListDetail(top, 1),
-                        REQUEST_TIMEOUT_MS,
-                    );
-                    const list = detail?.musicList ?? [];
-                    if (list.length > 0) {
-                        batches.push(
-                            toBatch(list, 'topList', `${plugin.platform}:top:${rank}`),
+                const detailTasks = tops
+                    .slice(0, 3)
+                    .map((top, rank) => async () => {
+                        const detail = await withTimeout(
+                            plugin.methods.getTopListDetail(top, 1),
+                            REQUEST_TIMEOUT_MS,
                         );
-                        playlists.push(list.map(slimMusicItem));
-                    }
-                });
+                        const list = detail?.musicList ?? [];
+                        if (list.length > 0) {
+                            // 只进候选池，不进 playlists（榜单不是你的口味）
+                            batches.push(
+                                toBatch(
+                                    list,
+                                    'topList',
+                                    `${plugin.platform}:top:${rank}`,
+                                ),
+                            );
+                        }
+                    });
                 await runPool(detailTasks);
             });
         }
@@ -230,7 +264,9 @@ export async function collectCandidates(input: {
                 );
                 const tags = [
                     ...(tagsResult?.pinned ?? []),
-                    ...(tagsResult?.data ?? []).flatMap(group => group.data ?? []),
+                    ...(tagsResult?.data ?? []).flatMap(
+                        group => group.data ?? [],
+                    ),
                 ].filter(
                     (tag, idx, arr) =>
                         tag && arr.findIndex(t => t.id === tag.id) === idx,
@@ -240,23 +276,24 @@ export async function collectCandidates(input: {
                         plugin.methods.getRecommendPlaylistsByTag(tag, 1),
                         REQUEST_TIMEOUT_MS,
                     );
-                    const plTasks = (res?.data ?? []).slice(0, 2).map((pl, rank) => async () => {
-                        const info = await withTimeout(
-                            plugin.methods.getPlaylistInfo(pl, 1),
-                            REQUEST_TIMEOUT_MS,
-                        );
-                        const list = info?.musicList ?? [];
-                        if (list.length > 0) {
-                            batches.push(
-                                toBatch(
-                                    list,
-                                    'recommend',
-                                    `${plugin.platform}:tag:${tag.id}:${rank}`,
-                                ),
+                    const plTasks = (res?.data ?? [])
+                        .slice(0, 2)
+                        .map((pl, rank) => async () => {
+                            const info = await withTimeout(
+                                plugin.methods.getPlaylistInfo(pl, 1),
+                                REQUEST_TIMEOUT_MS,
                             );
-                            playlists.push(list.map(slimMusicItem));
-                        }
-                    });
+                            const list = info?.musicList ?? [];
+                            if (list.length > 0) {
+                                batches.push(
+                                    toBatch(
+                                        list,
+                                        'recommend',
+                                        `${plugin.platform}:tag:${tag.id}:${rank}`,
+                                    ),
+                                );
+                            }
+                        });
                     await runPool(plTasks);
                 });
                 await runPool(listTasks);

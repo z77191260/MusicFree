@@ -146,17 +146,23 @@ export function assembleContainer(): void {
         new Recommend({
             getHistory: () => history.getHistory(),
             getFavorite: () => playlist.getFavoriteMusic(),
+            // 只把用户自建歌单交给推荐（收藏夹单独按高权重偏好处理，不当歌单算）
             getLocalPlaylists: () =>
-                playlist.getLocalPlaylists().map(p => ({ id: p.id, title: p.title })),
+                playlist
+                    .getLocalPlaylists()
+                    .filter(p => p.kind === 'user')
+                    .map(p => ({ id: p.id, title: p.title })),
             loadLocalPlaylist: id => playlist.loadLocalPlaylist(id),
             getEnabledPlugins: () =>
                 pluginManager
                     .getAll()
                     .filter(p => pluginManager.isEnabled(p.platform)),
-            subscribePlaybackStarted: player.subscribePlaybackStarted.bind(player),
+            subscribePlaybackStarted:
+                player.subscribePlaybackStarted.bind(player),
             subscribeCurrentMusic: player.subscribeCurrentMusic.bind(player),
             subscribePlaybackState: player.subscribePlaybackState.bind(player),
-            subscribeProgress: cb => player.subscribeProgress(p => cb(p.position, p.duration)),
+            subscribeProgress: cb =>
+                player.subscribeProgress(p => cb(p.position, p.duration)),
             now: Date.now,
         }),
     );

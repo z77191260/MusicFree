@@ -15,6 +15,12 @@ const SKIP_HALF_LIFE_DAYS = 21;
 const MAX_SESSION_LEN = 30;
 /** 最多保留多少个历史会话 */
 const MAX_SESSIONS = 20;
+/** 收藏的偏好权重：远高于单次历史播放（1.0）与完整播放附加（≤0.7） */
+const FAVORITE_WEIGHT = 5.0;
+/** 自建歌单里每首歌的偏好权重：你主动收进去的，算明确的喜欢，但不带时间衰减 */
+const PLAYLIST_TRACK_WEIGHT = 1.5;
+/** 自建歌单最多采纳多少首歌进画像（防止超大歌单稀释历史与会话信号） */
+const MAX_PLAYLIST_TRACKS = 300;
 
 /** 指数时间衰减：age 越久权重越低，下限 0.05 */
 export function decay(ageMs: number, halfLifeDays: number): number {
@@ -110,16 +116,18 @@ function buildSkippedArtists(
 }
 
 /**
- * 从本机历史 / 收藏 / 播放反馈构建用户画像
+ * 从本机历史 / 收藏 / 自建歌单 / 播放反馈构建用户画像
  * 纯函数、只读输入，方便单测；所有权重都是相对值，最终由打分层归一化
+ * playlists 只接受用户自己建的歌单（插件榜单 / 推荐歌单不算口味）
  */
 export function buildProfile(input: {
     history: readonly MusicItem[];
     favorite: readonly MusicItem[];
+    playlists?: readonly (readonly MusicItem[])[];
     feedback: readonly FeedbackEvent[];
     now: number;
 }): UserProfile {
-    const { history, favorite, feedback, now } = input;
+    const { history, favorite, playlists = [], feedback, now } = input;
     const positive = new Map<string, ProfileEntry>();
     const byKey = new Map<string, MusicItem>();
     const heardKeys = new Set<string>();
@@ -153,9 +161,23 @@ export function buildProfile(input: {
         const at = typeof item.playedAt === 'number' ? item.playedAt : now;
         addPositive(item, 1.0 * decay(now - at, HALF_LIFE_DAYS), at);
     }
-    // 收藏：强偏好，弱时间衰减
+    // 收藏：最强的显式偏好，不衰减
     for (const item of favorite) {
-        addPositive(item, 2.5, now);
+        addPositive(item, FAVORITE_WEIGHT, now);
+    }
+    // 自建歌单：你亲手收进去的歌 = 明确的喜欢（不衰减；只取前 MAX_PLAYLIST_TRACKS 首，按歌单顺序）
+    let playlistTracks = 0;
+    for (const playlist of playlists) {
+        for (const item of playlist) {
+            if (playlistTracks >= MAX_PLAYLIST_TRACKS) {
+                break;
+            }
+            addPositive(item, PLAYLIST_TRACK_WEIGHT, now);
+            playlistTracks++;
+        }
+        if (playlistTracks >= MAX_PLAYLIST_TRACKS) {
+            break;
+        }
     }
     // 完整播放反馈：对超过 1 分钟的收听追加权重
     for (const [key, event] of playFeedbackByKey) {
@@ -163,7 +185,9 @@ export function buildProfile(input: {
         if (!item) {
             continue;
         }
-        const w = (event.seconds >= 60 ? 0.7 : 0.35) * decay(now - event.at, HALF_LIFE_DAYS);
+        const w =
+            (event.seconds >= 60 ? 0.7 : 0.35) *
+            decay(now - event.at, HALF_LIFE_DAYS);
         addPositive(item, w, event.at);
     }
 

@@ -1,6 +1,10 @@
 import { useEffect, useCallback, useState } from 'react';
 
-import { collectCandidates, isPoolFresh, type CandidatePool } from './candidates';
+import {
+    collectCandidates,
+    isPoolFresh,
+    type CandidatePool,
+} from './candidates';
 import { generateRankings, profileFrom } from './engine';
 import { buildProfile } from './profile';
 import { createRecommendStore } from './store';
@@ -127,7 +131,6 @@ export class Recommend {
         const history = this.#deps.getHistory();
         const favorite = this.#deps.getFavorite();
         const feedback = this.#store.getFeedback();
-        const profile = profileFrom({ history, favorite, feedback, now });
         const localPlaylists = this.#deps.getLocalPlaylists();
 
         let pool: CandidatePool | null = this.#store.getPool();
@@ -160,6 +163,14 @@ export class Recommend {
             sourceCount: 0,
             pluginCount: 0,
         };
+        // 画像只吃本人的数据：历史 / 收藏 / 自建歌单 / 播放反馈（platform 榜单不进画像）
+        const profile = profileFrom({
+            history,
+            favorite,
+            playlists: effectivePool.playlists,
+            feedback,
+            now,
+        });
         const ranked = generateRankings({
             profile,
             candidates: effectivePool.candidates,
@@ -207,8 +218,8 @@ export function useRecommendations(): {
     loading: boolean;
     refresh: (force?: boolean) => Promise<void>;
 } {
-    const [snapshot, setSnapshot] = useState<RecommendSnapshot | null>(() =>
-        recommend?.getSnapshot() ?? null,
+    const [snapshot, setSnapshot] = useState<RecommendSnapshot | null>(
+        () => recommend?.getSnapshot() ?? null,
     );
     const [loading, setLoading] = useState(false);
 
@@ -250,7 +261,13 @@ export function useRecommendations(): {
 export { buildCoplayGraph } from './graph';
 export { buildProfile, resolveSkipState, splitSessions } from './profile';
 export { generateRankings, rankCandidates } from './engine';
-export { buildIdf, contentSimilarity, itemTokens, tfidfVector, tokenize } from './text';
+export {
+    buildIdf,
+    contentSimilarity,
+    itemTokens,
+    tfidfVector,
+    tokenize,
+} from './text';
 export type {
     FeedbackEvent,
     Recommendation,
