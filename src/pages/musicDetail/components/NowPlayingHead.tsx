@@ -1,15 +1,19 @@
 /**
- * 封面页顶部歌词：只显示当前句与下一句两行歌词（不再固定歌名 / 歌手）
+ * 封面页顶部歌词：显示当前句与下一句（可带译文 / 音译）
  *
- * 封面按 contain 居中后，上半屏留出一大片氛围底；这里把空着的地方用
- * 「正在唱到哪一句」填上。纯展示、不吃触摸，上下滑动切歌与左右滑动翻页仍交给外层 Pager
+ * 字号档位与译文、音译开关都读歌词设置（lyric.fontSize / lyric.showTranslation /
+ * lyric.showRomanization），与歌词页共用同一套字号表；大屏按屏幕与栏宽同样放大。
+ * 只展示、不吃触摸，上下滑动切歌与左右滑动翻页仍交给外层 Pager
  */
 import { memo, useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { useConfig } from '@/core/config';
 import { useCurrentLyricLine, useLyric } from '@/core/lyric';
 import { useLyricFontFamily } from '@/core/lyricFont';
-import { fontSize, layout, space, useColors } from '@/design';
+import { layout, space, useColors } from '@/design';
+
+import { lyricFontScaleFor, lyricTextSizes } from '../lib/lyricFontSize';
 
 import type { LyricLine, ParsedLyric } from '@/types';
 
@@ -27,11 +31,39 @@ function nextReadableLine(
     return undefined;
 }
 
+/** 插件文字按不可信处理：不是字符串或纯空白就当没有 */
+function cleanText(value: unknown): string {
+    return typeof value === 'string' ? value.trim() : '';
+}
+
+interface HeadBlock {
+    key: string;
+    text: string;
+    translation?: string;
+    romanization?: string;
+    /** 下一句整体降一级亮度，仍在当前句下方占一行 */
+    isNext: boolean;
+}
+
 export const NowPlayingHead = memo(function NowPlayingHeadBase() {
     const colors = useColors();
     const fontFamily = useLyricFontFamily();
     const { status, lines } = useLyric();
     const active = useCurrentLyricLine();
+    const fontSizeLevel = useConfig('lyric.fontSize') ?? 'standard';
+    const showTranslation = useConfig('lyric.showTranslation') ?? false;
+    const showRomanization = useConfig('lyric.showRomanization') ?? false;
+    const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+    // 与歌词页同一套字号与屏幕放大；顶部文字占满内容宽（两侧 gutter），按此宽度封顶
+    const scale = lyricFontScaleFor(
+        windowWidth,
+        windowHeight,
+        Math.max(0, windowWidth - 2 * layout.screenGutter),
+    );
+    const sizes = useMemo(
+        () => lyricTextSizes(fontSizeLevel, scale),
+        [fontSizeLevel, scale],
+    );
 
     const peek = useMemo(() => {
         if (status !== 'loaded' || lines.length === 0) {
@@ -56,41 +88,104 @@ export const NowPlayingHead = memo(function NowPlayingHeadBase() {
             : null;
     }, [active.index, active.line, lines, status]);
 
+    const blocks = useMemo<readonly HeadBlock[]>(() => {
+        if (!peek) {
+            return [];
+        }
+        const out: HeadBlock[] = [];
+        const push = (line: LyricLine | undefined, isNext: boolean) => {
+            if (!line) {
+                return;
+            }
+            const text = cleanText(line.text);
+            if (!text) {
+                return;
+            }
+            const translation = showTranslation
+                ? cleanText(line.translation)
+                : '';
+            const romanization = showRomanization
+                ? cleanText(line.romanization)
+                : '';
+            out.push({
+                key: isNext ? 'next' : 'current',
+                text,
+                translation: translation || undefined,
+                romanization: romanization || undefined,
+                isNext,
+            });
+        };
+        push(peek.current, false);
+        push(peek.next, true);
+        return out;
+    }, [peek, showRomanization, showTranslation]);
+
     const fontStyle = fontFamily
         ? { fontFamily, fontWeight: 'normal' as const }
         : null;
+    // 译文与音译都比主行小一档；主行颜色区分当前句 / 下一句
+    const subSize = {
+        fontSize: sizes.romanization.fontSize,
+        lineHeight: sizes.romanization.lineHeight,
+    };
+    const mainSize = {
+        fontSize: sizes.main.fontSize,
+        lineHeight: sizes.main.lineHeight,
+    };
 
     return (
         <View style={styles.wrap} pointerEvents="none">
-            {peek ? (
-                <>
-                    <Text
-                        allowFontScaling={false}
-                        numberOfLines={1}
-                        style={[
-                            styles.line,
-                            { color: colors.coverText },
-                            fontStyle,
-                        ]}
-                    >
-                        {peek.current.text}
-                    </Text>
-                    {peek.next ? (
+            {blocks.map(block => (
+                <View
+                    key={block.key}
+                    style={[styles.block, block.isNext && styles.next]}
+                >
+                    {block.romanization ? (
                         <Text
                             allowFontScaling={false}
                             numberOfLines={1}
                             style={[
                                 styles.line,
-                                styles.next,
+                                subSize,
                                 { color: colors.coverTextSecondary },
                                 fontStyle,
                             ]}
                         >
-                            {peek.next.text}
+                            {block.romanization}
                         </Text>
                     ) : null}
-                </>
-            ) : null}
+                    <Text
+                        allowFontScaling={false}
+                        numberOfLines={1}
+                        style={[
+                            styles.line,
+                            mainSize,
+                            {
+                                color: block.isNext
+                                    ? colors.coverTextSecondary
+                                    : colors.coverText,
+                            },
+                            fontStyle,
+                        ]}
+                    >
+                        {block.text}
+                    </Text>
+                    {block.translation ? (
+                        <Text
+                            allowFontScaling={false}
+                            numberOfLines={1}
+                            style={[
+                                styles.line,
+                                subSize,
+                                { color: colors.coverTextSecondary },
+                                fontStyle,
+                            ]}
+                        >
+                            {block.translation}
+                        </Text>
+                    ) : null}
+                </View>
+            ))}
         </View>
     );
 });
@@ -99,12 +194,12 @@ const styles = StyleSheet.create({
     wrap: {
         paddingHorizontal: layout.screenGutter,
         paddingBottom: space.md,
-        gap: space.xs,
+        gap: space.sm,
+    },
+    block: {
+        gap: 2,
     },
     line: {
-        fontSize: fontSize.md,
-        // 行高按字号 1.35 固定：不随系统字号，两行节奏稳定
-        lineHeight: fontSize.md * 1.35,
         textAlign: 'center',
     },
     next: {
