@@ -353,6 +353,7 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
                 mode={mode}
                 topInset={topInset}
                 bottomInset={bottomInset}
+                compact={compact}
                 innerRef={innerRef}
                 onInnerPageSelected={onInnerPageSelected}
                 onToggleMode={toggleMode}
