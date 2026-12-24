@@ -42,7 +42,12 @@ const REASON_KEYS: Record<Recommendation['reason'], PlainKey> = {
     explore: 'recommendForYou.reason.explore',
 };
 
-/** 全屏封面：清晰铺满 + 与 Backdrop 同款竖直 scrim（保证文字对比度） */
+/**
+ * 全屏封面：
+ * - 原图按自身比例 contain 完整显示（不裁切、不拉伸变形），
+ *   余下区域由 Backdrop 的同图模糊底铺满，形成全屏同色过渡
+ * - 再叠与 Backdrop 同款竖直 scrim，压住上下边缘、保证文字对比度
+ */
 const HeroArtwork = memo(function HeroArtworkBase({
     artwork,
 }: {
@@ -69,7 +74,7 @@ const HeroArtwork = memo(function HeroArtworkBase({
     ] as const;
     return (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Image source={uri} style={styles.hero} contentFit="cover" />
+            <Image source={uri} style={styles.hero} contentFit="contain" />
             <LinearGradient
                 colors={veilColors}
                 locations={coverBackdrop.scrimLocations}
@@ -190,7 +195,7 @@ const styles = StyleSheet.create({
         left: 0,
         right: 0,
         bottom: 0,
-        opacity: 0.92,
+        opacity: 1,
     },
     content: {
         flex: 1,

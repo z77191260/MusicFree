@@ -1,12 +1,15 @@
 /**
  * 推荐队列自动续接（无限下滑切歌）：当前曲接近推荐队列队尾时，后台按最新反馈再排一批新歌追加进队列
  *
- * - 只在「整个队列都是推荐流生成的歌」时才触发：用户自己从歌单/音乐库起播的队列不会被掺入推荐歌
+ * - 只在「队列主体是推荐流生成的歌」时才触发：用户自己从歌单/音乐库起播的队列不会被掺入推荐歌
  * - 距队尾还剩 PREFETCH_AHEAD 首时就开始预取（而不是等播到最后一首），给网络与重排留足时间，
  *   滑到队尾前新页已经追加进来，可以一直往下滑
  * - 预取失败按 3s→6s→…→30s 退避重试，直到补上或用户离开队尾区域
  * - 当前是单曲循环时不续接（用户要的就是反复听这一首）
- * - 优先取快照里还没进队列的歌；不够时强制重抓候选池（会用上这段时间的收听/跳过反馈重新排序）
+ * - 取批顺序：① 复用候选池按最新反馈重排（不发网络）→ ② 强抓候选池重排 →
+ *   ③ 放宽到允许推荐过的歌 → ④ 直接从候选池兜底；任何一步凑够一批就停，保证无限流不断档
+ * - 末尾守护：最后一首快播完仍没续上时先暂停压住，绝不按列表循环绕回队首；
+ *   新批追加后自动播放新批第一首
  */
 import { useEffect } from 'react';
 
@@ -19,6 +22,7 @@ import {
 } from '@/core/player';
 import { recommend } from '@/core/recommend';
 import { getObject, getOrCreateMMKV, setObject } from '@/infra/storage';
+import { PlaybackState } from '@/native/audioEngine';
 import { mediaKey } from '@/utils/media';
 
 import type { MusicItem } from '@/types';
@@ -30,6 +34,8 @@ const PREFETCH_AHEAD = 6;
 /** 预取失败后的重试间隔：首次 3s，指数退避，上限 30s */
 const RETRY_BASE_MS = 3000;
 const RETRY_MAX_MS = 30000;
+/** 末尾守护：距曲终还剩多少秒时压住，避免最后一首播完绕回队首 */
+const END_GUARD_LEAD_SECONDS = 1.5;
 /** 与推荐模块同一 MMKV 实例（独立 key，互不影响） */
 const STORE_ID = 'recommend';
 const QUEUE_KEYS_KEY = 'feedQueue.v1';
@@ -78,7 +84,10 @@ function addKeys(items: readonly MusicItem[]): void {
     saveKeys();
 }
 
-/** 队列是否全部由推荐流生成（含后续追加）：混入任何非推荐曲目就视为用户自己的队列，不续接 */
+/**
+ * 队列是否属于推荐流：至少一半曲目由推荐流生成即算
+ * （不再要求 every——用户手动插播/删掉一两首后仍应无限续接；纯歌单起播的队列匹配数为 0）
+ */
 export function isRecommendationQueue(queue: readonly MusicItem[]): boolean {
     if (queue.length === 0) {
         return false;
@@ -87,45 +96,78 @@ export function isRecommendationQueue(queue: readonly MusicItem[]): boolean {
     if (keys.size === 0) {
         return false;
     }
-    return queue.every(item => keys.has(mediaKey(item)));
+    let matched = 0;
+    for (const item of queue) {
+        if (keys.has(mediaKey(item))) {
+            matched += 1;
+        }
+    }
+    return matched * 2 >= queue.length;
 }
 
 let extending = false;
 
-/** 取一批还没进队列的推荐曲（先吃快照余量，不足 20 首再强制重抓） */
-async function fetchNextBatch(
-    exclude: ReadonlySet<string>,
-): Promise<MusicItem[]> {
-    const pick = (items: readonly { item: MusicItem }[]): MusicItem[] => {
-        const out: MusicItem[] = [];
-        const local = new Set(exclude);
-        for (const rec of items) {
-            const key = mediaKey(rec.item);
-            if (local.has(key)) {
-                continue;
-            }
-            local.add(key);
-            out.push(rec.item);
-            if (out.length >= FEED_BATCH) {
-                break;
-            }
+/** 从快照列表里挑出不在 excluded 里的歌，追加进 into 直到满一批 */
+function pickInto(
+    items: readonly { item: MusicItem }[],
+    excluded: ReadonlySet<string>,
+    into: MusicItem[],
+): void {
+    const local = new Set(excluded);
+    for (const rec of items) {
+        if (into.length >= FEED_BATCH) {
+            return;
         }
-        return out;
-    };
-    let batch: MusicItem[] = [];
-    try {
-        const snap = await recommend.refresh();
-        batch = pick(snap.items);
-    } catch {
-        // 下面还会再试一次强制刷新
+        const key = mediaKey(rec.item);
+        if (local.has(key)) {
+            continue;
+        }
+        local.add(key);
+        into.push(rec.item);
     }
+}
+
+/** 取一批还没进队列的推荐曲（逐档放宽，尽量保证凑得满） */
+async function fetchNextBatch(
+    queueKeys: ReadonlySet<string>,
+): Promise<MusicItem[]> {
+    const batch: MusicItem[] = [];
+    // 历来推荐过的也排除，避免短时间内重复推同一首
+    const excludeSeen = new Set<string>(queueKeys);
+    for (const key of loadKeys()) {
+        excludeSeen.add(key);
+    }
+
+    // ① 按最新反馈重排（候选池新鲜时不发网络，只重新打分）
+    try {
+        const snap = await recommend.refresh({ rerank: true });
+        pickInto(snap.items, excludeSeen, batch);
+    } catch {
+        // 继续下一档
+    }
+    // ② 重抓候选池后重排
     if (batch.length < FEED_BATCH) {
         try {
             const snap = await recommend.refresh({ force: true });
-            batch = pick(snap.items);
+            pickInto(snap.items, excludeSeen, batch);
         } catch {
-            // 网络失败：保留已有部分
+            // 继续下一档
         }
+    }
+    // ③ 放宽：允许推荐过的歌（仍然不进本队列）
+    if (batch.length < FEED_BATCH) {
+        const snap = recommend.getSnapshot();
+        if (snap) {
+            pickInto(snap.items, queueKeys, batch);
+        }
+    }
+    // ④ 候选池兜底：直接取池里不在本队列的歌（含已听过的），保证还能接着往下滑
+    if (batch.length < FEED_BATCH) {
+        const local = new Set<string>(queueKeys);
+        for (const item of batch) {
+            local.add(mediaKey(item));
+        }
+        batch.push(...recommend.takeFromPool(local, FEED_BATCH - batch.length));
     }
     return batch;
 }
@@ -220,4 +262,82 @@ export function useQueueAutoExtend(enabled: boolean): void {
             }
         };
     }, [shouldPrefetch, queue]);
+
+    // —— 末尾守护：最后一首快播完还没续上时先暂停，绝不按列表循环绕回队首 ——
+    useEffect(() => {
+        if (!enabled) {
+            return;
+        }
+        /** 已经因为等新歌被压住时的队列长度（null = 未压住） */
+        let heldLength: number | null = null;
+
+        /** 新批已经追加进来：自动播放新批第一首（只在守护压住过时接管） */
+        const releaseIfExtended = (): boolean => {
+            if (heldLength === null) {
+                return false;
+            }
+            const currentQueue = player.getQueue();
+            if (currentQueue.length <= heldLength) {
+                return false;
+            }
+            const next = currentQueue[heldLength];
+            heldLength = null;
+            if (next) {
+                player.play(next).catch(() => {});
+            }
+            return true;
+        };
+
+        const evaluate = () => {
+            if (releaseIfExtended()) {
+                return;
+            }
+            const currentQueue = player.getQueue();
+            if (
+                !isRecommendationQueue(currentQueue) ||
+                player.getRepeatMode() === RepeatMode.Single
+            ) {
+                heldLength = null;
+                return;
+            }
+            const cur = player.getCurrentMusic();
+            if (!cur) {
+                return;
+            }
+            const key = mediaKey(cur);
+            const idx = currentQueue.findIndex(item => mediaKey(item) === key);
+            if (idx < 0 || idx < currentQueue.length - 1) {
+                heldLength = null;
+                return;
+            }
+            const state = player.getPlaybackState();
+            if (state !== PlaybackState.Playing) {
+                return;
+            }
+            const { position, duration } = player.getProgress();
+            if (duration <= 0 || position < duration - END_GUARD_LEAD_SECONDS) {
+                return;
+            }
+            if (heldLength === null) {
+                heldLength = currentQueue.length;
+                player.pause().catch(() => {});
+                appendNextFeedBatch().catch(() => {});
+                return;
+            }
+            if (heldLength === currentQueue.length) {
+                // 等待期间用户又点了播放：继续压住，别把最后一首放完绕回队首
+                player.pause().catch(() => {});
+            }
+        };
+
+        const unsubscribes = [
+            player.subscribeProgress(evaluate),
+            player.subscribePlaybackState(evaluate),
+            player.subscribeQueue(evaluate),
+            player.subscribeCurrentMusic(evaluate),
+        ];
+        return () => {
+            unsubscribes.forEach(off => off());
+        };
+    }, [enabled]);
 }

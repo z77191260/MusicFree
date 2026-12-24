@@ -136,16 +136,23 @@ export class Recommend {
 
     /**
      * 生成 / 刷新推荐（异步、可并发复用同一在途请求）
-     * force = true 时跳过缓存重新抓候选池
+     * - force = true：跳过缓存并重新抓候选池（会发网络请求）
+     * - rerank = true：跳过快照缓存但尽量复用现有候选池，只按最新反馈重排（推荐流无限续接用）
      */
-    refresh(options?: { force?: boolean }): Promise<RecommendSnapshot> {
-        if (this.#inflight && !options?.force) {
+    refresh(options?: {
+        force?: boolean;
+        rerank?: boolean;
+    }): Promise<RecommendSnapshot> {
+        const force = options?.force ?? false;
+        const rerank = options?.rerank ?? false;
+        if (this.#inflight && !force && !rerank) {
             return this.#inflight;
         }
         const now = this.#deps.now();
         const cached = this.#store.getSnapshot();
         if (
-            !options?.force &&
+            !force &&
+            !rerank &&
             cached &&
             !this.#dirty &&
             now - cached.generatedAt < SNAPSHOT_TTL_MS
@@ -153,7 +160,7 @@ export class Recommend {
             return Promise.resolve(cached);
         }
 
-        const task = this.#compute(options?.force ?? false, now)
+        const task = this.#compute(force, now)
             .then(snapshot => {
                 this.#dirty = false;
                 this.#store.setSnapshot(snapshot);
@@ -175,10 +182,35 @@ export class Recommend {
                 return empty;
             })
             .finally(() => {
-                this.#inflight = null;
+                if (this.#inflight === task) {
+                    this.#inflight = null;
+                }
             });
         this.#inflight = task;
         return task;
+    }
+
+    /**
+     * 兜底补位：直接从缓存的候选池取不在 excludeKeys 的歌（不重排、不发网络）
+     * 给无限流续接用：候选与队列高度重合、重排/重抓都拿不到新歌时仍能接着往下推
+     */
+    takeFromPool(excludeKeys: ReadonlySet<string>, limit: number): MusicItem[] {
+        const pool = this.#store.getPool();
+        if (!pool || limit <= 0) {
+            return [];
+        }
+        const out: MusicItem[] = [];
+        for (const candidate of pool.candidates) {
+            const key = mediaKey(candidate.item);
+            if (excludeKeys.has(key)) {
+                continue;
+            }
+            out.push(candidate.item);
+            if (out.length >= limit) {
+                break;
+            }
+        }
+        return out;
     }
 
     async #compute(force: boolean, now: number): Promise<RecommendSnapshot> {
