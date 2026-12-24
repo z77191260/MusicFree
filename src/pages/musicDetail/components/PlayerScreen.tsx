@@ -341,6 +341,33 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
     const safeIndex = activeIndex >= 0 ? activeIndex : 0;
     const lastArtwork = queue[queue.length - 1]?.artwork;
 
+    // PagerView 内部会对每个子元素取 props（Children.map 会遍历到 null 并直接崩），
+    // 所以条件性的占位页只能拼进数组，不能写成 `{cond ? <X/> : null}`
+    const pages = queue.map((item, i) => (
+        <View key={mediaKey(item)} style={styles.slot}>
+            <PlayerPage
+                item={item}
+                rec={recByKey.get(mediaKey(item))}
+                active={i === activeIndex}
+                neighbor={Math.abs(i - safeIndex) <= 1}
+                mode={mode}
+                topInset={topInset}
+                bottomInset={bottomInset}
+                innerRef={innerRef}
+                onInnerPageSelected={onInnerPageSelected}
+                onToggleMode={toggleMode}
+                extraItems={extraItems}
+            />
+        </View>
+    ));
+    if (feedMode) {
+        pages.push(
+            <View key="__feed_loading__" style={styles.slot}>
+                <FeedLoadingPage artwork={lastArtwork} />
+            </View>,
+        );
+    }
+
     return (
         <Screen background="coverVeil" edges={[]}>
             <KeepScreenAwake tag="player" />
@@ -354,28 +381,7 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
                 scrollEnabled={mode === 'cover'}
                 onPageSelected={onPageSelected}
             >
-                {queue.map((item, i) => (
-                    <View key={mediaKey(item)} style={styles.slot}>
-                        <PlayerPage
-                            item={item}
-                            rec={recByKey.get(mediaKey(item))}
-                            active={i === activeIndex}
-                            neighbor={Math.abs(i - safeIndex) <= 1}
-                            mode={mode}
-                            topInset={topInset}
-                            bottomInset={bottomInset}
-                            innerRef={innerRef}
-                            onInnerPageSelected={onInnerPageSelected}
-                            onToggleMode={toggleMode}
-                            extraItems={extraItems}
-                        />
-                    </View>
-                ))}
-                {feedMode ? (
-                    <View key="__feed_loading__" style={styles.slot}>
-                        <FeedLoadingPage artwork={lastArtwork} />
-                    </View>
-                ) : null}
+                {pages}
             </PagerView>
             {/* 浮在翻页之上的顶栏：透明底，文字用沉浸页恒浅的 cover 令牌 */}
             <View
