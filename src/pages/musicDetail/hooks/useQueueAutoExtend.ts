@@ -14,6 +14,7 @@
 import { useEffect } from 'react';
 
 import {
+    PlaybackState,
     RepeatMode,
     player,
     useCurrentMusic,
@@ -22,7 +23,6 @@ import {
 } from '@/core/player';
 import { recommend } from '@/core/recommend';
 import { getObject, getOrCreateMMKV, setObject } from '@/infra/storage';
-import { PlaybackState } from '@/native/audioEngine';
 import { mediaKey } from '@/utils/media';
 
 import type { MusicItem } from '@/types';
