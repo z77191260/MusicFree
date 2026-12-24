@@ -29,6 +29,8 @@ import { showSharePosterPanel } from '@/widgets/overlays/SharePosterPanel';
 import { PLAYER_COMPACT_NAV_HEIGHT, PLAYER_NAV_HEIGHT } from '../lib/layout';
 import { type NowPlayingMode } from '../lib/mode';
 
+import type { IconName } from '@/components/ui/icons.generated';
+
 const UNDERLINE_WIDTH = 18;
 const MODES: readonly NowPlayingMode[] = ['cover', 'lyric'];
 
@@ -40,6 +42,12 @@ interface NowPlayingNavProps {
     onModeChange: (mode: NowPlayingMode) => void;
     /** 平板横屏封面与歌词并排、无需切换：隐藏中间分段，占位保留让两端图标不位移（默认显示） */
     showModeSwitch?: boolean;
+    /** 首键图标：默认返回箭头；首页全屏播放页传 'menu' 打开抽屉 */
+    leadingIcon?: IconName;
+    /** 首键动作：缺省 goBack */
+    onLeadingPress?: () => void;
+    /** 首键无障碍标签：缺省「返回」 */
+    leadingLabel?: string;
     /** 平板：行内容对齐到页面内容列（手机不传，静态样式原样） */
     rowStyle?: StyleProp<ViewStyle>;
     /** 短窗口（手机横屏 / 分屏）：行高收一档（默认走 52 的竖屏档） */
@@ -71,6 +79,9 @@ export const NowPlayingNav = memo(function NowPlayingNavBase({
     mode,
     onModeChange,
     showModeSwitch = true,
+    leadingIcon,
+    onLeadingPress,
+    leadingLabel,
     rowStyle,
     compact = false,
     trailing,
@@ -122,10 +133,10 @@ export const NowPlayingNav = memo(function NowPlayingNavBase({
     return (
         <View style={navStyle}>
             <IconButton
-                icon="chevron-left"
+                icon={leadingIcon ?? 'chevron-left'}
                 tone="coverText"
-                accessibilityLabel={t('common.back')}
-                onPress={() => navigation.goBack()}
+                accessibilityLabel={leadingLabel ?? t('common.back')}
+                onPress={onLeadingPress ?? (() => navigation.goBack())}
             />
             {leading}
             {showModeSwitch ? (

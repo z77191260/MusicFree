@@ -180,6 +180,7 @@
         "lyric": "Lyrics",
         "quality": "Quality",
         "playbackRate": "Speed",
+        "gestureHint": "Swipe up/down for songs · left/right for cover/lyrics",
         "noLyric": "No lyrics",
         "searchLyric": "Search lyrics",
         "copyLyric": "Copy lyrics",

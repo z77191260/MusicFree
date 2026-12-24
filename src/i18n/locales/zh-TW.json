@@ -179,6 +179,7 @@
         "lyric": "歌詞",
         "quality": "音質",
         "playbackRate": "倍速",
+        "gestureHint": "上下滑切歌 · 左右滑切換封面/歌詞",
         "noLyric": "暫無歌詞",
         "searchLyric": "搜尋歌詞",
         "copyLyric": "複製歌詞",

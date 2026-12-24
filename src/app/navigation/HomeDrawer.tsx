@@ -13,7 +13,7 @@ import {
     useColors,
 } from '@/design';
 import { useT } from '@/i18n';
-import DiscoverScreen from '@/pages/discover';
+import { HomePlayerScreen } from '@/pages/musicDetail';
 
 import { DrawerContent } from './DrawerContent';
 
@@ -72,7 +72,7 @@ export function HomeDrawer() {
             }}
             drawerContent={renderDrawerContent}
         >
-            <Drawer.Screen name="HomeContent" component={DiscoverScreen} />
+            <Drawer.Screen name="HomeContent" component={HomePlayerScreen} />
         </Drawer.Navigator>
     );
 }

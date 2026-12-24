@@ -51,7 +51,8 @@ function NowPlayingToolsMenuElement() {
     return <NowPlayingToolsMenu />;
 }
 
-export const NowPlayingToolsMenu = memo(function NowPlayingToolsMenuBase() {
+/** 工具动作表：歌曲侧 + 歌词侧 + 投放 + 更多；各类顶栏入口共用同一份动作，不许各写一份 */
+function useToolsMenu(extraItems?: readonly ActionSheetItem[]) {
     const t = useT();
     const navigation = useNavigation();
     // 歌曲侧判据与竖屏封面工具行共用一份（见 hooks/useNowPlayingSongTools）
@@ -89,6 +90,7 @@ export const NowPlayingToolsMenu = memo(function NowPlayingToolsMenuBase() {
      */
     const openMenu = useCallback(() => {
         const items: ActionSheetItem[] = [
+            ...(extraItems ?? []),
             // 当前值走 value 而非并进标签：竖屏工具行是「用值当标签」，那里只有一格宽；
             // 这里是「标签 + 行尾值」，读屏也经 accessibilityValue 报出来，不必点进 picker 才知道
             {
@@ -261,8 +263,15 @@ export const NowPlayingToolsMenu = memo(function NowPlayingToolsMenuBase() {
         openAudioEffect,
         audioEffectSummary,
         castingTo,
+        extraItems,
     ]);
 
+    return { openMenu, isFavorited, toggleFavorite };
+}
+
+export const NowPlayingToolsMenu = memo(function NowPlayingToolsMenuBase() {
+    const t = useT();
+    const { openMenu, isFavorited, toggleFavorite } = useToolsMenu();
     return (
         <View style={styles.row}>
             {/* checked 才有 toggle 语义：读屏据此报「已选中」，与竖屏工具行口径一致 */}
@@ -283,6 +292,24 @@ export const NowPlayingToolsMenu = memo(function NowPlayingToolsMenuBase() {
         </View>
     );
 });
+
+/** 统一播放页右上角「…」：单键打开同一张工具表；extraItems 可把首页的「换一批 / 音乐库」排在最前 */
+export function NowPlayingMoreButton({
+    extraItems,
+}: {
+    extraItems?: readonly ActionSheetItem[];
+}) {
+    const t = useT();
+    const { openMenu } = useToolsMenu(extraItems);
+    return (
+        <IconButton
+            icon="ellipsis-vertical"
+            tone="coverText"
+            accessibilityLabel={t('common.more')}
+            onPress={openMenu}
+        />
+    );
+}
 
 const styles = StyleSheet.create({
     // 外宽钉死在 lib/layout 的 PLAYER_TOOLS_MENU_WIDTH：顶栏拿那个数算首部占位，
