@@ -13,7 +13,7 @@ import { scoreOne, selectSeeds } from './scoring';
 import { buildTagIndex, tagSimilarity } from './similarity';
 import {
     buildIdf,
-    contentSimilarity,
+    cosine,
     itemTokens,
     normField,
     tfidfVector,
@@ -44,7 +44,7 @@ export type { ExploreOptions } from './explore';
  * 叠加短期会话与全画像亲和，用最大边际相关性避免同一歌手、同一歌单或同一版本族刷屏；
  * 最后按比例插入探索位
  */
-export function rankCandidates(input: {
+type RankInput = {
     profile: UserProfile;
     graph: CoplayGraph;
     artistGraph?: ArtistGraph;
@@ -53,7 +53,18 @@ export function rankCandidates(input: {
     now?: number;
     limit?: number;
     explore?: ExploreOptions;
-}): Recommendation[] {
+};
+
+/** 单次同步片段的时长预算（ms）：刷新推荐在后台以协作方式跑，不长时间占住 JS 线程 */
+const SLICE_BUDGET_MS = 8;
+
+/**
+ * 排序主体写成生成器：耗时阶段按时间片主动让出，同步入口一路跑完、异步入口在让出点等一拍，
+ * 算法与结果在两种入口下完全一致
+ */
+function* rankCandidatesSteps(
+    input: RankInput,
+): Generator<void, Recommendation[], void> {
     const {
         profile,
         graph,
@@ -65,7 +76,9 @@ export function rankCandidates(input: {
     if (candidates.length === 0) {
         return [];
     }
+    yield;
     const now = input.now ?? 0;
+    let sliceAt = Date.now();
 
     // 构建 IDF 语料：候选 + 正反馈种子
     const byKey = new Map<string, MusicItem>();
@@ -75,13 +88,43 @@ export function rankCandidates(input: {
     for (const entry of profile.positive.values()) {
         byKey.set(mediaKey(entry.item), entry.item);
     }
-    const docs = [...byKey.values()].map(item => itemTokens(item));
+    // MMR 每轮要对「候选 × 已选」比较内容相似度：归一化字段先按曲目备好，别在热循环里反复归一
+    const norms = new Map<
+        string,
+        { artist: string; album: string; title: string; platform: string }
+    >();
+    for (const [key, item] of byKey) {
+        norms.set(key, {
+            artist: normField(item.artist),
+            album: normField(item.album),
+            title: normField(item.title),
+            platform: item.platform,
+        });
+    }
+    const docs: string[][] = [];
+    for (const item of byKey.values()) {
+        docs.push(itemTokens(item));
+        if (Date.now() - sliceAt >= SLICE_BUDGET_MS) {
+            yield;
+            sliceAt = Date.now();
+        }
+    }
     const idf = buildIdf(docs);
     const vectors = new Map<string, SparseVector>();
+    let vectorTick = 0;
     for (const [key, item] of byKey) {
         vectors.set(key, tfidfVector(itemTokens(item), idf));
+        if (
+            (vectorTick += 1) % 16 === 0 &&
+            Date.now() - sliceAt >= SLICE_BUDGET_MS
+        ) {
+            yield;
+            sliceAt = Date.now();
+        }
     }
     const tagIndex = buildTagIndex(candidates, sources);
+    yield;
+    sliceAt = Date.now();
 
     // 类型级负反馈：统计每个标签下被低比例跳过的不同曲目数
     const dislikedTagCounts = new Map<string, number>();
@@ -139,8 +182,20 @@ export function rankCandidates(input: {
         c => allowHeard || !profile.heardKeys.has(mediaKey(c.item)),
     );
 
-    const scored = pool.map(candidate => {
-        const key = mediaKey(candidate.item);
+    const scored: {
+        candidate: Candidate;
+        key: string;
+        base: number;
+        breakdown: ReturnType<typeof scoreOne>['breakdown'];
+        reason: ReturnType<typeof scoreOne>['reason'];
+        anchor?: string;
+        artist: string;
+        family: string;
+        maxSim: number;
+    }[] = [];
+    for (const candidate of pool) {
+        const item = candidate.item;
+        const key = mediaKey(item);
         const scoredItem = scoreOne({
             candidate,
             profile,
@@ -154,20 +209,27 @@ export function rankCandidates(input: {
             maxAlbumWeight,
         });
         const heardPenalty = profile.heardKeys.has(key) ? 0.55 : 1;
-        return {
+        scored.push({
             candidate,
             key,
             base: scoredItem.base * heardPenalty,
             breakdown: scoredItem.breakdown,
             reason: scoredItem.reason,
             anchor: scoredItem.anchor,
-        };
-    });
+            artist: normField(item.artist),
+            family: versionFamily(item),
+            /** 与已选曲目的最大相似度：每选入一首只增量更新一次，避免每轮对已选全量重算 */
+            maxSim: 0,
+        });
+        if (Date.now() - sliceAt >= SLICE_BUDGET_MS) {
+            yield;
+            sliceAt = Date.now();
+        }
+    }
     scored.sort((a, b) => b.base - a.base);
 
     // MMR 贪心挑选：与已选曲目的相似度越高，边际分越低
     const picked: Recommendation[] = [];
-    const pickedKeys: string[] = [];
     const pickedFamilies = new Set<string>();
     const artistCounts = new Map<string, number>();
     const platformCounts = new Map<string, number>();
@@ -176,52 +238,39 @@ export function rankCandidates(input: {
     while (picked.length < limit && remaining.length > 0) {
         // 同歌手硬上限 + 同版本族去重：候选池足够大时最多取 2 首同歌手，宁缺毋滥
         const choices = remaining.filter(c => {
-            const artist = normField(c.candidate.item.artist);
-            if (artist && (artistCounts.get(artist) ?? 0) >= MAX_PER_ARTIST) {
+            if (
+                c.artist &&
+                (artistCounts.get(c.artist) ?? 0) >= MAX_PER_ARTIST
+            ) {
                 return false;
             }
-            const family = versionFamily(c.candidate.item);
-            return !family || !pickedFamilies.has(family);
+            return !c.family || !pickedFamilies.has(c.family);
         });
         if (choices.length === 0) {
             break;
         }
         let bestIdx = 0;
         let bestValue = -Infinity;
+        const lastArtist = picked.length
+            ? normField(picked[picked.length - 1]?.item.artist)
+            : '';
         for (let i = 0; i < choices.length; i++) {
             const cand = choices[i];
             if (!cand) {
                 continue;
             }
-            let maxSim = 0;
-            for (const pk of pickedKeys) {
-                const co = graph.similarity(cand.key, pk);
-                // 同曲风打散打折：同一 tag 的歌很多，不应像「同一首歌」那样重罚
-                const tag =
-                    tagSimilarity(
-                        tagIndex,
-                        cand.candidate.item,
-                        byKey.get(pk) ?? cand.candidate.item,
-                    ) * 0.6;
-                const text = contentSimilarity(
-                    vectors.get(cand.key) ?? new Map(),
-                    vectors.get(pk) ?? new Map(),
-                    cand.candidate.item,
-                    byKey.get(pk) ?? cand.candidate.item,
-                );
-                maxSim = Math.max(maxSim, co, tag, text);
-            }
-            const artist = normField(cand.candidate.item.artist);
-            const artistUsed = artist ? artistCounts.get(artist) ?? 0 : 0;
+            const artistUsed = cand.artist
+                ? artistCounts.get(cand.artist) ?? 0
+                : 0;
             const platformUsed =
                 platformCounts.get(cand.candidate.item.platform) ?? 0;
-            let diversityPenalty = DIVERSITY_LAMBDA * maxSim;
+            let diversityPenalty = DIVERSITY_LAMBDA * cand.maxSim;
             if (artistUsed >= MAX_PER_ARTIST) {
                 diversityPenalty += 0.3;
             } else if (
                 picked.length > 0 &&
-                artist &&
-                artist === normField(picked[picked.length - 1]?.item.artist)
+                cand.artist &&
+                cand.artist === lastArtist
             ) {
                 diversityPenalty += 0.15;
             }
@@ -239,19 +288,65 @@ export function rankCandidates(input: {
             break;
         }
         remaining.splice(remaining.indexOf(chosen), 1);
-        const artist = normField(chosen.candidate.item.artist);
-        if (artist) {
-            artistCounts.set(artist, (artistCounts.get(artist) ?? 0) + 1);
+        if (chosen.artist) {
+            artistCounts.set(
+                chosen.artist,
+                (artistCounts.get(chosen.artist) ?? 0) + 1,
+            );
         }
-        const family = versionFamily(chosen.candidate.item);
-        if (family) {
-            pickedFamilies.add(family);
+        if (chosen.family) {
+            pickedFamilies.add(chosen.family);
         }
         platformCounts.set(
             chosen.candidate.item.platform,
             (platformCounts.get(chosen.candidate.item.platform) ?? 0) + 1,
         );
-        pickedKeys.push(chosen.key);
+        // 新入选项只和剩余候选各比一次，更新各自的最高相似度（MMR 相似度项只取 max）
+        const chosenVec = vectors.get(chosen.key) ?? new Map();
+        let sinceTick = 0;
+        for (const cand of remaining) {
+            if ((sinceTick += 1) % 64 === 0 && Date.now() - sliceAt >= SLICE_BUDGET_MS) {
+                yield;
+                sliceAt = Date.now();
+            }
+            if (cand.maxSim >= 1) {
+                continue;
+            }
+            const co = graph.similarity(cand.key, chosen.key);
+            // 同曲风打散打折：同一 tag 的歌很多，不应像「同一首歌」那样重罚
+            const tag =
+                tagSimilarity(
+                    tagIndex,
+                    cand.candidate.item,
+                    chosen.candidate.item,
+                ) * 0.6;
+            // 与 contentSimilarity 同一公式，用备好的归一化字段算
+            const a = norms.get(cand.key);
+            const b = norms.get(chosen.key);
+            const vecA = vectors.get(cand.key);
+            let text = 0;
+            if (a && b && vecA) {
+                let bonus = 0;
+                if (a.artist && a.artist === b.artist) {
+                    bonus += 0.35;
+                }
+                if (
+                    a.album &&
+                    a.album === b.album &&
+                    a.title !== b.title
+                ) {
+                    bonus += 0.12;
+                }
+                if (a.platform === b.platform) {
+                    bonus += 0.04;
+                }
+                text = Math.min(1, cosine(vecA, chosenVec) * 0.72 + bonus);
+            }
+            const sim = Math.max(co, tag, text);
+            if (sim > cand.maxSim) {
+                cand.maxSim = sim;
+            }
+        }
         picked.push({
             item: chosen.candidate.item,
             score: Math.round(bestValue * 1000) / 1000,
@@ -262,6 +357,10 @@ export function rankCandidates(input: {
                 diversity: Math.round(DIVERSITY_LAMBDA * 1000) / 1000,
             },
         });
+        if (Date.now() - sliceAt >= SLICE_BUDGET_MS) {
+            yield;
+            sliceAt = Date.now();
+        }
     }
 
     // 探索位：有个人画像时才插（冷启动全是热门，不需要再插热门）
@@ -277,8 +376,40 @@ export function rankCandidates(input: {
     return picked;
 }
 
-/** 一步生成推荐：画像 → 共现图 → 歌手共现图 → 类型索引 → 两段式排序 + 探索位 */
-export function generateRankings(input: {
+function drainRanking(
+    steps: Generator<void, Recommendation[], void>,
+): Recommendation[] {
+    let step = steps.next();
+    while (!step.done) {
+        step = steps.next();
+    }
+    return step.value;
+}
+
+async function drainRankingAsync(
+    steps: Generator<void, Recommendation[], void>,
+): Promise<Recommendation[]> {
+    let step = steps.next();
+    while (!step.done) {
+        await new Promise<void>(resolve => setTimeout(resolve, 0));
+        step = steps.next();
+    }
+    return step.value;
+}
+
+/** 同步排序入口（单测 / 小数据）：与异步入口结果一致 */
+export function rankCandidates(input: RankInput): Recommendation[] {
+    return drainRanking(rankCandidatesSteps(input));
+}
+
+/** 协作式异步排序：耗时阶段按时间片让出事件循环，避免刷新推荐时卡住转场与点击 */
+export async function rankCandidatesAsync(
+    input: RankInput,
+): Promise<Recommendation[]> {
+    return drainRankingAsync(rankCandidatesSteps(input));
+}
+
+type GenerateRankingsInput = {
     profile: UserProfile;
     candidates: readonly Candidate[];
     playlists: readonly (readonly MusicItem[])[];
@@ -288,7 +419,12 @@ export function generateRankings(input: {
     explore?: ExploreOptions;
     /** 推荐歌单 / 榜单来源分组（低权重进共现图，只用于候选相似度，不进用户画像） */
     sourcePlaylists?: readonly (readonly MusicItem[])[];
-}): Recommendation[] {
+};
+
+function buildRankingGraphs(input: GenerateRankingsInput): {
+    graph: CoplayGraph;
+    artistGraph: ArtistGraph;
+} {
     const graph = buildCoplayGraph({
         sessions: input.profile.sessions,
         playlists: [
@@ -310,16 +446,40 @@ export function generateRankings(input: {
         ],
         now: input.now,
     });
-    return rankCandidates({
+    return { graph, artistGraph };
+}
+
+function rankingInput(
+    input: GenerateRankingsInput,
+    graphs: { graph: CoplayGraph; artistGraph: ArtistGraph },
+): RankInput {
+    return {
         profile: input.profile,
-        graph,
-        artistGraph,
+        graph: graphs.graph,
+        artistGraph: graphs.artistGraph,
         candidates: input.candidates,
         sources: input.sources,
         now: input.now,
         limit: input.limit,
         explore: input.explore,
-    });
+    };
+}
+
+/** 一步生成推荐：画像 → 共现图 → 歌手共现图 → 类型索引 → 两段式排序 + 探索位 */
+export function generateRankings(
+    input: GenerateRankingsInput,
+): Recommendation[] {
+    return rankCandidates(rankingInput(input, buildRankingGraphs(input)));
+}
+
+/** 协作式异步生成：先让出一拍再起算，之后在排序时间片内持续让出（推荐页 / 播放页背景刷新用） */
+export async function generateRankingsAsync(
+    input: GenerateRankingsInput,
+): Promise<Recommendation[]> {
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    return rankCandidatesAsync(
+        rankingInput(input, buildRankingGraphs(input)),
+    );
 }
 
 /** 从历史 / 收藏 / 自建歌单 / 反馈直接构造画像的便捷入口 */

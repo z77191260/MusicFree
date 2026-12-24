@@ -131,11 +131,19 @@ export function buildTagIndex(
     const emptyContexts: ReadonlySet<string> = new Set();
     const tagCache = new Map<string, ReadonlyMap<string, number>>();
     const ctxCache = new Map<string, ReadonlySet<string>>();
+    // 候选 × 种子会反复查同一批对象：再按对象身份兜一层，省掉每次 mediaKey 的序列化
+    const tagByItem = new WeakMap<MusicItem, ReadonlyMap<string, number>>();
+    const ctxByItem = new WeakMap<MusicItem, ReadonlySet<string>>();
 
     const tagWeightsOf = (item: MusicItem): ReadonlyMap<string, number> => {
+        const byObject = tagByItem.get(item);
+        if (byObject) {
+            return byObject;
+        }
         const key = mediaKey(item);
         const cached = tagCache.get(key);
         if (cached) {
+            tagByItem.set(item, cached);
             return cached;
         }
         const out = new Map<string, number>();
@@ -163,13 +171,19 @@ export function buildTagIndex(
         const result: ReadonlyMap<string, number> =
             out.size > 0 ? out : emptyTags;
         tagCache.set(key, result);
+        tagByItem.set(item, result);
         return result;
     };
 
     const contextIdsOf = (item: MusicItem): ReadonlySet<string> => {
+        const byObject = ctxByItem.get(item);
+        if (byObject) {
+            return byObject;
+        }
         const key = mediaKey(item);
         const cached = ctxCache.get(key);
         if (cached) {
+            ctxByItem.set(item, cached);
             return cached;
         }
         const direct = byKey.get(key);
@@ -184,6 +198,7 @@ export function buildTagIndex(
             ? bucket.contexts
             : emptyContexts;
         ctxCache.set(key, result);
+        ctxByItem.set(item, result);
         return result;
     };
 
@@ -196,6 +211,22 @@ export function buildTagIndex(
     };
 }
 
+/** 标签表权重平方和（按表对象缓存：同一首歌的标签表在索引里是复用对象） */
+const tagNormCache = new WeakMap<ReadonlyMap<string, number>, number>();
+
+function tagNormSquared(map: ReadonlyMap<string, number>): number {
+    const cached = tagNormCache.get(map);
+    if (cached !== undefined) {
+        return cached;
+    }
+    let sum = 0;
+    for (const weight of map.values()) {
+        sum += weight * weight;
+    }
+    tagNormCache.set(map, sum);
+    return sum;
+}
+
 /** 加权标签余弦相似度 */
 function weightedTagCosine(
     a: ReadonlyMap<string, number>,
@@ -205,10 +236,7 @@ function weightedTagCosine(
         return 0;
     }
     let dot = 0;
-    let normA = 0;
-    let normB = 0;
     for (const [tag, weight] of a) {
-        normA += weight * weight;
         const other = b.get(tag);
         if (other !== undefined) {
             dot += weight * other;
@@ -217,10 +245,7 @@ function weightedTagCosine(
     if (dot === 0) {
         return 0;
     }
-    for (const weight of b.values()) {
-        normB += weight * weight;
-    }
-    return dot / Math.sqrt(normA * normB);
+    return dot / Math.sqrt(tagNormSquared(a) * tagNormSquared(b));
 }
 
 /** 两个集合的余弦相似度（共享数 / sqrt(|A|·|B|)） */

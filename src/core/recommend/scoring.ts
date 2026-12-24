@@ -71,6 +71,39 @@ function songIdentity(item: MusicItem): string {
     return `${normField(item.title)}|${normField(item.artist)}`;
 }
 
+/**
+ * 单曲的归一化字段与键缓存：打分时同一首歌会作为种子被成百上千个候选反复比较，
+ * 字段归一化、mediaKey 序列化与语种正则判定只算一次
+ */
+interface ItemInfo {
+    key: string;
+    artist: string;
+    album: string;
+    identity: string;
+    lang: ReturnType<typeof languageOf>;
+}
+
+const itemInfoCache = new WeakMap<MusicItem, ItemInfo>();
+
+function itemInfoOf(item: MusicItem): ItemInfo {
+    const cached = itemInfoCache.get(item);
+    if (cached) {
+        return cached;
+    }
+    const artist = normField(item.artist);
+    const album = normField(item.album);
+    const title = normField(item.title);
+    const info: ItemInfo = {
+        key: mediaKey(item),
+        artist,
+        album,
+        identity: `${title}|${artist}`,
+        lang: languageOf(item),
+    };
+    itemInfoCache.set(item, info);
+    return info;
+}
+
 /** 空打分拆解 */
 export function zeroBreakdown(): ScoreBreakdown {
     return {
@@ -167,7 +200,8 @@ export function scoreOne(input: {
         maxAlbumWeight,
     } = input;
     const item = candidate.item;
-    const key = mediaKey(item);
+    const itemInfo = itemInfoOf(item);
+    const key = itemInfo.key;
     const zero = zeroBreakdown();
 
     // 冷启动：没有画像，按榜单热度与来源覆盖度排序
@@ -192,18 +226,19 @@ export function scoreOne(input: {
     }
 
     const vec = vectors.get(key) ?? new Map<string, number>();
-    const artist = normField(item.artist);
-    const album = normField(item.album);
-    const identity = songIdentity(item);
-    const lang = languageOf(item);
+    const artist = itemInfo.artist;
+    const album = itemInfo.album;
+    const identity = itemInfo.identity;
+    const lang = itemInfo.lang;
 
     // ---- 第二步：和「你喜欢的歌」比，判断它是不是同类型 ----
     const hits: SeedHit[] = [];
     for (const seed of seeds) {
         const seedItem = seed.item;
-        const seedKey = mediaKey(seedItem);
-        const seedArtist = normField(seedItem.artist);
-        const seedAlbum = normField(seedItem.album);
+        const seedInfo = itemInfoOf(seedItem);
+        const seedKey = seedInfo.key;
+        const seedArtist = seedInfo.artist;
+        const seedAlbum = seedInfo.album;
         const tag = tagSimilarity(tagIndex, item, seedItem);
         const sameArtist =
             artist && seedArtist && artist === seedArtist ? 1 : 0;
@@ -211,7 +246,7 @@ export function scoreOne(input: {
             album &&
             seedAlbum &&
             album === seedAlbum &&
-            identity !== songIdentity(seedItem)
+            identity !== seedInfo.identity
                 ? 1
                 : 0;
         const artistCo =
@@ -222,7 +257,7 @@ export function scoreOne(input: {
             graph.similarity(key, seedKey),
             graph.secondHop(key, seedKey),
         );
-        const seedLang = languageOf(seedItem);
+        const seedLang = seedInfo.lang;
         const sameLang =
             lang !== 'unknown' && seedLang !== 'unknown' && lang === seedLang
                 ? 1
@@ -279,7 +314,7 @@ export function scoreOne(input: {
         if (!r) {
             continue;
         }
-        const rKey = mediaKey(r);
+        const rKey = itemInfoOf(r).key;
         const recency = 1 / (1 + i * 0.25);
         const co = graph.similarity(key, rKey);
         const text = contentSimilarity(

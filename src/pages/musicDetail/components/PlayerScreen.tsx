@@ -88,7 +88,7 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
     const { height } = useWindowDimensions();
     const queue = useQueue();
     const current = useCurrentMusic();
-    const { snapshot, loading } = useRecommendations();
+    const { snapshot, loading } = useRecommendations({ autoRefresh: home });
     const compact = height < COMPACT_HEIGHT;
     const navHeight = compact ? PLAYER_COMPACT_NAV_HEIGHT : PLAYER_NAV_HEIGHT;
 

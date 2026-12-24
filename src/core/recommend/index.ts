@@ -8,7 +8,11 @@ import {
     type CandidatePool,
     type StoredCandidate,
 } from './candidates';
-import { generateRankings, profileFrom, type ExploreOptions } from './engine';
+import {
+    generateRankingsAsync,
+    profileFrom,
+    type ExploreOptions,
+} from './engine';
 import { buildProfile, completionScore } from './profile';
 import { createRecommendStore } from './store';
 import { attachFeedbackTracker } from './tracker';
@@ -290,7 +294,7 @@ export class Recommend {
             rate: exploreRate,
             excludeKeys: excludeExploreKeys,
         };
-        const ranked = generateRankings({
+        const ranked = await generateRankingsAsync({
             profile,
             candidates: effectivePool.candidates,
             playlists: effectivePool.playlists,
@@ -341,37 +345,55 @@ export function provideRecommend(instance: Recommend): void {
     recommend = instance;
 }
 
-/** 推荐页 / 首页入口卡订阅推荐快照；首次挂载自动触发一次温和刷新 */
-export function useRecommendations(): {
-    snapshot: RecommendSnapshot | null;
-    loading: boolean;
-    refresh: (force?: boolean) => Promise<void>;
-} {
+/** 只读订阅推荐快照（播放页等只需要读当前快照、不主动触发生成的场景） */
+function useRecommendationSnapshot(): RecommendSnapshot | null {
     const [snapshot, setSnapshot] = useState<RecommendSnapshot | null>(
         () => recommend?.getSnapshot() ?? null,
     );
-    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         setSnapshot(recommend.getSnapshot());
         return recommend.subscribe(() => setSnapshot(recommend.getSnapshot()));
     }, []);
 
+    return snapshot;
+}
+
+/**
+ * 推荐页 / 播放页首页实例用：挂载后订阅快照，并在首屏交互结束后后台温和刷新一次
+ * autoRefresh=false 时只订阅不刷新（正在播放路由的播放页实例不该在进入时触发重排）
+ */
+export function useRecommendations(options?: { autoRefresh?: boolean }): {
+    snapshot: RecommendSnapshot | null;
+    loading: boolean;
+    refresh: (force?: boolean) => Promise<void>;
+} {
+    const autoRefresh = options?.autoRefresh ?? true;
+    const snapshot = useRecommendationSnapshot();
+    const [loading, setLoading] = useState(false);
+
     useEffect(() => {
+        if (!autoRefresh) {
+            return;
+        }
         let alive = true;
         setLoading(true);
-        recommend
-            .refresh()
-            .catch(() => {})
-            .finally(() => {
-                if (alive) {
-                    setLoading(false);
-                }
-            });
+        // 让出一拍再刷新：不在导航挂载 / 转场路径上同步做推荐重排
+        const timer = setTimeout(() => {
+            recommend
+                .refresh()
+                .catch(() => {})
+                .finally(() => {
+                    if (alive) {
+                        setLoading(false);
+                    }
+                });
+        }, 0);
         return () => {
             alive = false;
+            clearTimeout(timer);
         };
-    }, []);
+    }, [autoRefresh]);
 
     const refresh = useCallback(async (force = false) => {
         setLoading(true);
