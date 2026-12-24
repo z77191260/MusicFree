@@ -362,7 +362,7 @@
         "fontSize": "Size",
         "lockedHint": "Locked. Unlock it in floating lyrics settings",
         "a11y": {
-            "openApp": "Open MusicFree",
+            "openApp": "Open StarIsle Music",
             "close": "Close floating lyrics",
             "lock": "Lock lyrics card",
             "settings": "Floating lyrics settings",
@@ -378,7 +378,7 @@
         "title": "Overlay Permission Required",
         "message": "Floating lyrics need to display over other apps. Grant the overlay permission in system settings.",
         "confirm": "Open Settings",
-        "backgroundHint": "Overlay permission required. Open MusicFree and try again.",
+        "backgroundHint": "Overlay permission required. Open StarIsle Music and try again.",
         "openSettingsFailed": "Couldn't open system settings. Please grant \"Display over other apps\" manually."
     },
     "audioEffect": {
@@ -408,7 +408,7 @@
         "pack": {
             "title": "Effect packs",
             "import": "Import effect pack",
-            "importHint": "MusicFree effect packs (.mfeffect), Equalizer APO parameter files (.txt), and impulse responses (.wav)",
+            "importHint": "StarIsle effect packs (.mfeffect), Equalizer APO parameter files (.txt), and impulse responses (.wav)",
             "presetCount": {
                 "one": "{count} preset",
                 "other": "{count} presets"
@@ -1370,8 +1370,8 @@
         "legacyAppOnly": "For app 0.x only · Some features may not work",
         "installConfirm": {
             "title": "Confirm Plugin Installation",
-            "fromUrls": "MusicFree will install from the following:\n{urls}",
-            "fromFile": "MusicFree will install the plugin from “{name}”.",
+            "fromUrls": "StarIsle Music will install from the following:\n{urls}",
+            "fromFile": "StarIsle Music will install the plugin from “{name}”.",
             "confirm": "Install"
         },
         "updateResult": {
@@ -1454,27 +1454,6 @@
         "invalidUrl": "Enter a valid subscription URL (http or https)",
         "duplicateUrl": "This subscription URL already exists"
     },
-    "officialAccountPanel": {
-        "title": "一只猫头猫",
-        "scanHint": "Scan in WeChat to follow",
-        "a11y": {
-            "qr": "一只猫头猫 WeChat official account QR code"
-        }
-    },
-    "developerWordsPanel": {
-        "title": "A word from the developer",
-        "scanHint": "Scan to follow “一只猫头猫”",
-        "a11y": {
-            "qr": "一只猫头猫 WeChat official account QR code",
-            "linkHint": "Opens in another app"
-        }
-    },
-    "redistributionTermsPanel": {
-        "title": "Redistribution terms",
-        "a11y": {
-            "linkHint": "Opens in another app"
-        }
-    },
     "thirdPartyLicensesPanel": {
         "title": "Third-party licenses",
         "platform": {
@@ -1493,38 +1472,12 @@
     "about": {
         "versionCopied": "Version info copied",
         "section": {
-            "author": "Author",
-            "feedback": "Feedback",
-            "channels": "Official channels",
             "terms": "Open source & terms"
         },
-        "author": {
-            "name": "maotoumao",
-            "developerWords": "A word from the developer"
-        },
-        "channel": {
-            "officialAccount": "WeChat Official Account",
-            "officialAccountName": "一只猫头猫",
-            "bilibili": "Bilibili",
-            "xiaohongshu": "Xiaohongshu"
-        },
-        "issue": "Report an issue",
-        "issueChannel": "GitHub Issue",
-        "update": {
-            "check": "Check for updates",
-            "upToDate": "You're on the latest version",
-            "checkFailed": "Update check failed, try again later"
-        },
-        "website": "Website",
-        "repository": "Source code",
-        "license": "License",
-        "redistributionTerms": "Redistribution terms",
         "thirdPartyLicenses": "Third-party licenses",
         "a11y": {
             "version": "Version {version}",
             "versionHint": "Double tap to copy version info",
-            "externalLinkHint": "Opens in another app",
-            "qrCodeHint": "Double tap to show the QR code",
             "detailHint": "Double tap to read the full text"
         }
     },
@@ -1535,7 +1488,7 @@
             "notFound": "The remote file or directory was not found. Check the server address and backup path.",
             "rateLimited": "Too many requests. Try again later.",
             "storageFull": "The server has insufficient storage or quota.",
-            "tooLarge": "This backup exceeds MusicFree’s 64 MiB backup limit, so select fewer items in “What to back up” and try again.",
+            "tooLarge": "This backup exceeds StarIsle Music’s 64 MiB backup limit, so select fewer items in “What to back up” and try again.",
             "unsupported": "The server does not support this request. Check the request method and status code in the error log."
         },
         "title": "Backup & restore",
@@ -1561,7 +1514,7 @@
             },
             "overReadLimit": {
                 "title": "Backup finished",
-                "message": "Your backup was saved. It exceeds 64 MiB, so this version of MusicFree can’t restore it, even on this device. Select fewer items in “What to back up,” then choose “Save to Downloads” again."
+                "message": "Your backup was saved. It exceeds 64 MiB, so this version of StarIsle Music can’t restore it, even on this device. Select fewer items in “What to back up,” then choose “Save to Downloads” again."
             }
         },
         "webdav": {
@@ -1584,7 +1537,7 @@
             "urlConfirm": "Read backup",
             "notBackup": {
                 "title": "Invalid backup",
-                "message": "Use a valid backup exported by MusicFree."
+                "message": "Use a valid backup exported by StarIsle Music."
             },
             "corrupt": {
                 "title": "Invalid backup data",
@@ -1851,7 +1804,7 @@
         "insecureWarning": "This address isn't HTTPS. Your username, password, and backup contents travel in the clear",
         "test": "Test connection",
         "testOk": "Connected",
-        "testFailed": "Connection failed: {reason}. You can still save these settings; MusicFree will try to connect again when WebDAV is used",
+        "testFailed": "Connection failed: {reason}. You can still save these settings; StarIsle Music will try to connect again when WebDAV is used",
         "testTimedOut": "Connection timed out: the server never responded. Check the address, port, and network, then try again. You can still save these settings"
     },
     "settings": {

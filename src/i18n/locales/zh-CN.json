@@ -345,7 +345,7 @@
         "fontSize": "字号",
         "lockedHint": "已锁定，可在悬浮歌词设置中解锁",
         "a11y": {
-            "openApp": "打开 MusicFree",
+            "openApp": "打开星屿音乐",
             "close": "关闭悬浮歌词",
             "lock": "锁定歌词卡",
             "settings": "悬浮歌词设置",
@@ -361,7 +361,7 @@
         "title": "需要悬浮窗权限",
         "message": "悬浮歌词需显示在其他应用上层，请在系统设置中授予悬浮窗权限。",
         "confirm": "去设置",
-        "backgroundHint": "需要悬浮窗权限，请打开 MusicFree 后重试",
+        "backgroundHint": "需要悬浮窗权限，请打开星屿音乐后重试",
         "openSettingsFailed": "无法打开系统设置，请手动前往「显示在其他应用上层」授予权限"
     },
     "audioEffect": {
@@ -391,7 +391,7 @@
         "pack": {
             "title": "音效包",
             "import": "导入音效包",
-            "importHint": "MusicFree 音效包（.mfeffect）、Equalizer APO 参数文件（.txt）和脉冲响应（.wav）",
+            "importHint": "星屿音乐音效包（.mfeffect）、Equalizer APO 参数文件（.txt）和脉冲响应（.wav）",
             "presetCount": {
                 "other": "{count} 个预设"
             },
@@ -1396,27 +1396,6 @@
         "invalidUrl": "请输入有效的订阅地址（http 或 https 开头）",
         "duplicateUrl": "该订阅地址已存在"
     },
-    "officialAccountPanel": {
-        "title": "一只猫头猫",
-        "scanHint": "在微信里扫一扫关注",
-        "a11y": {
-            "qr": "一只猫头猫 公众号二维码"
-        }
-    },
-    "developerWordsPanel": {
-        "title": "开发者的话",
-        "scanHint": "扫码关注「一只猫头猫」",
-        "a11y": {
-            "qr": "一只猫头猫 公众号二维码",
-            "linkHint": "将在其他应用中打开"
-        }
-    },
-    "redistributionTermsPanel": {
-        "title": "二次开发约定",
-        "a11y": {
-            "linkHint": "将在其他应用中打开"
-        }
-    },
     "thirdPartyLicensesPanel": {
         "title": "第三方开源许可",
         "platform": {
@@ -1435,38 +1414,12 @@
     "about": {
         "versionCopied": "已复制版本信息",
         "section": {
-            "author": "作者",
-            "feedback": "反馈",
-            "channels": "官方渠道",
             "terms": "开源与条款"
         },
-        "author": {
-            "name": "猫头猫",
-            "developerWords": "开发者的话"
-        },
-        "channel": {
-            "officialAccount": "公众号",
-            "officialAccountName": "一只猫头猫",
-            "bilibili": "B 站",
-            "xiaohongshu": "小红书"
-        },
-        "issue": "提交问题",
-        "issueChannel": "GitHub Issue",
-        "update": {
-            "check": "检查更新",
-            "upToDate": "已是最新版本",
-            "checkFailed": "检查更新失败，稍后再试"
-        },
-        "website": "官方网站",
-        "repository": "代码仓库",
-        "license": "开源许可",
-        "redistributionTerms": "二次开发约定",
         "thirdPartyLicenses": "第三方开源许可",
         "a11y": {
             "version": "版本 {version}",
             "versionHint": "点按两次复制版本信息",
-            "externalLinkHint": "将在其他应用中打开",
-            "qrCodeHint": "点按两次查看二维码",
             "detailHint": "点按两次查看详细内容"
         }
     },
@@ -1478,7 +1431,7 @@
             "notFound": "未找到远端文件或目录，请检查服务器地址及备份路径",
             "rateLimited": "服务器请求过于频繁，请稍后重试",
             "storageFull": "服务器存储空间或配额不足",
-            "tooLarge": "备份超过 MusicFree 的 64 MiB 备份上限，请在「备份内容」里少选几项再试",
+            "tooLarge": "备份超过星屿音乐的 64 MiB 备份上限，请在「备份内容」里少选几项再试",
             "unsupported": "服务器不支持本次请求，请查看错误日志中的请求方法和状态码"
         },
         "opInProgress": "已有操作正在进行，稍等一下",
@@ -1503,7 +1456,7 @@
             },
             "overReadLimit": {
                 "title": "备份已完成",
-                "message": "备份文件已保存。文件超过 64 MiB，当前版本的 MusicFree 即使在本设备上也无法恢复这份备份。请在「备份内容」里少选几项，再点「保存到下载」重新导出。"
+                "message": "备份文件已保存。文件超过 64 MiB，当前版本的星屿音乐 即使在本设备上也无法恢复这份备份。请在「备份内容」里少选几项，再点「保存到下载」重新导出。"
             }
         },
         "webdav": {
@@ -1526,7 +1479,7 @@
             "urlConfirm": "读取备份",
             "notBackup": {
                 "title": "备份格式不正确",
-                "message": "请使用由 MusicFree 导出的有效备份"
+                "message": "请使用由星屿音乐导出的有效备份"
             },
             "corrupt": {
                 "title": "备份内容异常",

@@ -10,10 +10,10 @@
     <string name="app_widget_standard_description">Shows the cover, title, and progress bar with a favorite button at the top right and previous, play/pause, and next buttons.</string>
     <string name="app_widget_lyric_description">Shows the current and next lyric lines with favorite, previous, play/pause, and next buttons.</string>
     <string name="app_widget_empty_title">Nothing playing</string>
-    <string name="app_widget_empty_hint">Tap to open MusicFree</string>
-    <string name="app_widget_preview_title">Moonlag</string>
-    <string name="app_widget_preview_artist">Maotoumao</string>
-    <string name="app_widget_preview_subtitle">Maotoumao · Button Star Atlas</string>
+    <string name="app_widget_empty_hint">Tap to open StarIsle Music</string>
+    <string name="app_widget_preview_title">Star Voyage</string>
+    <string name="app_widget_preview_artist">StarIsle</string>
+    <string name="app_widget_preview_subtitle">StarIsle · Star Voyage</string>
     <string name="app_widget_preview_lyric">The current lyric line appears here</string>
     <string name="app_widget_play">Play</string>
     <string name="app_widget_pause">Pause</string>

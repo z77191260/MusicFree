@@ -2,7 +2,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import appIconSource from '@/assets/images/app-icon.png';
 import { showToast } from '@/components/overlay';
-import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Image } from '@/components/ui/Image';
 import { Text } from '@/components/ui/Text';
@@ -12,12 +11,10 @@ import { useT } from '@/i18n';
 import { copyText } from '@/infra/clipboard';
 import { appVersion } from '@/infra/device';
 
-import { useCheckUpdate } from '../hooks/useCheckUpdate';
-
-/** 产品名不进 i18n：它是标识本身，任何语言下都读作「星屿音乐」（基于 MusicFree，AGPL-3.0） */
+/** 产品名不进 i18n：它是标识本身，任何语言下都读作「星屿音乐」 */
 const APP_NAME = '星屿音乐';
 
-/** 应用图标边长（dp）：全页最大的图形元素，与作者头像 40 拉开主次 */
+/** 应用图标边长（dp）：全页最大的图形元素 */
 const APP_ICON_SIZE = 64;
 
 /** 横屏下的图标边长（dp）：垂直空间稀缺，缩一档配合横排 */
@@ -32,7 +29,6 @@ export function AppIdentity() {
     const t = useT();
     const landscape = useOrientation() === 'landscape';
     const iconSize = landscape ? APP_ICON_SIZE_LANDSCAPE : APP_ICON_SIZE;
-    const { checking, checkUpdate } = useCheckUpdate();
 
     const copyVersion = () => {
         copyText(`${APP_NAME} ${appVersion}`)
@@ -76,12 +72,6 @@ export function AppIdentity() {
                     <Icon name="copy" size="sm" color="textDisabled" />
                 </Pressable>
             </View>
-            {/* 全页唯一的主动作：显式按钮，不再是旧版藏在头像上的隐藏手势 */}
-            {/* 文案恒定：Button 在 loading 时把内容整块隐去、只留 Spinner，
-                换成「检查中」既看不见又会让按钮宽度跳一下；忙碌状态由 accessibilityState 播报 */}
-            <Button variant="soft" loading={checking} onPress={checkUpdate}>
-                {t('about.update.check')}
-            </Button>
         </View>
     );
 }
@@ -102,7 +92,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: space.xs,
     },
-    // 横屏把按钮推到行尾：竖排居中会吃掉一半以上可视高度
+    // 横屏把文字块推向行尾：竖排居中会吃掉一半以上可视高度
     textsLandscape: {
         flex: 1,
         alignItems: 'flex-start',

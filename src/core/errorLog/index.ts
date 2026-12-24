@@ -256,7 +256,7 @@ export class ErrorLog implements IErrorLog {
         const env = this.#env;
         const repeat = record.count > 1 ? ` · 发生 ${record.count} 次` : '';
         const lines = [
-            'MusicFree 错误报告',
+            '星屿音乐错误报告',
             `版本 ${env.appVersion} (${env.buildNumber}) · ${env.os} ${env.osVersion} · ${env.deviceModel}`,
             `设备标识 ${safeInstallationId()}`,
             `时间 ${new Date(record.lastAt).toISOString()}`,
