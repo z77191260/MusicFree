@@ -1,19 +1,18 @@
 /**
  * 统一全屏播放页：首页（原「发现流」）与「正在播放」路由共用同一套 UI
  *
- * - 上下滑：切歌（走当前播放队列，随队列增删自动跟页）
- * - 左右滑：封面 / 歌词（当前曲内切换，可记忆到下一首）
- * - 右上角「…」：原封面工具行与歌词工具行的全部动作都收进这张表（首页额外带「换一批 / 音乐库」）
+ * - 顶栏：菜单 / 返回 · 页面标题 · 搜索
+ * - 中部：全屏封面（封面模式）/ 歌词（歌词模式），左右滑切换
+ * - 上下滑：切歌（歌词页关闭竖向切歌，上下滑只滚歌词）
+ * - 底部：歌名/歌手/音质 · 收藏/评论/分享 | 队列/更多 · 细进度条 · 音乐库/播放暂停/歌词三键
  * - 播到推荐队列最后一首时，后台自动续接新一批 20 首追加进队列（见 useQueueAutoExtend）
  */
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import PagerView, {
-    type PagerViewOnPageScrollEvent,
     type PagerViewOnPageSelectedEvent,
 } from 'react-native-pager-view';
-import { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppBar } from '@/components/layout/AppBar';
@@ -28,7 +27,7 @@ import {
     useRecommendations,
     type Recommendation,
 } from '@/core/recommend';
-import { layout, space } from '@/design';
+import { space } from '@/design';
 import { useT } from '@/i18n';
 import { mediaKey } from '@/utils/media';
 import { KeepScreenAwake } from '@/widgets/player/KeepScreenAwake';
@@ -40,9 +39,8 @@ import {
 import { PLAYER_COMPACT_NAV_HEIGHT, PLAYER_NAV_HEIGHT } from '../lib/layout';
 import { type NowPlayingMode } from '../lib/mode';
 
-import { NowPlayingNav } from './NowPlayingNav';
-import { NowPlayingMoreButton } from './NowPlayingToolsMenu';
 import { PlayerPage } from './PlayerPage';
+import { PlayerTopBar } from './PlayerTopBar';
 
 import type { IconName } from '@/components/ui/icons.generated';
 import type { ActionSheetItem } from '@/widgets/overlays/ActionSheetPanel';
@@ -50,7 +48,7 @@ import type { ActionSheetItem } from '@/widgets/overlays/ActionSheetPanel';
 /** 每次推荐流起播 / 续接的曲目数（与 PlayerPage 共用口径） */
 const FEED_BATCH = 20;
 
-/** 矮窗口（横屏 / 分屏）判据：收紧播放键与底距 */
+/** 矮窗口（横屏 / 分屏）判据：顶栏收一档 */
 const COMPACT_HEIGHT = 560;
 
 const modeToIndex = (m: NowPlayingMode) => (m === 'cover' ? 0 : 1);
@@ -64,7 +62,7 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
     const t = useT();
     const navigation = useNavigation();
     const insets = useSafeAreaInsets();
-    const { width, height } = useWindowDimensions();
+    const { height } = useWindowDimensions();
     const queue = useQueue();
     const current = useCurrentMusic();
     const { snapshot, loading } = useRecommendations();
@@ -142,6 +140,9 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
     const openLibrary = useCallback(() => {
         navigation.navigate('Library');
     }, [navigation]);
+    const openSearch = useCallback(() => {
+        navigation.navigate('SearchPage');
+    }, [navigation]);
 
     const extraItems = useMemo<ActionSheetItem[]>(
         () =>
@@ -203,7 +204,6 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
     const [mode, setMode] = useState<NowPlayingMode>(
         () => config.get('musicDetail.defaultView') ?? 'cover',
     );
-    const pagerPosition = useSharedValue(modeToIndex(mode));
     const innerRef = useRef<PagerView>(null);
     const settledInnerRef = useRef(modeToIndex(mode));
 
@@ -214,19 +214,11 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
         }
     }, [mode]);
 
-    // 活动页换人（切歌）后：新的横向 pager 从当前模式起步，下划线位置也对齐
+    // 活动页换人（切歌）后：新的横向 pager 从当前模式起步
     useEffect(() => {
-        const target = modeToIndex(mode);
-        settledInnerRef.current = target;
-        pagerPosition.value = target;
-    }, [activeIndex, mode, pagerPosition]);
+        settledInnerRef.current = modeToIndex(mode);
+    }, [activeIndex, mode]);
 
-    const onInnerPageScroll = useCallback(
-        (e: PagerViewOnPageScrollEvent) => {
-            pagerPosition.value = e.nativeEvent.position + e.nativeEvent.offset;
-        },
-        [pagerPosition],
-    );
     const onInnerPageSelected = useCallback(
         (e: PagerViewOnPageSelectedEvent) => {
             const pos = e.nativeEvent.position;
@@ -235,6 +227,10 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
         },
         [],
     );
+
+    const toggleMode = useCallback(() => {
+        setMode(prev => (prev === 'cover' ? 'lyric' : 'cover'));
+    }, []);
 
     // —— 空态：还没有队列（首次启动正在起播 / 无推荐）——
     if (queue.length === 0) {
@@ -290,14 +286,9 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
         );
     }
 
-    const coverSize = Math.max(
-        120,
-        Math.min(width - layout.screenGutter * 2, height * 0.38, 360),
-    );
     const topInset = insets.top + navHeight + space.sm;
-    const bottomInset = insets.bottom + space.xl;
+    const bottomInset = insets.bottom + space.lg;
     const safeIndex = activeIndex >= 0 ? activeIndex : 0;
-    const positionText = `${safeIndex + 1}/${queue.length}`;
 
     return (
         <Screen background="coverVeil" edges={[]}>
@@ -320,15 +311,12 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
                             active={i === activeIndex}
                             neighbor={Math.abs(i - safeIndex) <= 1}
                             mode={mode}
-                            coverSize={coverSize}
-                            compact={compact}
                             topInset={topInset}
                             bottomInset={bottomInset}
-                            navHeight={navHeight}
-                            positionText={positionText}
                             innerRef={innerRef}
-                            onInnerPageScroll={onInnerPageScroll}
                             onInnerPageSelected={onInnerPageSelected}
+                            onToggleMode={toggleMode}
+                            extraItems={extraItems}
                         />
                     </View>
                 ))}
@@ -338,17 +326,19 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
                 style={[styles.topBar, { paddingTop: insets.top }]}
                 pointerEvents="box-none"
             >
-                <NowPlayingNav
-                    position={pagerPosition}
-                    mode={mode}
-                    onModeChange={setMode}
-                    compact={compact}
+                <PlayerTopBar
+                    title={
+                        home
+                            ? t('musicDetail.recommendTitle')
+                            : t('musicDetail.nowPlayingTitle')
+                    }
                     leadingIcon={home ? 'menu' : 'chevron-left'}
                     leadingLabel={
                         home ? t('home.a11y.openDrawer') : t('common.back')
                     }
                     onLeadingPress={home ? openDrawer : goBack}
-                    trailing={<NowPlayingMoreButton extraItems={extraItems} />}
+                    onSearch={openSearch}
+                    compact={compact}
                 />
             </View>
         </Screen>

@@ -17,7 +17,12 @@ import { CastTargetLabel } from '@/widgets/cast/CastTargetLabel';
 const SEEK_SETTLE_MS = 1200;
 
 /** 进度：SeekBar + 时间标签，独立订阅 useProgress（500ms tick 只重渲染本条） */
-export const Progress = memo(function ProgressBase() {
+export const Progress = memo(function ProgressBase({
+    minimal = false,
+}: {
+    /** 极简模式：细轨、无时间标签与设备名（播放页截图风格用），保留点按/拖动 seek */
+    minimal?: boolean;
+} = {}) {
     const colors = useColors();
     const t = useT();
     const { position, duration, buffered } = useProgress();
@@ -43,35 +48,45 @@ export const Progress = memo(function ProgressBase() {
     );
 
     const value = optimistic ?? position;
+    const seekBar = (
+        <SeekBar
+            value={value}
+            max={duration}
+            buffered={buffered}
+            trackHeight={minimal ? 2 : undefined}
+            thumb={minimal ? 'active' : undefined}
+            thumbSize={minimal ? 10 : undefined}
+            activeThumbSize={minimal ? 14 : undefined}
+            trackColor={colors.coverBorder}
+            fillColor={minimal ? colors.coverText : colors.coverAccent}
+            bufferedColor={colord(colors.coverText)
+                .alpha(minimal ? 0.2 : 0.28)
+                .toRgbString()}
+            thumbColor={colors.coverText}
+            accessibilityLabel={t('musicDetail.a11y.progress')}
+            onSeekChange={setPreview}
+            onSeekEnd={v => {
+                setOptimistic(v);
+                setPreview(null);
+                if (settleTimer.current) {
+                    clearTimeout(settleTimer.current);
+                }
+                settleTimer.current = setTimeout(() => {
+                    settleTimer.current = null;
+                    setOptimistic(null);
+                }, SEEK_SETTLE_MS);
+                // seek 失败则回滚乐观值，条回到真实位置、不卡在目标
+                player.seekTo(v).catch(() => setOptimistic(null));
+            }}
+            onSeekCancel={() => setPreview(null)}
+        />
+    );
+    if (minimal) {
+        return seekBar;
+    }
     return (
         <View>
-            <SeekBar
-                value={value}
-                max={duration}
-                buffered={buffered}
-                trackColor={colors.coverBorder}
-                fillColor={colors.coverAccent}
-                bufferedColor={colord(colors.coverText)
-                    .alpha(0.28)
-                    .toRgbString()}
-                thumbColor={colors.coverText}
-                accessibilityLabel={t('musicDetail.a11y.progress')}
-                onSeekChange={setPreview}
-                onSeekEnd={v => {
-                    setOptimistic(v);
-                    setPreview(null);
-                    if (settleTimer.current) {
-                        clearTimeout(settleTimer.current);
-                    }
-                    settleTimer.current = setTimeout(() => {
-                        settleTimer.current = null;
-                        setOptimistic(null);
-                    }, SEEK_SETTLE_MS);
-                    // seek 失败则回滚乐观值，条回到真实位置、不卡在目标
-                    player.seekTo(v).catch(() => setOptimistic(null));
-                }}
-                onSeekCancel={() => setPreview(null)}
-            />
+            {seekBar}
             {/* 时间行不传 lineHeight（沿用原生字体度量）：本条五个形态共用，
                 改它就改了竖屏与平板的渲染。矮窗口的高度预算按 normal(1.4) 记账，
                 见 lib/layout 的 PROGRESS_HEIGHT——那是保守上界，只多算不少算 */}

@@ -296,14 +296,17 @@ export const NowPlayingToolsMenu = memo(function NowPlayingToolsMenuBase() {
 /** 统一播放页右上角「…」：单键打开同一张工具表；extraItems 可把首页的「换一批 / 音乐库」排在最前 */
 export function NowPlayingMoreButton({
     extraItems,
+    size = 'md',
 }: {
     extraItems?: readonly ActionSheetItem[];
+    size?: 'md' | 'lg';
 }) {
     const t = useT();
     const { openMenu } = useToolsMenu(extraItems);
     return (
         <IconButton
             icon="ellipsis-vertical"
+            size={size}
             tone="coverText"
             accessibilityLabel={t('common.more')}
             onPress={openMenu}

@@ -1,34 +1,34 @@
 /**
- * 单个歌曲页：活动页承载横向翻页（封面 / 歌词）与底部进度、播放控件；
- * 非活动页只做轻量占位（相邻页保留封面），几十页同时挂载也不拖慢
+ * 单个歌曲页：
+ * - 活动页：全屏封面（封面模式，铺满屏幕）/ 歌词（歌词模式），左右滑切换；底部为信息、工具、进度与三键
+ * - 非活动页：相邻页只铺同款全屏封面占位，远处页只铺模糊底，几十页同时挂载也不拖慢
+ * - 竖向切歌由外层 PagerView 负责；歌词页在外层关闭竖向滚动，上下滑只滚歌词
  */
+import { LinearGradient } from 'expo-linear-gradient';
 import { memo, type RefObject } from 'react';
 import { StyleSheet, View } from 'react-native';
 import PagerView, {
-    type PagerViewOnPageScrollEvent,
     type PagerViewOnPageSelectedEvent,
 } from 'react-native-pager-view';
 
-import { Icon } from '@/components/ui/Icon';
-import { Text } from '@/components/ui/Text';
-import { layout, space, useColors } from '@/design';
+import { Image } from '@/components/ui/Image';
+import { coverBackdrop, layout, useColors } from '@/design';
 import { useT } from '@/i18n';
+import { colord } from '@/utils/color';
 import { mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
 import { Backdrop } from '@/widgets/player/Backdrop';
-import { PlayControls } from '@/widgets/player/PlayControls';
-import { PlayerCoverArt } from '@/widgets/player/PlayerCoverArt';
-import { Progress } from '@/widgets/player/Progress';
 
 import { type NowPlayingMode } from '../lib/mode';
 
-import { CoverStage } from './CoverStage';
 import { LyricToggles } from './LyricToggles';
 import { LyricView } from './LyricView';
+import { PlayerDock } from './PlayerDock';
 
 import type { Recommendation } from '@/core/recommend';
 import type { PlainKey } from '@/i18n';
 import type { MusicItem } from '@/types';
+import type { ActionSheetItem } from '@/widgets/overlays/ActionSheetPanel';
 
 const modeToIndex = (m: NowPlayingMode) => (m === 'cover' ? 0 : 1);
 
@@ -41,26 +41,60 @@ const REASON_KEYS: Record<Recommendation['reason'], PlainKey> = {
     hot: 'recommendForYou.reason.hot',
 };
 
+/** 全屏封面：清晰铺满 + 与 Backdrop 同款竖直 scrim（保证文字对比度） */
+const HeroArtwork = memo(function HeroArtworkBase({
+    artwork,
+}: {
+    artwork?: string;
+}) {
+    const colors = useColors();
+    const uri =
+        typeof artwork === 'string' && artwork.trim() ? artwork : undefined;
+    if (!uri) {
+        return null;
+    }
+    const veil = colors.coverVeil;
+    const [top, upper, middle, bottom]: readonly [
+        number,
+        number,
+        number,
+        number,
+    ] = coverBackdrop.scrimAlphas;
+    const veilColors = [
+        colord(veil).alpha(top).toRgbString(),
+        colord(veil).alpha(upper).toRgbString(),
+        colord(veil).alpha(middle).toRgbString(),
+        colord(veil).alpha(bottom).toRgbString(),
+    ] as const;
+    return (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Image source={uri} style={styles.hero} contentFit="cover" />
+            <LinearGradient
+                colors={veilColors}
+                locations={coverBackdrop.scrimLocations}
+                style={StyleSheet.absoluteFill}
+            />
+        </View>
+    );
+});
+
 interface PlayerPageProps {
     item: MusicItem;
     rec: Recommendation | undefined;
     active: boolean;
-    /** 相邻页：渲染封面占位，拖动进场时不空白；远处页只铺氛围底省内存 */
+    /** 相邻页：渲染全屏封面占位，拖动进场时不空白；远处页只铺氛围底 */
     neighbor: boolean;
     mode: NowPlayingMode;
-    coverSize: number;
-    compact: boolean;
     topInset: number;
     bottomInset: number;
-    navHeight: number;
-    positionText: string;
     innerRef: RefObject<PagerView | null>;
-    onInnerPageScroll: (e: PagerViewOnPageScrollEvent) => void;
     onInnerPageSelected: (e: PagerViewOnPageSelectedEvent) => void;
+    onToggleMode: () => void;
+    extraItems?: readonly ActionSheetItem[];
 }
 
 /**
- * 单曲页：活动页承载横向翻页（封面 / 歌词）+ 底部进度与控件；非活动页只做轻量占位
+ * 单曲页：活动页承载横向翻页（封面 / 歌词）+ 底部 Dock；非活动页只做轻量占位
  * 只有活动页订阅歌词与进度，几十页同时挂载也不会拖慢
  */
 export const PlayerPage = memo(function PlayerPageBase({
@@ -69,18 +103,14 @@ export const PlayerPage = memo(function PlayerPageBase({
     active,
     neighbor,
     mode,
-    coverSize,
-    compact,
     topInset,
     bottomInset,
-    navHeight,
-    positionText,
     innerRef,
-    onInnerPageScroll,
     onInnerPageSelected,
+    onToggleMode,
+    extraItems,
 }: PlayerPageProps) {
     const t = useT();
-    const colors = useColors();
     const key = mediaKey(item);
     const title = firstNonBlank(item.title) ?? t('media.unknownTitle');
     const artist = firstNonBlank(item.artist);
@@ -89,19 +119,7 @@ export const PlayerPage = memo(function PlayerPageBase({
         return (
             <View style={styles.pageRoot}>
                 <Backdrop artwork={item.artwork} />
-                {neighbor ? (
-                    <View
-                        style={[
-                            styles.placeholder,
-                            { paddingTop: topInset + navHeight },
-                        ]}
-                    >
-                        <PlayerCoverArt
-                            artwork={item.artwork}
-                            size={coverSize}
-                        />
-                    </View>
-                ) : null}
+                {neighbor ? <HeroArtwork artwork={item.artwork} /> : null}
             </View>
         );
     }
@@ -112,59 +130,28 @@ export const PlayerPage = memo(function PlayerPageBase({
         ? anchor && reason.reason !== 'hot' && reason.reason !== 'artist'
             ? t('recommendForYou.reason.anchor', { title: anchor })
             : t(REASON_KEYS[reason.reason])
-        : '';
+        : undefined;
 
     return (
         <View style={styles.pageRoot}>
             <Backdrop artwork={item.artwork} />
+            {mode === 'cover' ? <HeroArtwork artwork={item.artwork} /> : null}
             <View
                 style={[
                     styles.content,
                     { paddingTop: topInset, paddingBottom: bottomInset },
                 ]}
             >
-                <View style={{ height: navHeight }} />
                 <PagerView
                     ref={innerRef}
                     style={styles.hPager}
                     initialPage={modeToIndex(mode)}
                     overScrollMode="never"
-                    onPageScroll={onInnerPageScroll}
                     onPageSelected={onInnerPageSelected}
                 >
-                    <View style={styles.hPage}>
-                        {reason ? (
-                            <View style={styles.chipRow}>
-                                <View
-                                    style={[
-                                        styles.chip,
-                                        { backgroundColor: colors.coverBorder },
-                                    ]}
-                                >
-                                    <Icon
-                                        name="audio-lines"
-                                        size="xs"
-                                        color="coverText"
-                                    />
-                                    <Text
-                                        size="xs"
-                                        color="coverText"
-                                        numberOfLines={1}
-                                        style={styles.chipText}
-                                    >
-                                        {reasonText}
-                                    </Text>
-                                </View>
-                            </View>
-                        ) : null}
-                        <CoverStage
-                            artwork={item.artwork}
-                            title={title}
-                            artist={artist}
-                            platform={item.platform}
-                        />
-                    </View>
-                    <View style={styles.hPage}>
+                    {/* 封面页：背景即全屏封面，不重复绘制 */}
+                    <View style={styles.hPage} />
+                    <View style={styles.lyricPage}>
                         {/* 与歌词画布等大的一层：给右下角的翻译 / 音译开关一个定位基准 */}
                         <View style={styles.lyricCanvas}>
                             <LyricView key={key} visible={mode === 'lyric'} />
@@ -172,23 +159,14 @@ export const PlayerPage = memo(function PlayerPageBase({
                         </View>
                     </View>
                 </PagerView>
-                <View style={compact ? styles.bottomCompact : styles.bottom}>
-                    <Progress key={key} />
-                    <PlayControls scale={compact ? 'compact' : 'regular'} />
-                    <Text
-                        size="xs"
-                        color="coverTextSecondary"
-                        numberOfLines={1}
-                        style={styles.hint}
-                    >
-                        {positionText} ·{' '}
-                        {t(
-                            mode === 'cover'
-                                ? 'musicDetail.gestureHint'
-                                : 'musicDetail.gestureHintLyric',
-                        )}
-                    </Text>
-                </View>
+                <PlayerDock
+                    title={title}
+                    artist={artist}
+                    reasonText={reasonText}
+                    mode={mode}
+                    onToggleMode={onToggleMode}
+                    extraItems={extraItems}
+                />
             </View>
         </View>
     );
@@ -198,11 +176,13 @@ const styles = StyleSheet.create({
     pageRoot: {
         flex: 1,
     },
-    placeholder: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: layout.screenGutter,
+    hero: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        opacity: 0.92,
     },
     content: {
         flex: 1,
@@ -212,38 +192,12 @@ const styles = StyleSheet.create({
     },
     hPage: {
         flex: 1,
+    },
+    lyricPage: {
+        flex: 1,
         paddingHorizontal: layout.screenGutter,
-        gap: space.md,
     },
     lyricCanvas: {
         flex: 1,
-    },
-    bottom: {
-        paddingHorizontal: layout.screenGutter,
-        paddingBottom: space.xl,
-        gap: space.lg,
-    },
-    bottomCompact: {
-        paddingHorizontal: layout.screenGutter,
-        paddingBottom: space.lg,
-        gap: space.md,
-    },
-    hint: {
-        textAlign: 'center',
-    },
-    chipRow: {
-        flexDirection: 'row',
-    },
-    chip: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.xs,
-        paddingHorizontal: space.sm,
-        paddingVertical: space.xs,
-        borderRadius: 999,
-        maxWidth: '90%',
-    },
-    chipText: {
-        flexShrink: 1,
     },
 });
