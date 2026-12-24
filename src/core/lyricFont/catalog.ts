@@ -3,7 +3,7 @@
  *
  * 每项给预览样句（中文 / 拉丁字体各自用看得出的文字）、在线下载地址（多镜像按序回退）
  * 与许可证说明；安装状态 / 当前选中由 core/lyricFont 的 store 持有
- * 字体均为开源字体（SIL Open Font License 1.1），按需下载，不预置进安装包
+ * 字体均为开源 / 免费商用字体（SIL OFL 1.1、Arphic Public License 等），按需下载，不预置进安装包
  */
 export const SYSTEM_FONT_ID = 'system';
 
@@ -43,13 +43,19 @@ const LATIN_SAMPLE = [
 /** 本地导入字体未知脚本时的默认样句（中文三行） */
 export const DEFAULT_LYRIC_FONT_SAMPLE = CJK_SAMPLE;
 
-/** 同一份字体文件的多个下载源：主 CDN 不通时顺序回退 */
-function mirrors(path: string): readonly string[] {
+/** 任意 GitHub 仓库的同一份文件多镜像（@main 分支）；主 CDN 不通时按序回退 */
+function repoMirrors(repo: string, path: string): readonly string[] {
     return [
-        `https://cdn.jsdelivr.net/gh/google/fonts@main/${path}`,
-        `https://fastly.jsdelivr.net/gh/google/fonts@main/${path}`,
-        `https://raw.githubusercontent.com/google/fonts/main/${path}`,
+        `https://cdn.jsdelivr.net/gh/${repo}@main/${path}`,
+        `https://fastly.jsdelivr.net/gh/${repo}@main/${path}`,
+        `https://gcore.jsdelivr.net/gh/${repo}@main/${path}`,
+        `https://raw.githubusercontent.com/${repo}/main/${path}`,
     ];
+}
+
+/** google/fonts 仓库内的字体：多镜像顺序回退 */
+function mirrors(path: string): readonly string[] {
+    return repoMirrors('google/fonts', path);
 }
 
 export const LYRIC_FONT_CATALOG: readonly LyricFontDef[] = [
@@ -64,6 +70,16 @@ export const LYRIC_FONT_CATALOG: readonly LyricFontDef[] = [
         sample: CJK_SAMPLE,
         urls: mirrors('ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf'),
         license: 'SIL OFL 1.1',
+    },
+    {
+        id: 'xuanhe-shoujin',
+        name: '宣和瘦金',
+        sample: CJK_SAMPLE,
+        urls: repoMirrors(
+            'gradetwo/shoujin',
+            'fonts/ttf/XuanheShoujin-Regular.ttf',
+        ),
+        license: 'Arphic Public License (1999)',
     },
     {
         id: 'pacifico',

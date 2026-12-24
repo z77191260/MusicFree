@@ -1121,7 +1121,7 @@
         "removeTitle": "删除字体",
         "removeMessage": "删除「{name}」？删除后会恢复为系统默认字体。",
         "localName": "本地字体",
-        "footer": "字体来自公开的开源字体库（SIL OFL 1.1），点按即可按需下载安装；也可点右上角 + 从本地导入 TTF / OTF 字体。"
+        "footer": "字体来自公开的开源字体库（SIL OFL 1.1、Arphic Public License 等开源许可），点按即可按需下载安装；也可点右上角 + 从本地导入 TTF / OTF 字体。"
     },
     "themeEditor": {
         "title": "编辑主题",

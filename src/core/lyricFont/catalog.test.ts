@@ -26,11 +26,16 @@ describe('歌词字体目录', () => {
     });
 
     it('目录字体都声明了开源许可证；未知 id 返回 undefined', () => {
+        const knownLicenses = [
+            'SIL OFL 1.1',
+            'Arphic Public License (1999)',
+        ];
         expect(
             LYRIC_FONT_CATALOG.filter(f => f.id !== SYSTEM_FONT_ID).every(
-                f => f.license === 'SIL OFL 1.1',
+                f => !!f.license && knownLicenses.includes(f.license),
             ),
         ).toBe(true);
+        expect(lyricFontDef('xuanhe-shoujin')?.name).toBe('宣和瘦金');
         expect(lyricFontDef(SYSTEM_FONT_ID)?.name).toBe('系统默认');
         expect(lyricFontDef('missing-font')).toBeUndefined();
     });

@@ -1168,7 +1168,7 @@
         "removeTitle": "Remove font",
         "removeMessage": "Remove “{name}”? Lyrics will fall back to the system font.",
         "localName": "Local font",
-        "footer": "Fonts come from open-source libraries (SIL OFL 1.1) and are downloaded on demand. Tap + to import a local .ttf or .otf font."
+        "footer": "Fonts come from open-source libraries (SIL OFL 1.1, Arphic Public License and similar) and are downloaded on demand. Tap + to import a local .ttf or .otf font."
     },
     "themeEditor": {
         "title": "Edit theme",
