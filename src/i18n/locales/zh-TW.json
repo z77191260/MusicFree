@@ -1110,10 +1110,12 @@
         "installing": "安裝中…",
         "refresh": "重新整理",
         "import": "從檔案安裝",
+        "importEntryTitle": "匯入本機字體",
+        "importEntrySubtitle": "自備 TTF / OTF 字體包，選中後自動安裝並啟用",
         "installHint": "點按下載並啟用",
         "refreshed": "已重新整理字體清單",
         "installedToast": "「{name}」安裝成功",
-        "installFailed": "字體安裝失敗，請檢查網路，或點右上角 + 從本機檔案匯入",
+        "installFailed": "字體安裝失敗，請檢查網路，或點上方「匯入本機字體」自行安裝",
         "importInvalid": "請選擇 .ttf / .otf 格式的字體檔",
         "importedToast": "已安裝「{name}」",
         "importFailed": "字體匯入失敗，請確認檔案是有效的 .ttf / .otf 字體",
@@ -1121,7 +1123,7 @@
         "removeTitle": "刪除字體",
         "removeMessage": "刪除「{name}」？刪除後會恢復為系統預設字體。",
         "localName": "本機字體",
-        "footer": "字體來自公開的開源字體庫（SIL OFL 1.1、Arphic Public License 等開源授權），點按即可按需下載安裝；也可點右上角 + 從本機匯入 TTF / OTF 字體。"
+        "footer": "線上字體來自公開的開源字體庫（SIL OFL 1.1、Arphic Public License 等開源授權），點按即可按需下載安裝；想要其他字體，點上方「匯入本機字體」自行安裝。"
     },
     "themeEditor": {
         "title": "編輯主題",

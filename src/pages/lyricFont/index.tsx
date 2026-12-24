@@ -3,11 +3,15 @@
  * 点未安装字体 → 下载并启用；点已安装 → 切换；长按已安装字体 → 删除
  */
 import { useCallback, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
+import { usePressAnimation } from '@/components/hooks/usePressAnimation';
 import { AppBar } from '@/components/layout/AppBar';
 import { Screen } from '@/components/layout/Screen';
 import { showToast } from '@/components/overlay';
+import { Icon } from '@/components/ui/Icon';
+import { Spinner } from '@/components/ui/Spinner';
 import { Text } from '@/components/ui/Text';
 import {
     DEFAULT_LYRIC_FONT_SAMPLE,
@@ -16,7 +20,7 @@ import {
     lyricFont,
     useLyricFontState,
 } from '@/core/lyricFont';
-import { layout, space } from '@/design';
+import { layout, pressScale, radius, space, useColors } from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { useT } from '@/i18n';
@@ -28,6 +32,83 @@ import { LyricFontCard } from './components/LyricFontCard';
 import type { LyricFontDef } from '@/core/lyricFont';
 
 const FONT_EXTENSIONS = ['.ttf', '.otf'];
+
+interface ImportFontEntryProps {
+    title: string;
+    subtitle: string;
+    busy: boolean;
+    importing: boolean;
+    onPress: () => void;
+}
+
+/** 字体列表顶部的「导入本地字体」入口卡片：自备字体包，选中即安装并启用 */
+function ImportFontEntry({
+    title,
+    subtitle,
+    busy,
+    importing,
+    onPress,
+}: ImportFontEntryProps) {
+    const colors = useColors();
+    const { animatedStyle, onPressIn, onPressOut } = usePressAnimation(
+        pressScale.subtle,
+        busy,
+    );
+    return (
+        <Pressable
+            onPress={busy ? undefined : onPress}
+            onPressIn={busy ? undefined : onPressIn}
+            onPressOut={busy ? undefined : onPressOut}
+            disabled={busy}
+            accessibilityRole="button"
+            accessibilityLabel={title}
+            accessibilityHint={subtitle}
+            accessibilityState={{ busy: importing, disabled: busy }}
+        >
+            <Animated.View
+                style={[
+                    styles.importCard,
+                    {
+                        backgroundColor: colors.surface,
+                        borderColor: colors.border,
+                    },
+                    animatedStyle,
+                ]}
+            >
+                <View
+                    style={[
+                        styles.importIcon,
+                        { backgroundColor: colors.primarySoft },
+                    ]}
+                >
+                    <Icon name="import" size="md" color="primary" />
+                </View>
+                <View style={styles.importText}>
+                    <Text size="lg" weight="bold" numberOfLines={1}>
+                        {title}
+                    </Text>
+                    <Text
+                        size="sm"
+                        color="textSecondary"
+                        numberOfLines={2}
+                        lineHeight="normal"
+                    >
+                        {subtitle}
+                    </Text>
+                </View>
+                {importing ? (
+                    <Spinner size="sm" color="primary" />
+                ) : (
+                    <Icon
+                        name="chevron-right"
+                        size="sm"
+                        color="textSecondary"
+                    />
+                )}
+            </Animated.View>
+        </Pressable>
+    );
+}
 
 export default function LyricFontScreen() {
     const t = useT();
@@ -199,6 +280,15 @@ export default function LyricFontScreen() {
                     column ? [styles.content, column] : styles.content
                 }
             >
+                <ImportFontEntry
+                    title={t('lyricFont.importEntryTitle')}
+                    subtitle={t('lyricFont.importEntrySubtitle')}
+                    busy={busy}
+                    importing={importing}
+                    onPress={() => {
+                        handleImport().catch(() => undefined);
+                    }}
+                />
                 {fonts.map(font => {
                     const installed =
                         font.id === SYSTEM_FONT_ID ||
@@ -271,5 +361,25 @@ const styles = StyleSheet.create({
         marginTop: space.md,
         textAlign: 'center',
         paddingHorizontal: space.md,
+    },
+    importCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+        padding: space.md,
+        borderRadius: radius.lg,
+        borderWidth: StyleSheet.hairlineWidth,
+    },
+    importIcon: {
+        width: 44,
+        height: 44,
+        borderRadius: radius.md,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    importText: {
+        flex: 1,
+        minWidth: 0,
+        gap: space.xs,
     },
 });

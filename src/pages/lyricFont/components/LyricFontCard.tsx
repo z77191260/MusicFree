@@ -35,7 +35,7 @@ interface LyricFontCardProps {
     longPressHint?: string;
 }
 
-/** 字体列表卡：左预览（三行样句）、右名称 + 状态，未安装带锁，最右 chevron / 加载圈 */
+/** 字体列表卡：左预览（三行样句）、右名称 + 状态，最右 chevron / 加载圈 */
 export const LyricFontCard = memo(function LyricFontCardBase({
     font,
     installed,
@@ -109,13 +109,6 @@ export const LyricFontCard = memo(function LyricFontCardBase({
                         >
                             {font.name}
                         </Text>
-                        {!installed ? (
-                            <Icon
-                                name="lock-keyhole"
-                                size="sm"
-                                color="warning"
-                            />
-                        ) : null}
                     </View>
                     <Text
                         size="sm"

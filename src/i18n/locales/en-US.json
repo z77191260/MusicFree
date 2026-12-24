@@ -1157,10 +1157,12 @@
         "installing": "Installing…",
         "refresh": "Refresh",
         "import": "Import from file",
+        "importEntryTitle": "Import a local font",
+        "importEntrySubtitle": "Bring your own .ttf or .otf font; it's installed and enabled right after you pick it",
         "installHint": "Tap to download and enable",
         "refreshed": "Font list refreshed",
         "installedToast": "“{name}” installed",
-        "installFailed": "Couldn't install the font. Check your network, or tap + to import a local file.",
+        "installFailed": "Couldn't install the font. Check your network, or tap “Import a local font” above to install your own.",
         "importInvalid": "Please choose a .ttf or .otf font file",
         "importedToast": "“{name}” installed",
         "importFailed": "Couldn't import the font. Make sure it's a valid .ttf or .otf file.",
@@ -1168,7 +1170,7 @@
         "removeTitle": "Remove font",
         "removeMessage": "Remove “{name}”? Lyrics will fall back to the system font.",
         "localName": "Local font",
-        "footer": "Fonts come from open-source libraries (SIL OFL 1.1, Arphic Public License and similar) and are downloaded on demand. Tap + to import a local .ttf or .otf font."
+        "footer": "Online fonts come from open-source libraries (SIL OFL 1.1, Arphic Public License and similar) and are downloaded on demand. For anything else, tap “Import a local font” above to install your own."
     },
     "themeEditor": {
         "title": "Edit theme",
