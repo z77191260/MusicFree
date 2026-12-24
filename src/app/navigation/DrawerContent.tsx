@@ -41,6 +41,8 @@ import type { NavigationProp } from '@react-navigation/native';
 
 /** 抽屉能跳到的路由：正式目的地 + 无参 dev 屏，故可统一 navigate(route) */
 type DrawerRoute =
+    | 'Library'
+    | 'SearchPage'
     | 'PluginManager'
     | 'BackupRestore'
     | 'Appearance'
@@ -250,6 +252,20 @@ export function DrawerContent(props: DrawerContentComponentProps) {
                             STARISLE · 插件化音乐播放器
                         </Text>
                     </View>
+
+                    {/* 音乐库（原主页）与搜索：全屏播放页是首页后，入口收在抽屉里 */}
+                    <DrawerRow
+                        icon="house"
+                        label={t('discover.library')}
+                        onPress={() => go('Library')}
+                    />
+                    <DrawerRow
+                        icon="search"
+                        label={t('common.search')}
+                        onPress={() => go('SearchPage')}
+                    />
+
+                    <View style={styles.gap} />
 
                     {/* 配置 App：装什么源、怎么用 */}
                     <DrawerRow

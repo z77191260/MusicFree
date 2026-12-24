@@ -181,6 +181,7 @@
         "quality": "Quality",
         "playbackRate": "Speed",
         "gestureHint": "Swipe up/down for songs · left/right for cover/lyrics",
+        "gestureHintLyric": "Swipe up/down to scroll lyrics · left/right back to cover",
         "noLyric": "No lyrics",
         "searchLyric": "Search lyrics",
         "copyLyric": "Copy lyrics",

@@ -181,7 +181,12 @@ export const PlayerPage = memo(function PlayerPageBase({
                         numberOfLines={1}
                         style={styles.hint}
                     >
-                        {positionText} · {t('musicDetail.gestureHint')}
+                        {positionText} ·{' '}
+                        {t(
+                            mode === 'cover'
+                                ? 'musicDetail.gestureHint'
+                                : 'musicDetail.gestureHintLyric',
+                        )}
                     </Text>
                 </View>
             </View>

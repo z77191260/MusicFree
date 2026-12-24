@@ -308,6 +308,8 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
                 orientation="vertical"
                 initialPage={safeIndex}
                 overScrollMode="never"
+                // 歌词页单独关掉竖向切歌：上下滑只滚动歌词，左右滑回封面页才恢复切歌
+                scrollEnabled={mode === 'cover'}
                 onPageSelected={onPageSelected}
             >
                 {queue.map((item, i) => (

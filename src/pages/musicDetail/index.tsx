@@ -4,7 +4,11 @@
  */
 import { PlayerScreen } from './components/PlayerScreen';
 
-export { PlayerScreen as HomePlayerScreen };
+/** 首页实例：首键打开抽屉、首次启动以推荐流起播、三点菜单带「换一批 / 音乐库」 */
+export function HomePlayerScreen() {
+    return <PlayerScreen home />;
+}
+
 export { PlayerScreen };
 
 export default function MusicDetailScreen() {
