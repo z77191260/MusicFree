@@ -1,6 +1,7 @@
 import { mediaKey } from '@/utils/media';
 
 import { decay } from './profile';
+import { normField } from './text';
 
 import type { MusicItem } from '@/types';
 
@@ -15,6 +16,8 @@ const MAX_NEIGHBORS = 60;
 export interface CoplayGraph {
     /** 归一化共现相似度 [0,1] */
     similarity(aKey: string, bKey: string): number;
+    /** 二跳传递相似度：两首歌有共同邻居时打折计入 [0,1] */
+    secondHop(aKey: string, bKey: string): number;
     /** 某曲的强邻居（按相似度降序） */
     neighbors(key: string): readonly (readonly [string, number])[];
     /** 参与建模的曲目数 */
@@ -58,9 +61,10 @@ export function buildCoplayGraph(input: {
     // 会话共现：带时间衰减与距离衰减
     for (const session of input.sessions) {
         const list = session.slice(0, MAX_PLAYLIST_ITEMS);
-        const lastAt = typeof list[0]?.playedAt === 'number'
-            ? list[0].playedAt
-            : input.now;
+        const lastAt =
+            typeof list[0]?.playedAt === 'number'
+                ? list[0].playedAt
+                : input.now;
         const timeW = decay(input.now - lastAt, 21);
         for (let i = 0; i < list.length; i++) {
             const aItem = list[i];
@@ -103,7 +107,46 @@ export function buildCoplayGraph(input: {
         }
     }
 
-    const neighborCache = new Map<string, readonly (readonly [string, number])[]>();
+    const neighborCache = new Map<
+        string,
+        readonly (readonly [string, number])[]
+    >();
+    const neighborMapCache = new Map<string, Map<string, number>>();
+    const neighborMap = (key: string): Map<string, number> => {
+        const cached = neighborMapCache.get(key);
+        if (cached) {
+            return cached;
+        }
+        const map = new Map<string, number>();
+        for (const [other, sim] of neighborsOf(key)) {
+            map.set(other, sim);
+        }
+        neighborMapCache.set(key, map);
+        return map;
+    };
+
+    function neighborsOf(key: string): readonly (readonly [string, number])[] {
+        const cached = neighborCache.get(key);
+        if (cached) {
+            return cached;
+        }
+        const row = co.get(key);
+        if (!row) {
+            return [];
+        }
+        const da = deg.get(key) ?? 0;
+        const out: [string, number][] = [];
+        for (const [other, w] of row) {
+            const db = deg.get(other) ?? 0;
+            if (da > 0 && db > 0) {
+                out.push([other, Math.min(1, w / Math.sqrt(da * db))]);
+            }
+        }
+        out.sort((a, b) => b[1] - a[1]);
+        const result = out.slice(0, MAX_NEIGHBORS);
+        neighborCache.set(key, result);
+        return result;
+    }
 
     return {
         get size() {
@@ -121,27 +164,119 @@ export function buildCoplayGraph(input: {
             }
             return Math.min(1, w / Math.sqrt(da * db));
         },
-        neighbors(key: string): readonly (readonly [string, number])[] {
-            const cached = neighborCache.get(key);
-            if (cached) {
-                return cached;
+        secondHop(aKey: string, bKey: string): number {
+            if (aKey === bKey) {
+                return 0;
             }
-            const row = co.get(key);
-            if (!row) {
-                return [];
+            const na = neighborsOf(aKey);
+            const nb = neighborsOf(bKey);
+            if (na.length === 0 || nb.length === 0) {
+                return 0;
             }
-            const da = deg.get(key) ?? 0;
-            const out: [string, number][] = [];
-            for (const [other, w] of row) {
-                const db = deg.get(other) ?? 0;
-                if (da > 0 && db > 0) {
-                    out.push([other, Math.min(1, w / Math.sqrt(da * db))]);
+            const [small, largeMap] =
+                na.length <= nb.length
+                    ? [na, neighborMap(bKey)]
+                    : [nb, neighborMap(aKey)];
+            let best = 0;
+            for (const [mid, s1] of small) {
+                const s2 = largeMap.get(mid);
+                if (s2 !== undefined) {
+                    best = Math.max(best, Math.min(s1, s2));
                 }
             }
-            out.sort((a, b) => b[1] - a[1]);
-            const result = out.slice(0, MAX_NEIGHBORS);
-            neighborCache.set(key, result);
-            return result;
+            // 二跳打折：间接关联只有直接共现一半的权重
+            return Math.min(1, best * 0.5);
+        },
+        neighbors: neighborsOf,
+    };
+}
+
+/** 歌手共现图：哪些歌手常一起被你喜欢（收藏 / 歌单 / 会话） */
+export interface ArtistGraph {
+    /** 归一化共现相似度 [0,1] */
+    similarity(a: string, b: string): number;
+    readonly size: number;
+}
+
+/**
+ * 构建歌手级共现图
+ *
+ * 解决「不同歌手但同风格」的召回：曲目级共现很稀疏，歌手级粒度更粗更稳，
+ * 常被一起收藏 / 放进同一歌单的歌手，其新歌也更容易被推出来
+ */
+export function buildArtistGraph(input: {
+    sessions: readonly (readonly MusicItem[])[];
+    playlists: readonly (readonly MusicItem[])[];
+    now: number;
+}): ArtistGraph {
+    const co = new Map<string, Map<string, number>>();
+    const deg = new Map<string, number>();
+    const addEdge = (a: string, b: string, w: number) => {
+        if (a === b || w <= 0) {
+            return;
+        }
+        let rowA = co.get(a);
+        if (!rowA) {
+            rowA = new Map();
+            co.set(a, rowA);
+        }
+        rowA.set(b, (rowA.get(b) ?? 0) + w);
+        let rowB = co.get(b);
+        if (!rowB) {
+            rowB = new Map();
+            co.set(b, rowB);
+        }
+        rowB.set(a, (rowB.get(a) ?? 0) + w);
+        deg.set(a, (deg.get(a) ?? 0) + w);
+        deg.set(b, (deg.get(b) ?? 0) + w);
+    };
+    const addUnit = (items: readonly MusicItem[], weight: number) => {
+        const artists: string[] = [];
+        for (const item of items) {
+            const artist = normField(item.artist);
+            if (artist && !artists.includes(artist)) {
+                artists.push(artist);
+            }
+            if (artists.length >= 12) {
+                break;
+            }
+        }
+        for (let i = 0; i < artists.length; i++) {
+            for (let j = i + 1; j < artists.length; j++) {
+                addEdge(artists[i]!, artists[j]!, weight);
+            }
+        }
+    };
+
+    for (const session of input.sessions) {
+        addUnit(session.slice(0, 40), 1.0);
+    }
+    for (const playlist of input.playlists) {
+        const list = playlist.slice(0, 40);
+        if (list.length < 2) {
+            continue;
+        }
+        addUnit(list, 0.45 / Math.sqrt(list.length));
+    }
+
+    return {
+        get size() {
+            return co.size;
+        },
+        similarity(a: string, b: string): number {
+            if (!a || !b || a === b) {
+                return 0;
+            }
+            const w = co.get(a)?.get(b);
+            if (!w) {
+                return 0;
+            }
+            const da = deg.get(a) ?? 0;
+            const db = deg.get(b) ?? 0;
+            if (da <= 0 || db <= 0) {
+                return 0;
+            }
+            return Math.min(1, w / Math.sqrt(da * db));
         },
     };
 }

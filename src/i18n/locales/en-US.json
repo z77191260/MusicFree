@@ -2049,6 +2049,7 @@
             "session": "Continue listening",
             "favorite": "Like your favorites",
             "hot": "Popular",
+            "explore": "Discover",
             "anchor": "Because of {title}"
         }
     },

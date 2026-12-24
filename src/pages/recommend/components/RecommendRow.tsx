@@ -21,6 +21,7 @@ const REASON_KEYS: Record<Recommendation['reason'], PlainKey> = {
     session: 'recommendForYou.reason.session',
     favorite: 'recommendForYou.reason.favorite',
     hot: 'recommendForYou.reason.hot',
+    explore: 'recommendForYou.reason.explore',
 };
 
 interface RecommendRowProps {
@@ -40,7 +41,10 @@ export function RecommendRow({ rec, position, onMore }: RecommendRowProps) {
     const subtitle = [artist, album].filter(Boolean).join(' - ');
     const anchor = firstNonBlank(rec.anchor);
     const reasonText =
-        anchor && rec.reason !== 'hot' && rec.reason !== 'artist'
+        anchor &&
+        rec.reason !== 'hot' &&
+        rec.reason !== 'artist' &&
+        rec.reason !== 'explore'
             ? t('recommendForYou.reason.anchor', { title: anchor })
             : t(REASON_KEYS[rec.reason]);
 
@@ -48,7 +52,11 @@ export function RecommendRow({ rec, position, onMore }: RecommendRowProps) {
         <ListItem
             selected={isCurrent}
             leading={
-                <Box align="center" justify="center" style={{ width: space.xl }}>
+                <Box
+                    align="center"
+                    justify="center"
+                    style={{ width: space.xl }}
+                >
                     <Text
                         size="md"
                         color={isCurrent ? 'onPrimarySoft' : 'textSecondary'}

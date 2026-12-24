@@ -1,61 +1,92 @@
 import { mediaKey } from '@/utils/media';
 
+import { expandTag, titleTagsOf, versionOf } from './features';
 import { normField } from './text';
 
 import type { Candidate, CandidateSource } from './types';
 import type { MusicItem } from '@/types';
 
 /**
- * 类型索引：回答「什么歌才算同一类」的最低层证据
+ * 类型索引：回答「什么歌才算同一类」的底层证据
  *
- * 本机没有曲风 / 音频指纹元数据，平台推荐歌单的 tag 名称就是唯一现成的曲风标签
- * （如「华语流行」「摇滚」「民谣」「电子」）。同一 tag 下的歌 = 同风格；
- * 同一歌单 / 榜单来源 = 同语境。两者都只是代理信号，权威度低于「同歌手 / 同专辑」。
+ * 标签体系（按可信度加权）：
+ *  - 平台推荐歌单的分类 tag 名（如「华语流行」「摇滚」）→ 权重 1.0
+ *  - 歌单标题里清洗出的风格词（如「治愈系」）→ 权重 0.5
+ *  - 同歌手其他曲目的标签（歌手级标签传播）→ 权重 0.35
+ *  - Live / DJ / 伴奏等版本标签 → 权重 0.5
+ * 语境：曲目出现过的来源歌单 / 榜单 id（同来源 = 场景相近）
  */
 export interface TagIndex {
-    /** 曲目所属的风格标签（已归一化，去重） */
-    tagsOf(item: MusicItem): readonly string[];
+    /** 曲目标签 → 权重 */
+    tagWeightsOf(item: MusicItem): ReadonlyMap<string, number>;
     /** 曲目出现过的来源歌单 / 榜单 id */
-    contextsOf(item: MusicItem): readonly string[];
+    contextIdsOf(item: MusicItem): ReadonlySet<string>;
     /** 索引里有多少首歌带上了标签或语境 */
     readonly size: number;
 }
 
-interface Bucket {
-    tags: Set<string>;
-    contexts: Set<string>;
-}
+/** 平台 tag 名权重 */
+const STRONG_TAG_WEIGHT = 1.0;
+/** 歌单标题清洗出的弱标签权重 */
+const TITLE_TAG_WEIGHT = 0.5;
+/** 同歌手其他曲目传播过来的标签权重（打折） */
+const ARTIST_TAG_WEIGHT = 0.35;
+/** 版本标签权重（live / remix / dj / instrumental…） */
+const VERSION_TAG_WEIGHT = 0.5;
 
 /** 跨平台同曲的识别键：歌名 + 歌手（用于把别的平台候选身上的标签借给收藏 / 历史里的同一首歌） */
 function songIdentity(item: MusicItem): string {
     return `${normField(item.title)}|${normField(item.artist)}`;
 }
 
+interface Bucket {
+    tags: Map<string, number>;
+    contexts: Set<string>;
+}
+
+/** 往标签表里合并标签：同一标签取较大权重 */
+function mergeTag(
+    target: Map<string, number>,
+    tag: string,
+    weight: number,
+): void {
+    const prev = target.get(tag) ?? 0;
+    if (weight > prev) {
+        target.set(tag, weight);
+    }
+}
+
 /**
  * 从候选池构建类型索引
- *
- * 标签来源：CandidateSource.tags（推荐歌单的分类 tag 名）
- * 语境来源：候选的 sourceIds（同一歌单 / 榜单）
- * 同一首歌在不同平台出现时，标签按 songIdentity 合并兜底
  */
 export function buildTagIndex(
     candidates: readonly Candidate[],
     sources: readonly CandidateSource[] = [],
 ): TagIndex {
-    const tagsBySource = new Map<string, string[]>();
+    // 来源 → 标签权重表
+    const tagsBySource = new Map<string, Map<string, number>>();
     for (const source of sources) {
-        const tags = (source.tags ?? [])
-            .map(tag => normField(tag))
-            .filter(Boolean);
-        tagsBySource.set(source.id, [...new Set(tags)]);
+        const tags = new Map<string, number>();
+        for (const raw of source.tags ?? []) {
+            for (const tag of expandTag(raw)) {
+                mergeTag(tags, tag, STRONG_TAG_WEIGHT);
+            }
+        }
+        for (const raw of titleTagsOf(source.title)) {
+            for (const tag of expandTag(raw)) {
+                mergeTag(tags, tag, TITLE_TAG_WEIGHT);
+            }
+        }
+        tagsBySource.set(source.id, tags);
     }
 
     const byKey = new Map<string, Bucket>();
     const byIdentity = new Map<string, Bucket>();
+    const byArtist = new Map<string, Map<string, number>>();
     const ensure = (map: Map<string, Bucket>, key: string): Bucket => {
         let bucket = map.get(key);
         if (!bucket) {
-            bucket = { tags: new Set(), contexts: new Set() };
+            bucket = { tags: new Map(), contexts: new Set() };
             map.set(key, bucket);
         }
         return bucket;
@@ -73,60 +104,141 @@ export function buildTagIndex(
         for (const id of ids) {
             keyBucket.contexts.add(id);
             idnBucket.contexts.add(id);
-            for (const tag of tagsBySource.get(id) ?? []) {
-                keyBucket.tags.add(tag);
-                idnBucket.tags.add(tag);
+            const sourceTags = tagsBySource.get(id);
+            if (!sourceTags) {
+                continue;
+            }
+            for (const [tag, weight] of sourceTags) {
+                mergeTag(keyBucket.tags, tag, weight);
+                mergeTag(idnBucket.tags, tag, weight);
+            }
+        }
+        // 歌手级标签聚合：给没有直接标签的同歌手种子 / 候选兜底
+        const artist = normField(candidate.item.artist);
+        if (artist && keyBucket.tags.size > 0) {
+            let artistTags = byArtist.get(artist);
+            if (!artistTags) {
+                artistTags = new Map<string, number>();
+                byArtist.set(artist, artistTags);
+            }
+            for (const [tag, weight] of keyBucket.tags) {
+                mergeTag(artistTags, tag, weight);
             }
         }
     }
 
-    const empty: readonly string[] = [];
-    const tagsCache = new Map<string, readonly string[]>();
-    const ctxCache = new Map<string, readonly string[]>();
+    const emptyTags: ReadonlyMap<string, number> = new Map();
+    const emptyContexts: ReadonlySet<string> = new Set();
+    const tagCache = new Map<string, ReadonlyMap<string, number>>();
+    const ctxCache = new Map<string, ReadonlySet<string>>();
 
-    const resolve = (
-        item: MusicItem,
-        cache: Map<string, readonly string[]>,
-        pick: (bucket: Bucket) => Set<string>,
-    ): readonly string[] => {
+    const tagWeightsOf = (item: MusicItem): ReadonlyMap<string, number> => {
         const key = mediaKey(item);
-        const cached = cache.get(key);
+        const cached = tagCache.get(key);
+        if (cached) {
+            return cached;
+        }
+        const out = new Map<string, number>();
+        const direct = byKey.get(key);
+        const idn = byIdentity.get(songIdentity(item));
+        const source = direct && direct.tags.size > 0 ? direct : idn;
+        if (source && source.tags.size > 0) {
+            for (const [tag, weight] of source.tags) {
+                mergeTag(out, tag, weight);
+            }
+        } else {
+            // 歌手级标签传播：歌曲自身没标签时，借同歌手其他曲目的标签
+            const artist = normField(item.artist);
+            const artistTags = artist ? byArtist.get(artist) : undefined;
+            if (artistTags) {
+                for (const [tag, weight] of artistTags) {
+                    mergeTag(out, tag, Math.min(1, weight * ARTIST_TAG_WEIGHT));
+                }
+            }
+        }
+        const version = versionOf(item);
+        if (version !== 'main') {
+            mergeTag(out, `version:${version}`, VERSION_TAG_WEIGHT);
+        }
+        const result: ReadonlyMap<string, number> =
+            out.size > 0 ? out : emptyTags;
+        tagCache.set(key, result);
+        return result;
+    };
+
+    const contextIdsOf = (item: MusicItem): ReadonlySet<string> => {
+        const key = mediaKey(item);
+        const cached = ctxCache.get(key);
         if (cached) {
             return cached;
         }
         const direct = byKey.get(key);
-        const fallback = byIdentity.get(songIdentity(item));
-        const bucket = direct && pick(direct).size > 0 ? direct : fallback;
-        const list = bucket ? [...pick(bucket)] : empty;
-        cache.set(key, list);
-        return list;
+        const idn = byIdentity.get(songIdentity(item));
+        const bucket =
+            direct && direct.contexts.size > 0
+                ? direct
+                : idn && idn.contexts.size > 0
+                ? idn
+                : direct;
+        const result: ReadonlySet<string> = bucket
+            ? bucket.contexts
+            : emptyContexts;
+        ctxCache.set(key, result);
+        return result;
     };
 
     return {
         get size() {
             return byKey.size;
         },
-        tagsOf: item => resolve(item, tagsCache, b => b.tags),
-        contextsOf: item => resolve(item, ctxCache, b => b.contexts),
+        tagWeightsOf,
+        contextIdsOf,
     };
 }
 
-/** 两个集合的余弦相似度（共享数 / sqrt(|A|·|B|)） */
-function setCosine(a: readonly string[], b: readonly string[]): number {
-    if (a.length === 0 || b.length === 0) {
+/** 加权标签余弦相似度 */
+function weightedTagCosine(
+    a: ReadonlyMap<string, number>,
+    b: ReadonlyMap<string, number>,
+): number {
+    if (a.size === 0 || b.size === 0) {
         return 0;
     }
-    const setB = new Set(b);
+    let dot = 0;
+    let normA = 0;
+    let normB = 0;
+    for (const [tag, weight] of a) {
+        normA += weight * weight;
+        const other = b.get(tag);
+        if (other !== undefined) {
+            dot += weight * other;
+        }
+    }
+    if (dot === 0) {
+        return 0;
+    }
+    for (const weight of b.values()) {
+        normB += weight * weight;
+    }
+    return dot / Math.sqrt(normA * normB);
+}
+
+/** 两个集合的余弦相似度（共享数 / sqrt(|A|·|B|)） */
+function setCosine(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
+    if (a.size === 0 || b.size === 0) {
+        return 0;
+    }
+    const [small, large] = a.size <= b.size ? [a, b] : [b, a];
     let shared = 0;
-    for (const value of a) {
-        if (setB.has(value)) {
+    for (const value of small) {
+        if (large.has(value)) {
             shared++;
         }
     }
     if (shared === 0) {
         return 0;
     }
-    return shared / Math.sqrt(a.length * b.length);
+    return shared / Math.sqrt(a.size * b.size);
 }
 
 /** 同风格标签权重：同一 tag 是平台给的曲风分类，比同歌单语境更可靠 */
@@ -137,7 +249,7 @@ const CONTEXT_WEIGHT = 0.22;
 /**
  * 两首歌的「同类型」相似度 [0,1]
  *
- * 只衡量曲风 / 语境层面（tag 共现 + 来源歌单共现），不含同歌手 / 同专辑 / 文本，
+ * 只衡量曲风 / 语境层面（加权标签余弦 + 来源歌单共现），不含同歌手 / 同专辑 / 文本，
  * 那些由引擎按更高的证据等级单独加权。
  */
 export function tagSimilarity(
@@ -145,7 +257,10 @@ export function tagSimilarity(
     a: MusicItem,
     b: MusicItem,
 ): number {
-    const tagCos = setCosine(index.tagsOf(a), index.tagsOf(b));
-    const ctxCos = setCosine(index.contextsOf(a), index.contextsOf(b));
+    const tagCos = weightedTagCosine(
+        index.tagWeightsOf(a),
+        index.tagWeightsOf(b),
+    );
+    const ctxCos = setCosine(index.contextIdsOf(a), index.contextIdsOf(b));
     return Math.min(1, TAG_WEIGHT * tagCos + CONTEXT_WEIGHT * ctxCos);
 }

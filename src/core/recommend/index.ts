@@ -1,21 +1,75 @@
 import { useEffect, useCallback, useState } from 'react';
 
+import { mediaKey } from '@/utils/media';
+
 import {
     collectCandidates,
     isPoolFresh,
     type CandidatePool,
+    type StoredCandidate,
 } from './candidates';
-import { generateRankings, profileFrom } from './engine';
-import { buildProfile } from './profile';
+import { generateRankings, profileFrom, type ExploreOptions } from './engine';
+import { buildProfile, completionScore } from './profile';
 import { createRecommendStore } from './store';
 import { attachFeedbackTracker } from './tracker';
 
-import type { RecommendDeps, RecommendSnapshot } from './types';
+import type { FeedbackEvent, RecommendDeps, RecommendSnapshot } from './types';
+import type { MusicItem } from '@/types';
 
 /** 推荐快照有效期（2 小时，或反馈事件出现后标记过期） */
 const SNAPSHOT_TTL_MS = 2 * 60 * 60 * 1000;
 /** 输出条数 */
 const RESULT_LIMIT = 40;
+/** 探索位默认比例与降频比例 */
+const EXPLORE_RATE = 0.1;
+const EXPLORE_RATE_LOW = 0.05;
+/** 每个来源歌单进共现图的最多曲目数 */
+const MAX_SOURCE_PLAYLIST_ITEMS = 40;
+/** 进共现图的来源歌单数量上限（控制图规模） */
+const MAX_SOURCE_PLAYLISTS = 30;
+/** 探索歌被判「失败」的完成比例上限 */
+const EXPLORE_FAIL_RATIO = 0.2;
+/** 连续失败多少首探索歌后降频 */
+const EXPLORE_FAIL_THRESHOLD = 2;
+
+/** 从候选池按来源分组，供共现图低权重使用（只影响候选相似度，不进用户画像） */
+function groupSourcePlaylists(
+    candidates: readonly StoredCandidate[],
+): MusicItem[][] {
+    const map = new Map<string, MusicItem[]>();
+    for (const candidate of candidates) {
+        const ids =
+            candidate.sourceIds ??
+            (candidate.sourceId ? [candidate.sourceId] : []);
+        for (const id of ids) {
+            let list = map.get(id);
+            if (!list) {
+                list = [];
+                map.set(id, list);
+            }
+            if (list.length < MAX_SOURCE_PLAYLIST_ITEMS) {
+                list.push(candidate.item);
+            }
+        }
+    }
+    return [...map.values()]
+        .filter(list => list.length >= 3)
+        .slice(0, MAX_SOURCE_PLAYLISTS);
+}
+
+/** 每个 key 最近一次反馈事件 */
+function latestEvents(
+    feedback: readonly FeedbackEvent[],
+): Map<string, FeedbackEvent> {
+    const latest = new Map<string, FeedbackEvent>();
+    for (const event of feedback) {
+        const prev = latest.get(event.key);
+        if (!prev || event.at >= prev.at) {
+            latest.set(event.key, event);
+        }
+    }
+    return latest;
+}
 
 export class Recommend {
     readonly #deps: RecommendDeps;
@@ -173,6 +227,37 @@ export class Recommend {
             feedback,
             now,
         });
+        // 探索位：排除近 7 天探索过的歌；连续 2 首探索歌被快速切走则降频但不归零
+        const excludeExploreKeys = this.#store.getExplored(now);
+        const prevSnapshot = this.#store.getSnapshot();
+        let exploreRate = EXPLORE_RATE;
+        if (prevSnapshot) {
+            const latest = latestEvents(feedback);
+            let failed = 0;
+            for (const rec of prevSnapshot.items) {
+                if (rec.reason !== 'explore') {
+                    continue;
+                }
+                const event = latest.get(mediaKey(rec.item));
+                if (!event) {
+                    continue;
+                }
+                const lowRatio =
+                    event.ratio === undefined
+                        ? event.kind === 'skip'
+                        : event.ratio < EXPLORE_FAIL_RATIO;
+                if (lowRatio && completionScore(event) < 0) {
+                    failed++;
+                }
+            }
+            if (failed >= EXPLORE_FAIL_THRESHOLD) {
+                exploreRate = EXPLORE_RATE_LOW;
+            }
+        }
+        const explore: ExploreOptions = {
+            rate: exploreRate,
+            excludeKeys: excludeExploreKeys,
+        };
         const ranked = generateRankings({
             profile,
             candidates: effectivePool.candidates,
@@ -180,7 +265,16 @@ export class Recommend {
             sources: effectivePool.sources ?? [],
             now,
             limit: RESULT_LIMIT,
+            explore,
+            sourcePlaylists: groupSourcePlaylists(effectivePool.candidates),
         });
+        // 记录本批探索曲目，7 天内不再重复探索同一首
+        const exploredKeys = ranked
+            .filter(rec => rec.reason === 'explore')
+            .map(rec => mediaKey(rec.item));
+        if (exploredKeys.length > 0) {
+            this.#store.addExplored(exploredKeys, now);
+        }
         return {
             items: ranked,
             generatedAt: now,
@@ -261,10 +355,22 @@ export function useRecommendations(): {
     return { snapshot, loading, refresh };
 }
 
-export { buildCoplayGraph } from './graph';
-export { buildProfile, resolveSkipState, splitSessions } from './profile';
+export { buildCoplayGraph, buildArtistGraph } from './graph';
+export {
+    buildProfile,
+    completionScore,
+    resolveSkipState,
+    splitSessions,
+} from './profile';
 export { generateRankings, rankCandidates, selectSeeds } from './engine';
 export { buildTagIndex, tagSimilarity } from './similarity';
+export {
+    expandTag,
+    languageOf,
+    titleTagsOf,
+    versionFamily,
+    versionOf,
+} from './features';
 export {
     buildIdf,
     contentSimilarity,

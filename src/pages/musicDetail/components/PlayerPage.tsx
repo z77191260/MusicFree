@@ -39,6 +39,7 @@ const REASON_KEYS: Record<Recommendation['reason'], PlainKey> = {
     session: 'recommendForYou.reason.session',
     favorite: 'recommendForYou.reason.favorite',
     hot: 'recommendForYou.reason.hot',
+    explore: 'recommendForYou.reason.explore',
 };
 
 /** 全屏封面：清晰铺满 + 与 Backdrop 同款竖直 scrim（保证文字对比度） */
@@ -131,7 +132,10 @@ export const PlayerPage = memo(function PlayerPageBase({
     const reason = rec ? rec : undefined;
     const anchor = reason ? firstNonBlank(reason.anchor) : undefined;
     const reasonText = reason
-        ? anchor && reason.reason !== 'hot' && reason.reason !== 'artist'
+        ? anchor &&
+          reason.reason !== 'hot' &&
+          reason.reason !== 'artist' &&
+          reason.reason !== 'explore'
             ? t('recommendForYou.reason.anchor', { title: anchor })
             : t(REASON_KEYS[reason.reason])
         : undefined;

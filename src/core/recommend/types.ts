@@ -9,6 +9,12 @@ export interface FeedbackEvent {
     at: number;
     /** 实际收听秒数 */
     seconds: number;
+    /** 离开该曲时的听完比例 [0,1]（拿不到时长时缺省，走旧规则） */
+    ratio?: number;
+    /** 曲目时长（秒） */
+    duration?: number;
+    /** 是否播到了结尾（ratio ≥ 0.9） */
+    completed?: boolean;
 }
 
 /** 候选曲目的来源标签 */
@@ -67,8 +73,10 @@ export interface UserProfile {
     recent: MusicItem[];
     /** 跳过次数（按 mediaKey） */
     skipCounts: Map<string, number>;
-    /** 跳过过的歌手（用于歌手级降权） */
+    /** 跳过过的歌手（用于歌手级降权；单次切歌不升级到这里） */
     skippedArtists: Map<string, number>;
+    /** 近期低比例跳过的曲目 key（用于类型级负反馈统计） */
+    dislikedKeys: Set<string>;
     /** 已听过的曲目 key（推荐结果默认排除，冷启动候选不足时再放宽） */
     heardKeys: Set<string>;
     /** 反馈事件总数 */
@@ -82,26 +90,33 @@ export type RecommendReason =
     | 'artist'
     | 'session'
     | 'favorite'
-    | 'hot';
+    | 'hot'
+    | 'explore';
 
 /** 打分拆解，便于调试与透明展示 */
 export interface ScoreBreakdown {
-    /** 与喜欢曲目的综合类型相似度（tag/artist/album/coplay/text 合成） */
+    /** 与喜欢曲目的综合类型相似度（tag/artist/artistCo/coplay/album/lang/text 合成） */
     type: number;
-    /** 同风格标签（平台歌单 tag 共现） */
+    /** 同风格标签（平台歌单 tag + 歌单标题弱标签 + 同曲风歌手传播） */
     tag: number;
     /** 同歌手 */
     artist: number;
+    /** 歌手共现（常一起被喜欢的歌手） */
+    artistCo: number;
     /** 同专辑 */
     album: number;
-    /** 共听共现（一起听过 / 同一歌单） */
+    /** 共听共现（一起听过 / 同一歌单，含二跳传递） */
     coplay: number;
+    /** 语言一致（中文/英文/日文/韩文…） */
+    lang: number;
     /** 歌名 / 别名文本相似（仅弱佐证） */
     text: number;
     /** 最近在听的延续度 */
     session: number;
     /** 全画像的歌手 / 专辑亲和度 */
     affinity: number;
+    /** 类型级负反馈降权（同一曲风下多首被跳过才生效） */
+    tagPenalty: number;
     popularity: number;
     penalty: number;
     diversity: number;
