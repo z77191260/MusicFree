@@ -181,6 +181,7 @@
         "playbackRate": "倍速",
         "gestureHint": "上下滑切歌 · 左右滑切换封面/歌词",
         "gestureHintLyric": "上下滑滚动歌词 · 左右滑回封面切歌",
+        "feedLoadingNext": "正在为你准备下一首…",
         "recommendTitle": "推荐",
         "nowPlayingTitle": "正在播放",
         "lyricShort": "词",

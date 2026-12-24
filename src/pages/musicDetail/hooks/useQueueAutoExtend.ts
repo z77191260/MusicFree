@@ -1,14 +1,14 @@
 /**
- * 推荐队列自动续接：播到推荐队列的最后一首时，后台按最新反馈再排一批新歌追加进队列
+ * 推荐队列自动续接（无限下滑切歌）：当前曲接近推荐队列队尾时，后台按最新反馈再排一批新歌追加进队列
  *
  * - 只在「整个队列都是推荐流生成的歌」时才触发：用户自己从歌单/音乐库起播的队列不会被掺入推荐歌
- * - 触发时机是「当前曲 = 队列最后一首」刚起播时（而不是播完那一刻），网络与重排有整首歌的时间完成，
- *   播完直接接着放新的一批，不会卡顿或回绕到队列开头
+ * - 距队尾还剩 PREFETCH_AHEAD 首时就开始预取（而不是等播到最后一首），给网络与重排留足时间，
+ *   滑到队尾前新页已经追加进来，可以一直往下滑
+ * - 预取失败按 3s→6s→…→30s 退避重试，直到补上或用户离开队尾区域
  * - 当前是单曲循环时不续接（用户要的就是反复听这一首）
- * - 第一批取快照里还没进队列的歌（推荐一次出 40 首，首页队列只收前 20 首，剩下 20 首正好凑一批）；
- *   不够 20 首时强制重抓一次候选池（会用上这段时间的收听/跳过反馈重新排序）
+ * - 优先取快照里还没进队列的歌；不够时强制重抓候选池（会用上这段时间的收听/跳过反馈重新排序）
  */
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 import {
     RepeatMode,
@@ -25,6 +25,11 @@ import type { MusicItem } from '@/types';
 
 /** 每批续接的曲目数（与首页推荐流每批一致） */
 const FEED_BATCH = 20;
+/** 距离队尾还剩多少首时开始预取下一批（留够 6 首歌的缓冲，边滑边播都不卡） */
+const PREFETCH_AHEAD = 6;
+/** 预取失败后的重试间隔：首次 3s，指数退避，上限 30s */
+const RETRY_BASE_MS = 3000;
+const RETRY_MAX_MS = 30000;
 /** 与推荐模块同一 MMKV 实例（独立 key，互不影响） */
 const STORE_ID = 'recommend';
 const QUEUE_KEYS_KEY = 'feedQueue.v1';
@@ -74,7 +79,7 @@ function addKeys(items: readonly MusicItem[]): void {
 }
 
 /** 队列是否全部由推荐流生成（含后续追加）：混入任何非推荐曲目就视为用户自己的队列，不续接 */
-function isRecommendationQueue(queue: readonly MusicItem[]): boolean {
+export function isRecommendationQueue(queue: readonly MusicItem[]): boolean {
     if (queue.length === 0) {
         return false;
     }
@@ -155,42 +160,64 @@ export async function appendNextFeedBatch(): Promise<boolean> {
 }
 
 /**
- * 挂在统一播放页（仅首页实例开启）：当前播到推荐队列最后一首且不是单曲循环时自动续接下一批
+ * 挂在统一播放页（仅首页实例开启）：
+ * 当前曲进入推荐队列最后 PREFETCH_AHEAD 首区间时，后台自动续接下一批；
+ * 失败则退避重试（用户离开队尾区间 / 切歌换队列后自动停）
  */
 export function useQueueAutoExtend(enabled: boolean): void {
     const current = useCurrentMusic();
     const queue = useQueue();
     const repeatMode = useRepeatMode();
     const curKey = current ? mediaKey(current) : null;
-    /** 同一首只触发一次（失败则清空，允许再次触发） */
-    const triedKeyRef = useRef<string | null>(null);
+
+    const curIndex = curKey
+        ? queue.findIndex(item => mediaKey(item) === curKey)
+        : -1;
+    const nearEnd = curIndex >= 0 && queue.length - curIndex <= PREFETCH_AHEAD;
+    const shouldPrefetch =
+        enabled &&
+        !!curKey &&
+        repeatMode !== RepeatMode.Single &&
+        nearEnd &&
+        isRecommendationQueue(queue);
 
     useEffect(() => {
-        if (!enabled || !curKey || queue.length === 0) {
+        if (!shouldPrefetch) {
             return;
         }
-        if (repeatMode === RepeatMode.Single) {
-            return;
-        }
-        const last = queue[queue.length - 1];
-        if (!last || mediaKey(last) !== curKey) {
-            return;
-        }
-        if (!isRecommendationQueue(queue)) {
-            return;
-        }
-        if (triedKeyRef.current === curKey) {
-            return;
-        }
-        triedKeyRef.current = curKey;
-        appendNextFeedBatch()
-            .then(appended => {
-                if (!appended) {
-                    triedKeyRef.current = null;
-                }
-            })
-            .catch(() => {
-                triedKeyRef.current = null;
-            });
-    }, [enabled, curKey, queue, repeatMode]);
+        let cancelled = false;
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        let failures = 0;
+
+        const scheduleRetry = () => {
+            const delay = Math.min(RETRY_BASE_MS * 2 ** failures, RETRY_MAX_MS);
+            failures += 1;
+            timer = setTimeout(run, delay);
+        };
+        const run = () => {
+            if (cancelled) {
+                return;
+            }
+            appendNextFeedBatch()
+                .then(appended => {
+                    if (cancelled || appended) {
+                        return;
+                    }
+                    scheduleRetry();
+                })
+                .catch(() => {
+                    if (!cancelled) {
+                        scheduleRetry();
+                    }
+                });
+        };
+        run();
+
+        return () => {
+            cancelled = true;
+            if (timer) {
+                clearTimeout(timer);
+            }
+        };
+    }, [shouldPrefetch, queue]);
 }

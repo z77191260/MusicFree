@@ -3,9 +3,10 @@
  *
  * - 顶栏：菜单 / 返回 · 页面标题 · 搜索
  * - 中部：全屏封面（封面模式）/ 歌词（歌词模式），左右滑切换
- * - 上下滑：切歌（歌词页关闭竖向切歌，上下滑只滚歌词）
+ * - 上下滑：切歌（歌词页关闭竖向切歌，上下滑只滚歌词）；推荐流模式下无限下滑（像抖音一样一直有新歌）
  * - 底部：歌名/歌手/音质 · 收藏/评论/分享 | 队列/更多 · 细进度条 · 音乐库/播放暂停/歌词三键
- * - 播到推荐队列最后一首时，后台自动续接新一批 20 首追加进队列（见 useQueueAutoExtend）
+ * - 推荐流接近队尾时后台提前续接新一批 20 首追加进队列（见 useQueueAutoExtend）；
+ *   万一滑到末尾还没补上，末尾有「加载下一首」占位页接住这次滑动，补上后自动播放
  */
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -30,9 +31,12 @@ import {
 import { space } from '@/design';
 import { useT } from '@/i18n';
 import { mediaKey } from '@/utils/media';
+import { Backdrop } from '@/widgets/player/Backdrop';
 import { KeepScreenAwake } from '@/widgets/player/KeepScreenAwake';
 
 import {
+    appendNextFeedBatch,
+    isRecommendationQueue,
     markRecommendationQueue,
     useQueueAutoExtend,
 } from '../hooks/useQueueAutoExtend';
@@ -52,6 +56,25 @@ const FEED_BATCH = 20;
 const COMPACT_HEIGHT = 560;
 
 const modeToIndex = (m: NowPlayingMode) => (m === 'cover' ? 0 : 1);
+
+/**
+ * 推荐流末尾的「加载下一首」占位页：无限下滑时若下一批还没补上，先接住这次滑动；
+ * 新一批追加进队列后这一页自动变成新歌页并开始播放（见 PlayerScreen 的 pendingFeedPlayRef）
+ */
+function FeedLoadingPage({ artwork }: { artwork?: string }) {
+    const t = useT();
+    return (
+        <View style={styles.feedLoading}>
+            <Backdrop artwork={artwork} />
+            <View style={styles.feedLoadingCenter}>
+                <Spinner size="lg" color="coverText" />
+                <Text size="sm" color="coverTextSecondary">
+                    {t('musicDetail.feedLoadingNext')}
+                </Text>
+            </View>
+        </View>
+    );
+}
 
 /**
  * 统一全屏播放页
@@ -109,7 +132,10 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
         player.replaceQueueAndPlay(first.item, list).catch(() => {});
     }, [home, recItems]);
 
-    // 播完推荐队列最后一首前，后台自动续接新的一批（首页与其他入口都挂；非推荐队列内部会自动跳过）
+    // 当前队列是否整份由推荐流生成：是的话就是抖音式无限流，末尾挂加载占位页
+    const feedMode = useMemo(() => isRecommendationQueue(queue), [queue]);
+
+    // 接近队尾时后台提前续接下一批（首页与其他入口都挂；非推荐队列内部会自动跳过）
     useQueueAutoExtend(true);
 
     // —— 换一批：清缓存、强制重排，并用新的前 20 首替换队列 ——
@@ -168,30 +194,54 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
     // —— 竖向翻页（切歌）——
     const pagerRef = useRef<PagerView>(null);
     const pageRef = useRef(-1);
-    const lastQueueRef = useRef(queue);
+    /** 停在末尾「加载下一首」占位页上：新一批追加进来后自动播放补上的第一首新歌 */
+    const pendingFeedPlayRef = useRef(false);
+
     useEffect(() => {
-        const queueChanged = lastQueueRef.current !== queue;
-        lastQueueRef.current = queue;
-        if (activeIndex < 0) {
+        // 还停在占位页（页下标超出队列长度）：等下一批补进来再说
+        if (pageRef.current >= queue.length) {
             return;
         }
-        if (!queueChanged && activeIndex === pageRef.current) {
+        // 占位页等到了新歌：直接播补到当前页的这首，不把页码弹回上一首
+        if (pendingFeedPlayRef.current) {
+            pendingFeedPlayRef.current = false;
+            const item = queue[pageRef.current];
+            if (item) {
+                const cur = player.getCurrentMusic();
+                if (!cur || mediaKey(cur) !== mediaKey(item)) {
+                    player.play(item).catch(() => {});
+                }
+            }
             return;
         }
+        if (activeIndex < 0 || activeIndex === pageRef.current) {
+            return;
+        }
+        // 只在「当前曲对应页」真的变了才翻页：队列追加新页时不打断用户正在进行的滑动
         pageRef.current = activeIndex;
         pagerRef.current?.setPageWithoutAnimation(activeIndex);
-    }, [activeIndex, queue]);
+    }, [queue, activeIndex]);
 
     const onPageSelected = useCallback(
         (e: PagerViewOnPageSelectedEvent) => {
             const pos = e.nativeEvent.position;
             pageRef.current = pos;
+            if (pos >= queue.length) {
+                // 滑到末尾占位页：立即催一次续接，并暂停当前曲（避免这首播完自动绕回队首），新歌到了自动起播
+                pendingFeedPlayRef.current = true;
+                player.pause().catch(() => {});
+                appendNextFeedBatch().catch(() => {});
+                return;
+            }
+            pendingFeedPlayRef.current = false;
             const item = queue[pos];
             if (!item) {
                 return;
             }
             const cur = player.getCurrentMusic();
             if (cur && mediaKey(cur) === mediaKey(item)) {
+                // 从占位页滑回原来这首：若刚才暂停了就恢复播放
+                player.play().catch(() => {});
                 return;
             }
             // 队列内切歌：只切槽，不重排队列（保留随机 / 循环语义）
@@ -289,6 +339,7 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
     const topInset = insets.top + navHeight + space.sm;
     const bottomInset = insets.bottom + space.lg;
     const safeIndex = activeIndex >= 0 ? activeIndex : 0;
+    const lastArtwork = queue[queue.length - 1]?.artwork;
 
     return (
         <Screen background="coverVeil" edges={[]}>
@@ -320,6 +371,11 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
                         />
                     </View>
                 ))}
+                {feedMode ? (
+                    <View key="__feed_loading__" style={styles.slot}>
+                        <FeedLoadingPage artwork={lastArtwork} />
+                    </View>
+                ) : null}
             </PagerView>
             {/* 浮在翻页之上的顶栏：透明底，文字用沉浸页恒浅的 cover 令牌 */}
             <View
@@ -359,6 +415,15 @@ const styles = StyleSheet.create({
         right: 0,
     },
     state: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: space.md,
+    },
+    feedLoading: {
+        flex: 1,
+    },
+    feedLoadingCenter: {
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',

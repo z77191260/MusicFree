@@ -1,7 +1,7 @@
 /**
  * 单个歌曲页：
  * - 活动页：全屏封面（封面模式，铺满屏幕）/ 歌词（歌词模式），左右滑切换；底部为信息、工具、进度与三键
- * - 非活动页：相邻页只铺同款全屏封面占位，远处页只铺模糊底，几十页同时挂载也不拖慢
+ * - 非活动页：相邻页只铺同款全屏封面占位，远处页只留空壳，长无限流挂几十上百页也不拖慢
  * - 竖向切歌由外层 PagerView 负责；歌词页在外层关闭竖向滚动，上下滑只滚歌词
  */
 import { LinearGradient } from 'expo-linear-gradient';
@@ -116,10 +116,14 @@ export const PlayerPage = memo(function PlayerPageBase({
     const artist = firstNonBlank(item.artist);
 
     if (!active) {
+        // 无限流里远处页会越堆越多：只有相邻页铺封面占位，其余页留空壳（底色由外层 Screen 的 coverVeil 兜住）
+        if (!neighbor) {
+            return <View style={styles.pageRoot} />;
+        }
         return (
             <View style={styles.pageRoot}>
                 <Backdrop artwork={item.artwork} />
-                {neighbor ? <HeroArtwork artwork={item.artwork} /> : null}
+                <HeroArtwork artwork={item.artwork} />
             </View>
         );
     }
