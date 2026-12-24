@@ -20,12 +20,25 @@ export type CandidateOrigin =
     | 'topList'
     | 'recommend';
 
+/** 候选来源元信息：歌单 / 榜单的身份与风格标签 */
+export interface CandidateSource {
+    id: string;
+    kind: CandidateOrigin;
+    platform: string;
+    /** 平台给出的风格/场景标签（推荐歌单的 tag 名，如「华语流行」「摇滚」） */
+    tags?: string[];
+    /** 来源标题（歌单名 / 榜单名），仅作展示与弱语境 */
+    title?: string;
+}
+
 /** 推荐候选池条目 */
 export interface Candidate {
     item: MusicItem;
     origin: CandidateOrigin;
     /** 来自哪个歌单 / 榜单（用于共现图与来源多样性） */
     sourceId?: string;
+    /** 该曲出现过的所有来源 id（同一首歌可能在多个歌单 / 榜单里） */
+    sourceIds?: string[];
     /** 榜单位次或来源序号（0 起，越小越靠前） */
     rank?: number;
     /** 在多少个来源中重复出现（热度代理） */
@@ -73,9 +86,21 @@ export type RecommendReason =
 
 /** 打分拆解，便于调试与透明展示 */
 export interface ScoreBreakdown {
-    cf: number;
-    content: number;
+    /** 与喜欢曲目的综合类型相似度（tag/artist/album/coplay/text 合成） */
+    type: number;
+    /** 同风格标签（平台歌单 tag 共现） */
+    tag: number;
+    /** 同歌手 */
+    artist: number;
+    /** 同专辑 */
+    album: number;
+    /** 共听共现（一起听过 / 同一歌单） */
+    coplay: number;
+    /** 歌名 / 别名文本相似（仅弱佐证） */
+    text: number;
+    /** 最近在听的延续度 */
     session: number;
+    /** 全画像的歌手 / 专辑亲和度 */
     affinity: number;
     popularity: number;
     penalty: number;
@@ -115,12 +140,16 @@ export interface RecommendDeps {
     getHistory(): readonly MusicItem[];
     getFavorite(): readonly MusicItem[];
     getLocalPlaylists(): readonly { id: string; title: string }[];
-    loadLocalPlaylist(id: string): Promise<{ musicList: readonly MusicItem[] } | null>;
+    loadLocalPlaylist(
+        id: string,
+    ): Promise<{ musicList: readonly MusicItem[] } | null>;
     getEnabledPlugins(): readonly PluginPort[];
     subscribePlaybackStarted(cb: (item: MusicItem) => void): () => void;
     subscribeCurrentMusic(cb: (item: MusicItem | null) => void): () => void;
     subscribePlaybackState(cb: (state: string) => void): () => void;
-    subscribeProgress(cb: (position: number, duration: number) => void): () => void;
+    subscribeProgress(
+        cb: (position: number, duration: number) => void,
+    ): () => void;
     now(): number;
 }
 
@@ -130,7 +159,10 @@ export interface PluginPort {
     supportedMethods: ReadonlySet<string>;
     methods: {
         getTopLists(): Promise<readonly PlaylistGroup[]>;
-        getTopListDetail(item: PlaylistItemBase, page: number): Promise<{
+        getTopListDetail(
+            item: PlaylistItemBase,
+            page: number,
+        ): Promise<{
             musicList?: MusicItem[];
         } | null>;
         getRecommendPlaylistTags(): Promise<{

@@ -2,15 +2,24 @@ import { coerceMusicItem, mediaKey } from '@/utils/media';
 
 import { withTimeout } from './async';
 
-import type { Candidate, CandidateOrigin, PluginPort } from './types';
+import type {
+    Candidate,
+    CandidateOrigin,
+    CandidateSource,
+    PluginPort,
+} from './types';
 import type { MusicItem, PlaylistItemBase } from '@/types';
 
 /** 候选缓存有效期（6 小时） */
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 /** 候选池曲目上限 */
-const MAX_CANDIDATES = 500;
+const MAX_CANDIDATES = 600;
 /** 参与抓取的插件上限（避免一次拉太多网络请求） */
 const MAX_PLUGINS = 3;
+/** 每个插件抓取的推荐分类数（曲风标签来源）：取 3 个，按时间轮换以逐步覆盖更多曲风 */
+const MAX_TAGS = 3;
+/** 分类轮换周期：每 12 小时从下一个分类开始取，避免每次刷新都只看同一批曲风 */
+const TAG_ROTATE_MS = 12 * 60 * 60 * 1000;
 /** 单请求超时 */
 const REQUEST_TIMEOUT_MS = 5000;
 /** 并发请求上限 */
@@ -21,6 +30,8 @@ export interface StoredCandidate {
     item: MusicItem;
     origin: CandidateOrigin;
     sourceId?: string;
+    /** 该曲出现过的全部来源 id（同一首歌可能同时在多个歌单 / 榜单里） */
+    sourceIds?: string[];
     rank?: number;
     occurrences: number;
 }
@@ -30,6 +41,8 @@ export interface CandidatePool {
     candidates: StoredCandidate[];
     /** 只含用户自建歌单：用于共现建模与偏好画像；插件榜单 / 推荐歌单只贡献候选，不进入这里 */
     playlists: MusicItem[][];
+    /** 候选来源元信息（含推荐歌单 tag）：用于「同类型」判断 */
+    sources?: CandidateSource[];
     sourceCount: number;
     pluginCount: number;
 }
@@ -93,16 +106,31 @@ export function mergeCandidates(
                 continue;
             }
             const key = mediaKey(clean);
+            const incomingIds = [
+                ...(candidate.sourceIds ?? []),
+                ...(candidate.sourceId ? [candidate.sourceId] : []),
+            ];
             const prev = map.get(key);
             if (!prev) {
+                const sourceIds = [...new Set(incomingIds)];
                 map.set(key, {
                     ...candidate,
                     item: slimMusicItem(clean),
                     occurrences: 1,
+                    ...(sourceIds.length > 0
+                        ? { sourceIds, sourceId: sourceIds[0] }
+                        : {}),
                 });
                 continue;
             }
             prev.occurrences = Math.min(20, prev.occurrences + 1);
+            if (incomingIds.length > 0) {
+                const merged = [
+                    ...new Set([...(prev.sourceIds ?? []), ...incomingIds]),
+                ];
+                prev.sourceIds = merged;
+                prev.sourceId = merged[0];
+            }
             if (candidate.rank !== undefined) {
                 prev.rank =
                     prev.rank === undefined
@@ -136,7 +164,7 @@ function toBatch(
         .map((item, rank) => ({
             item,
             origin,
-            sourceId,
+            ...(sourceId ? { sourceId, sourceIds: [sourceId] } : {}),
             rank,
             occurrences: 1,
         }));
@@ -177,6 +205,7 @@ export async function collectCandidates(input: {
         toBatch(favorite, 'favorite'),
     ];
     const playlists: MusicItem[][] = [];
+    const sources: CandidateSource[] = [];
 
     // 本地自建歌单：优先加载前 20 张，够建共现图
     const loadedLocal = await runPool(
@@ -185,13 +214,14 @@ export async function collectCandidates(input: {
     for (let i = 0; i < loadedLocal.length; i++) {
         const list = loadedLocal[i]?.musicList;
         if (list && list.length > 0) {
-            batches.push(
-                toBatch(
-                    list,
-                    'playlist',
-                    `local:${localPlaylists[i]?.id ?? i}`,
-                ),
-            );
+            const sourceId = `local:${localPlaylists[i]?.id ?? i}`;
+            batches.push(toBatch(list, 'playlist', sourceId));
+            sources.push({
+                id: sourceId,
+                kind: 'playlist',
+                platform: 'local',
+                title: localPlaylists[i]?.title,
+            });
             playlists.push(list.map(slimMusicItem));
         }
     }
@@ -239,13 +269,16 @@ export async function collectCandidates(input: {
                         const list = detail?.musicList ?? [];
                         if (list.length > 0) {
                             // 只进候选池，不进 playlists（榜单不是你的口味）
-                            batches.push(
-                                toBatch(
-                                    list,
-                                    'topList',
-                                    `${plugin.platform}:top:${rank}`,
-                                ),
-                            );
+                            const sourceId = `${plugin.platform}:top:${
+                                top.id ?? rank
+                            }`;
+                            batches.push(toBatch(list, 'topList', sourceId));
+                            sources.push({
+                                id: sourceId,
+                                kind: 'topList',
+                                platform: plugin.platform,
+                                title: top.title,
+                            });
                         }
                     });
                 await runPool(detailTasks);
@@ -271,7 +304,17 @@ export async function collectCandidates(input: {
                     (tag, idx, arr) =>
                         tag && arr.findIndex(t => t.id === tag.id) === idx,
                 );
-                const listTasks = tags.slice(0, 2).map(tag => async () => {
+                // 轮换起点：不同时段从不同的分类开始取，长期能覆盖更多曲风；
+                // 每个分类的 tag 名就是平台给的「曲风」标签，写进 source 供同类型判断
+                const offset =
+                    tags.length > 0
+                        ? Math.floor(now / TAG_ROTATE_MS) % tags.length
+                        : 0;
+                const pickedTags = Array.from(
+                    { length: Math.min(MAX_TAGS, tags.length) },
+                    (_, i) => tags[(offset + i) % tags.length],
+                ).filter(tag => tag !== undefined);
+                const listTasks = pickedTags.map(tag => async () => {
                     const res = await withTimeout(
                         plugin.methods.getRecommendPlaylistsByTag(tag, 1),
                         REQUEST_TIMEOUT_MS,
@@ -285,13 +328,22 @@ export async function collectCandidates(input: {
                             );
                             const list = info?.musicList ?? [];
                             if (list.length > 0) {
+                                const sourceId = `${plugin.platform}:tag:${
+                                    tag.id
+                                }:${pl.id ?? rank}`;
                                 batches.push(
-                                    toBatch(
-                                        list,
-                                        'recommend',
-                                        `${plugin.platform}:tag:${tag.id}:${rank}`,
-                                    ),
+                                    toBatch(list, 'recommend', sourceId),
                                 );
+                                sources.push({
+                                    id: sourceId,
+                                    kind: 'recommend',
+                                    platform: plugin.platform,
+                                    tags: tag.title ? [tag.title] : [],
+                                    title:
+                                        typeof pl.title === 'string'
+                                            ? pl.title
+                                            : undefined,
+                                });
                             }
                         });
                     await runPool(plTasks);
@@ -309,10 +361,12 @@ export async function collectCandidates(input: {
             item: c.item,
             origin: c.origin,
             sourceId: c.sourceId,
+            sourceIds: c.sourceIds,
             rank: c.rank,
             occurrences: c.occurrences,
         })),
         playlists,
+        sources,
         sourceCount: batches.length,
         pluginCount: rankedPlugins.length,
     };

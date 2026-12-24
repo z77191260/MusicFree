@@ -151,6 +151,7 @@ export class Recommend {
                     generatedAt: now,
                     candidates: [],
                     playlists: [],
+                    sources: [],
                     sourceCount: 0,
                     pluginCount: 0,
                 };
@@ -160,6 +161,7 @@ export class Recommend {
             generatedAt: now,
             candidates: [],
             playlists: [],
+            sources: [],
             sourceCount: 0,
             pluginCount: 0,
         };
@@ -175,6 +177,7 @@ export class Recommend {
             profile,
             candidates: effectivePool.candidates,
             playlists: effectivePool.playlists,
+            sources: effectivePool.sources ?? [],
             now,
             limit: RESULT_LIMIT,
         });
@@ -260,7 +263,8 @@ export function useRecommendations(): {
 
 export { buildCoplayGraph } from './graph';
 export { buildProfile, resolveSkipState, splitSessions } from './profile';
-export { generateRankings, rankCandidates } from './engine';
+export { generateRankings, rankCandidates, selectSeeds } from './engine';
+export { buildTagIndex, tagSimilarity } from './similarity';
 export {
     buildIdf,
     contentSimilarity,

@@ -8,11 +8,11 @@ const STORE_ID = 'recommend';
 /** 反馈事件保留上限 */
 const MAX_FEEDBACK = 500;
 /** 候选池缓存上限 */
-const MAX_CACHED_CANDIDATES = 400;
+const MAX_CACHED_CANDIDATES = 600;
 
 const FEEDBACK_KEY = 'feedback.v1';
-const POOL_KEY = 'pool.v2';
-const SNAPSHOT_KEY = 'snapshot.v2';
+const POOL_KEY = 'pool.v3';
+const SNAPSHOT_KEY = 'snapshot.v3';
 
 export interface RecommendStore {
     getFeedback(): readonly FeedbackEvent[];

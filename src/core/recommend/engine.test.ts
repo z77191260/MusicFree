@@ -1,6 +1,7 @@
-import { generateRankings, rankCandidates } from './engine';
+import { generateRankings, rankCandidates, selectSeeds } from './engine';
 import { buildCoplayGraph } from './graph';
 import { buildProfile, resolveSkipState, splitSessions } from './profile';
+import { buildTagIndex, tagSimilarity } from './similarity';
 import {
     buildIdf,
     contentSimilarity,
@@ -231,7 +232,12 @@ describe('recommend/engine', () => {
 
     test('无个人信号命中的候选标为热度补位而非伪造共现理由', () => {
         const seed = track('s', '七里香', '周杰伦', '七里香');
-        const stranger = track('x', 'Bohemian Rhapsody', 'Queen', 'A Night at the Opera');
+        const stranger = track(
+            'x',
+            'Bohemian Rhapsody',
+            'Queen',
+            'A Night at the Opera',
+        );
         const profile = buildProfile({
             history: [{ ...seed, playedAt: now - 60_000 }],
             favorite: [],
@@ -268,5 +274,177 @@ describe('recommend/engine', () => {
         expect(
             ranked.filter(r => r.item.artist === 'SameArtist').length,
         ).toBeLessThanOrEqual(2);
+    });
+
+    test('同风格标签的新歌排在陌生歌之前（不靠歌名文字）', () => {
+        const seed = track('s', '七里香', '周杰伦', '七里香', 'qq');
+        const sameGenre = track(
+            'g',
+            'Some Other Song',
+            'Some One',
+            'Other',
+            'qq',
+        );
+        const stranger = track(
+            'x',
+            'Bohemian Rhapsody',
+            'Queen',
+            'A Night at the Opera',
+            'qq',
+        );
+        const sources = [
+            {
+                id: 'tag:rock',
+                kind: 'recommend' as const,
+                platform: 'qq',
+                tags: ['摇滚'],
+            },
+            {
+                id: 'tag:euro',
+                kind: 'recommend' as const,
+                platform: 'qq',
+                tags: ['欧美'],
+            },
+        ];
+        const profile = buildProfile({
+            history: [{ ...seed, playedAt: now - 60_000 }],
+            favorite: [],
+            feedback: [],
+            now,
+        });
+        const ranked = generateRankings({
+            profile,
+            candidates: [
+                candidate(seed, {
+                    origin: 'recommend',
+                    sourceId: 'tag:rock',
+                    sourceIds: ['tag:rock'],
+                }),
+                candidate(sameGenre, {
+                    origin: 'recommend',
+                    sourceId: 'tag:rock',
+                    sourceIds: ['tag:rock'],
+                }),
+                candidate(stranger, {
+                    origin: 'recommend',
+                    sourceId: 'tag:euro',
+                    sourceIds: ['tag:euro'],
+                    occurrences: 3,
+                }),
+            ],
+            playlists: [],
+            sources,
+            now,
+            limit: 2,
+        });
+        expect(ranked[0]?.item.id).toBe('g');
+        expect(ranked[0]?.reason).toBe('similar');
+        expect(ranked[0]?.anchor).toBe('七里香');
+    });
+
+    test('种子按歌手设上限，单一歌手不会占满画像', () => {
+        const history: MusicItem[] = [];
+        for (let i = 0; i < 10; i++) {
+            history.push({
+                ...track(`a${i}`, `Song ${i}`, 'Prolific'),
+                playedAt: now - i * 60_000,
+            });
+        }
+        history.push({
+            ...track('other', 'Other', 'OtherArtist'),
+            playedAt: now - 11 * 60_000,
+        });
+        const profile = buildProfile({
+            history,
+            favorite: [],
+            feedback: [],
+            now,
+        });
+        const seeds = selectSeeds(profile);
+        expect(seeds.filter(s => s.item.artist === 'Prolific')).toHaveLength(2);
+        expect(seeds.some(s => s.item.artist === 'OtherArtist')).toBe(true);
+    });
+});
+
+describe('recommend/similarity', () => {
+    test('同一曲风 tag 的歌相似度高，不同 tag 为 0', () => {
+        const rock1 = track('r1', 'Rock A', 'A1');
+        const rock2 = track('r2', 'Rock B', 'B1');
+        const pop = track('p1', 'Pop C', 'C1');
+        const sources = [
+            {
+                id: 's:rock',
+                kind: 'recommend' as const,
+                platform: 'test',
+                tags: ['摇滚'],
+            },
+            {
+                id: 's:pop',
+                kind: 'recommend' as const,
+                platform: 'test',
+                tags: ['华语流行'],
+            },
+        ];
+        const index = buildTagIndex(
+            [
+                candidate(rock1, {
+                    origin: 'recommend',
+                    sourceId: 's:rock',
+                    sourceIds: ['s:rock'],
+                }),
+                candidate(rock2, {
+                    origin: 'recommend',
+                    sourceId: 's:rock',
+                    sourceIds: ['s:rock'],
+                }),
+                candidate(pop, {
+                    origin: 'recommend',
+                    sourceId: 's:pop',
+                    sourceIds: ['s:pop'],
+                }),
+            ],
+            sources,
+        );
+        expect(tagSimilarity(index, rock1, rock2)).toBeGreaterThan(0.7);
+        expect(tagSimilarity(index, rock1, pop)).toBe(0);
+    });
+
+    test('跨平台同曲能借用候选身上的标签', () => {
+        const favoriteOnQQ = track('f', '晴天', '周杰伦', '叶惠美', 'qq');
+        const candidateOnWY = track('c', '晴天', '周杰伦', '叶惠美', 'wy');
+        const other = track('o', '别的歌', '别人', '别的专辑', 'wy');
+        const sources = [
+            {
+                id: 's:pop',
+                kind: 'recommend' as const,
+                platform: 'wy',
+                tags: ['华语流行'],
+            },
+            {
+                id: 's:rock',
+                kind: 'recommend' as const,
+                platform: 'wy',
+                tags: ['摇滚'],
+            },
+        ];
+        const index = buildTagIndex(
+            [
+                candidate(candidateOnWY, {
+                    origin: 'recommend',
+                    sourceId: 's:pop',
+                    sourceIds: ['s:pop'],
+                }),
+                candidate(other, {
+                    origin: 'recommend',
+                    sourceId: 's:rock',
+                    sourceIds: ['s:rock'],
+                }),
+            ],
+            sources,
+        );
+        expect(
+            tagSimilarity(index, favoriteOnQQ, candidateOnWY),
+        ).toBeGreaterThan(0.7);
+        expect(tagSimilarity(index, favoriteOnQQ, other)).toBe(0);
     });
 });

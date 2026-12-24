@@ -2,9 +2,11 @@ import { mediaKey } from '@/utils/media';
 
 import { buildCoplayGraph, type CoplayGraph } from './graph';
 import { buildProfile } from './profile';
+import { buildTagIndex, tagSimilarity, type TagIndex } from './similarity';
 import {
     buildIdf,
     contentSimilarity,
+    cosine,
     itemTokens,
     normField,
     tfidfVector,
@@ -13,6 +15,7 @@ import {
 
 import type {
     Candidate,
+    CandidateSource,
     FeedbackEvent,
     ProfileEntry,
     RecommendReason,
@@ -22,8 +25,19 @@ import type {
 } from './types';
 import type { MusicItem } from '@/types';
 
-/** 参与打分的种子曲目上限 */
-const MAX_SEEDS = 16;
+/**
+ * 推荐分两步走：
+ *  1) 确认「你喜欢什么」——画像把历史 / 收藏 / 自建歌单 / 完整播放折算成曲目权重，
+ *     再挑出一组多样化的种子曲目（按歌手设上限、跨平台同曲去重）。
+ *  2) 判断「什么歌算同类型」——对每首候选，按证据可靠度与种子逐项比较：
+ *     同风格标签(平台歌单 tag) > 同歌手 > 共听共现 > 同专辑 > 歌名文本(仅弱佐证)。
+ *  两步解耦后，候选取自任何平台榜单都能被同一套「类型相似度」衡量。
+ */
+
+/** 参与相似度比较的种子曲目上限 */
+const MAX_SEEDS = 18;
+/** 单个歌手最多占几个种子：避免一位歌手的歌淹没整个口味画像 */
+const MAX_SEEDS_PER_ARTIST = 2;
 /** MMR 多样性惩罚系数 */
 const DIVERSITY_LAMBDA = 0.32;
 /** 同一歌手在结果中最多出现几首 */
@@ -31,16 +45,69 @@ const MAX_PER_ARTIST = 2;
 /** 默认输出条数 */
 const DEFAULT_LIMIT = 40;
 
-/**
- * 打分时的归一化常数：四路都来自你本人的数据（会话 / 自建歌单 / 收藏 / 播放历史）
- * 歌手专辑亲和度占比上调，让收藏与自建歌单带来的偏好更有分量
- */
-const WEIGHTS = {
-    cf: 0.34,
-    content: 0.26,
-    session: 0.14,
-    affinity: 0.22,
+/** 「同类型」各证据通道的权重：事实级 > 平台曲风标签 > 共听行为 > 歌名文本 */
+const SIM_WEIGHTS = {
+    tag: 0.4,
+    artist: 0.3,
+    album: 0.08,
+    coplay: 0.14,
+    text: 0.08,
 } as const;
+
+/** 最终排序：类型匹配为主，短期会话与全画像亲和作补充；热度不参与此项，只作微量补位 */
+const SCORE_WEIGHTS = {
+    type: 0.58,
+    session: 0.15,
+    affinity: 0.15,
+} as const;
+
+/** 跨平台同曲识别键：歌名 + 歌手 */
+function songIdentity(item: MusicItem): string {
+    return `${normField(item.title)}|${normField(item.artist)}`;
+}
+
+/**
+ * 从画像里挑种子曲目：按权重从高到低，跨平台同曲去重，每个歌手最多 2 首
+ */
+export function selectSeeds(profile: UserProfile): ProfileEntry[] {
+    const sorted = [...profile.positive.values()]
+        .filter(entry => entry.weight >= 0.08)
+        .sort((a, b) => b.weight - a.weight);
+    const seeds: ProfileEntry[] = [];
+    const artistCounts = new Map<string, number>();
+    const seenIdentity = new Set<string>();
+    for (const entry of sorted) {
+        if (seeds.length >= MAX_SEEDS) {
+            break;
+        }
+        const identity = songIdentity(entry.item);
+        if (seenIdentity.has(identity)) {
+            continue;
+        }
+        const artist = normField(entry.item.artist);
+        const used = artist ? artistCounts.get(artist) ?? 0 : 0;
+        if (artist && used >= MAX_SEEDS_PER_ARTIST) {
+            continue;
+        }
+        seenIdentity.add(identity);
+        if (artist) {
+            artistCounts.set(artist, used + 1);
+        }
+        seeds.push(entry);
+    }
+    return seeds;
+}
+
+/** 单条候选与单个种子的各通道相似度 */
+interface SeedHit {
+    seed: ProfileEntry;
+    sim: number;
+    tag: number;
+    artist: number;
+    album: number;
+    coplay: number;
+    text: number;
+}
 
 /** 计算单条候选的四路打分与主要贡献来源 */
 function scoreOne(input: {
@@ -49,9 +116,9 @@ function scoreOne(input: {
     graph: CoplayGraph;
     seeds: readonly ProfileEntry[];
     vectors: ReadonlyMap<string, SparseVector>;
+    tagIndex: TagIndex;
     maxArtistWeight: number;
     maxAlbumWeight: number;
-    seedWeightSum: number;
 }): {
     base: number;
     breakdown: ScoreBreakdown;
@@ -64,14 +131,19 @@ function scoreOne(input: {
         graph,
         seeds,
         vectors,
+        tagIndex,
         maxArtistWeight,
         maxAlbumWeight,
-        seedWeightSum,
     } = input;
-    const key = mediaKey(candidate.item);
+    const item = candidate.item;
+    const key = mediaKey(item);
     const zero: ScoreBreakdown = {
-        cf: 0,
-        content: 0,
+        type: 0,
+        tag: 0,
+        artist: 0,
+        album: 0,
+        coplay: 0,
+        text: 0,
         session: 0,
         affinity: 0,
         popularity: 0,
@@ -101,50 +173,67 @@ function scoreOne(input: {
     }
 
     const vec = vectors.get(key) ?? new Map<string, number>();
+    const artist = normField(item.artist);
+    const album = normField(item.album);
+    const identity = songIdentity(item);
 
-    // 1) ItemCF：沿共现图找到用户听过的种子，取贡献最大的 3 个
-    const neighbors = graph.neighbors(key);
-    const neighborMap = new Map(neighbors);
-    const cfHits: { entry: ProfileEntry; score: number }[] = [];
+    // ---- 第二步：和「你喜欢的歌」比，判断它是不是同类型 ----
+    const hits: SeedHit[] = [];
     for (const seed of seeds) {
-        const seedKey = mediaKey(seed.item);
-        const sim = neighborMap.get(seedKey) ?? graph.similarity(key, seedKey);
-        if (sim > 0.01) {
-            cfHits.push({ entry: seed, score: sim * seed.weight });
+        const seedItem = seed.item;
+        const seedKey = mediaKey(seedItem);
+        const seedArtist = normField(seedItem.artist);
+        const seedAlbum = normField(seedItem.album);
+        const tag = tagSimilarity(tagIndex, item, seedItem);
+        const sameArtist =
+            artist && seedArtist && artist === seedArtist ? 1 : 0;
+        const sameAlbum =
+            album &&
+            seedAlbum &&
+            album === seedAlbum &&
+            identity !== songIdentity(seedItem)
+                ? 1
+                : 0;
+        const coplay = graph.similarity(key, seedKey);
+        const text = cosine(vec, vectors.get(seedKey) ?? new Map());
+        const sim =
+            SIM_WEIGHTS.tag * tag +
+            SIM_WEIGHTS.artist * sameArtist +
+            SIM_WEIGHTS.album * sameAlbum +
+            SIM_WEIGHTS.coplay * coplay +
+            SIM_WEIGHTS.text * text;
+        if (sim > 0.02) {
+            hits.push({
+                seed,
+                sim,
+                tag,
+                artist: sameArtist,
+                album: sameAlbum,
+                coplay,
+                text,
+            });
         }
     }
-    cfHits.sort((a, b) => b.score - a.score);
-    const cfRaw = cfHits.slice(0, 3).reduce((sum, h) => sum + h.score, 0);
-    const cf = seedWeightSum > 0 ? Math.min(1, cfRaw / seedWeightSum) : 0;
-
-    // 2) 内容相似度：与种子曲目的 TF-IDF + 歌手/专辑匹配
-    const contentHits: { entry: ProfileEntry; score: number }[] = [];
-    for (const seed of seeds.slice(0, 10)) {
-        const seedKey = mediaKey(seed.item);
-        const sim = contentSimilarity(
-            vec,
-            vectors.get(seedKey) ?? new Map<string, number>(),
-            candidate.item,
-            seed.item,
-        );
-        if (sim > 0.05) {
-            contentHits.push({ entry: seed, score: sim * seed.weight });
-        }
-    }
-    contentHits.sort((a, b) => b.score - a.score);
-    const contentWeightSum = contentHits
-        .slice(0, 3)
-        .reduce((s, h) => s + h.entry.weight, 0);
-    const content =
-        contentWeightSum > 0
-            ? Math.min(
-                  1,
-                  contentHits.slice(0, 3).reduce((s, h) => s + h.score, 0) /
-                      contentWeightSum,
-              )
+    // 取「喜欢程度 × 相似度」最高的 3 个种子作为锚点
+    hits.sort((a, b) => b.sim * b.seed.weight - a.sim * a.seed.weight);
+    const top = hits.slice(0, 3);
+    const topWeight = top.reduce((sum, hit) => sum + hit.seed.weight, 0);
+    const weightedAvg = (pick: (hit: SeedHit) => number): number =>
+        topWeight > 0
+            ? top.reduce((sum, hit) => sum + pick(hit) * hit.seed.weight, 0) /
+              topWeight
             : 0;
+    const typeMatch = weightedAvg(hit => hit.sim);
+    const channels = {
+        tag: weightedAvg(hit => hit.tag),
+        artist: weightedAvg(hit => hit.artist),
+        album: weightedAvg(hit => hit.album),
+        coplay: weightedAvg(hit => hit.coplay),
+        text: weightedAvg(hit => hit.text),
+    };
+    const typeAnchor = top[0]?.seed.item.title;
 
-    // 3) 会话序列：最近听过的 8 首，共现与内容各半，越近权重越高
+    // 3) 会话序列：最近听过的 8 首，共现与内容各半，越近权重越高（短期口味）
     let session = 0;
     const recent = profile.recent.slice(0, 8);
     for (let i = 0; i < recent.length; i++) {
@@ -158,15 +247,13 @@ function scoreOne(input: {
         const text = contentSimilarity(
             vec,
             vectors.get(rKey) ?? new Map<string, number>(),
-            candidate.item,
+            item,
             r,
         );
         session = Math.max(session, (0.55 * co + 0.45 * text) * recency);
     }
 
-    // 4) 歌手 / 专辑亲和度
-    const artist = normField(candidate.item.artist);
-    const album = normField(candidate.item.album);
+    // 4) 全画像的歌手 / 专辑亲和度（整体口味分布，不是单首种子）
     const artistAffinity = artist
         ? (profile.artistWeights.get(artist) ?? 0) / maxArtistWeight
         : 0;
@@ -195,29 +282,36 @@ function scoreOne(input: {
     }
 
     const base =
-        WEIGHTS.cf * cf +
-        WEIGHTS.content * content +
-        WEIGHTS.session * session +
-        WEIGHTS.affinity * affinity +
+        SCORE_WEIGHTS.type * typeMatch +
+        SCORE_WEIGHTS.session * session +
+        SCORE_WEIGHTS.affinity * affinity +
         popularity -
         penalty;
 
-    // 主贡献来源 → 推荐理由；anchor 取最相关的种子曲名。四路都没贡献（纯靠热度补位）时标 hot
+    // 主贡献来源 → 推荐理由；四路都没贡献（纯靠热度补位）时标 hot
+    const similarContribution =
+        SCORE_WEIGHTS.type *
+        (SIM_WEIGHTS.tag * channels.tag + SIM_WEIGHTS.text * channels.text);
     const contributions: [RecommendReason, number, string | undefined][] = [
-        ['coplay', WEIGHTS.cf * cf, cfHits[0]?.entry.item.title],
+        ['similar', similarContribution, typeAnchor],
         [
-            'similar',
-            WEIGHTS.content * content,
-            contentHits[0]?.entry.item.title,
+            'artist',
+            SCORE_WEIGHTS.type * SIM_WEIGHTS.artist * channels.artist,
+            artist,
         ],
-        ['session', WEIGHTS.session * session, recent[0]?.title],
-        ['artist', WEIGHTS.affinity * affinity, artist],
+        [
+            'coplay',
+            SCORE_WEIGHTS.type * SIM_WEIGHTS.coplay * channels.coplay,
+            typeAnchor,
+        ],
+        ['session', SCORE_WEIGHTS.session * session, recent[0]?.title],
+        ['artist', SCORE_WEIGHTS.affinity * affinity, artist],
     ];
     contributions.sort((a, b) => b[1] - a[1]);
-    const top = contributions[0];
+    const best = contributions[0];
     const [reason, , anchor] =
-        top && top[1] >= 0.01
-            ? top
+        best && best[1] >= 0.015
+            ? best
             : (['hot', 0, undefined] as [
                   RecommendReason,
                   number,
@@ -228,8 +322,12 @@ function scoreOne(input: {
         base,
         breakdown: {
             ...zero,
-            cf,
-            content,
+            type: typeMatch,
+            tag: channels.tag,
+            artist: channels.artist,
+            album: channels.album,
+            coplay: channels.coplay,
+            text: channels.text,
             session,
             affinity,
             popularity,
@@ -243,17 +341,24 @@ function scoreOne(input: {
 /**
  * 混合排序 + MMR 多样性打散
  *
- * 四路信号（ItemCF 共现 / TF-IDF 内容 / 最近会话 / 歌手专辑亲和）+ 热度与负反馈，
- * 用最大边际相关性避免结果被同一歌手或同一首的翻唱刷屏
+ * 类型匹配为主（标签 / 歌手 / 专辑 / 共现 / 文本），叠加短期会话与全画像亲和，
+ * 用最大边际相关性避免结果被同一歌手、同一歌单或同一类歌刷屏
  */
 export function rankCandidates(input: {
     profile: UserProfile;
     graph: CoplayGraph;
     candidates: readonly Candidate[];
+    sources?: readonly CandidateSource[];
     now?: number;
     limit?: number;
 }): Recommendation[] {
-    const { profile, graph, candidates, limit = DEFAULT_LIMIT } = input;
+    const {
+        profile,
+        graph,
+        candidates,
+        sources = [],
+        limit = DEFAULT_LIMIT,
+    } = input;
     if (candidates.length === 0) {
         return [];
     }
@@ -272,12 +377,9 @@ export function rankCandidates(input: {
     for (const [key, item] of byKey) {
         vectors.set(key, tfidfVector(itemTokens(item), idf));
     }
+    const tagIndex = buildTagIndex(candidates, sources);
 
-    const seeds = [...profile.positive.values()]
-        .filter(e => e.weight >= 0.08)
-        .sort((a, b) => b.weight - a.weight)
-        .slice(0, MAX_SEEDS);
-    const seedWeightSum = seeds.reduce((s, e) => s + e.weight, 0);
+    const seeds = selectSeeds(profile);
     const maxArtistWeight = Math.max(1, ...profile.artistWeights.values());
     const maxAlbumWeight = Math.max(1, ...profile.albumWeights.values());
 
@@ -305,9 +407,9 @@ export function rankCandidates(input: {
             graph,
             seeds,
             vectors,
+            tagIndex,
             maxArtistWeight,
             maxAlbumWeight,
-            seedWeightSum,
         });
         const heardPenalty = profile.heardKeys.has(key) ? 0.55 : 1;
         return {
@@ -347,13 +449,18 @@ export function rankCandidates(input: {
             let maxSim = 0;
             for (const pk of pickedKeys) {
                 const co = graph.similarity(cand.key, pk);
+                const tag = tagSimilarity(
+                    tagIndex,
+                    cand.candidate.item,
+                    byKey.get(pk) ?? cand.candidate.item,
+                );
                 const text = contentSimilarity(
                     vectors.get(cand.key) ?? new Map(),
                     vectors.get(pk) ?? new Map(),
                     cand.candidate.item,
                     byKey.get(pk) ?? cand.candidate.item,
                 );
-                maxSim = Math.max(maxSim, co, text);
+                maxSim = Math.max(maxSim, co, tag, text);
             }
             const artist = normField(cand.candidate.item.artist);
             const artistUsed = artist ? artistCounts.get(artist) ?? 0 : 0;
@@ -406,11 +513,12 @@ export function rankCandidates(input: {
     return picked;
 }
 
-/** 一步生成推荐：画像 → 共现图 → 混合排序 */
+/** 一步生成推荐：画像 → 共现图 → 类型索引 → 两段式排序 */
 export function generateRankings(input: {
     profile: UserProfile;
     candidates: readonly Candidate[];
     playlists: readonly (readonly MusicItem[])[];
+    sources?: readonly CandidateSource[];
     now: number;
     limit?: number;
 }): Recommendation[] {
@@ -423,6 +531,7 @@ export function generateRankings(input: {
         profile: input.profile,
         graph,
         candidates: input.candidates,
+        sources: input.sources,
         now: input.now,
         limit: input.limit,
     });
