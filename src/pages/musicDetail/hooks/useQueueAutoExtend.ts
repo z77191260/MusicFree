@@ -3,8 +3,11 @@
  * - 队列始终保持 RECOMMEND_FEED_SIZE（10）首；播到最后 2 首时从推荐候选补歌到队尾，
  *   并从队首剔除等量已播旧歌，当前曲及其后的待播曲不会被删
  * - 只在「队列主体是推荐流生成的歌」时才触发：用户自己从歌单 / 音乐库起播的队列不会被掺入推荐歌
- * - 取批顺序：① 复用候选池按最新反馈重排（不发网络）→ ② 强抓候选池重排 →
+ * - 补歌先走同步快路径：直接用已有推荐快照 / 候选池凑一批（不发网络、不等定时器）；
+ *   快路径凑不到才走异步抓取：① 复用候选池按最新反馈重排 → ② 强抓候选池重排 →
  *   ③ 放宽到允许推荐过的歌 → ④ 直接从候选池兜底；任何一步凑够就停
+ * - 触发由播放器事件订阅驱动（不依赖 React 渲染时机）：后台播放时 React 调度被系统压制，
+ *   仍会在进入队尾区间时立刻补歌，避免播完最后一首停住
  * - 预取失败按 3s→6s→…→30s 退避重试，直到补上或用户离开队尾区域
  * - 当前是单曲循环时不补歌（用户要的就是反复听这一首）
  * - 末尾守护：最后一首快播完仍没补上时先暂停压住，绝不按列表循环绕回队首；
@@ -16,9 +19,6 @@ import {
     PlaybackState,
     RepeatMode,
     player,
-    useCurrentMusic,
-    useQueue,
-    useRepeatMode,
 } from '@/core/player';
 import {
     addRecommendationQueueKeys,
@@ -59,7 +59,43 @@ function pickInto(
     }
 }
 
-/** 取一批还没进队列的推荐曲（逐档放宽，尽量凑满 limit 首） */
+/**
+ * 同步快路径：不发网络、不等定时器（setTimeout / 微任务链），只用内存里现成的快照与候选池凑一批。
+ * 后台播放时系统可能压制 JS 定时器与 React 调度，这条路保证进入队尾区间就能立刻续上
+ */
+function takeFastBatch(
+    queueKeys: ReadonlySet<string>,
+    limit: number,
+): MusicItem[] {
+    const batch: MusicItem[] = [];
+    // 优先避开历来推荐过的歌，避免短时间内重复推同一首
+    const excludeSeen = new Set<string>(queueKeys);
+    for (const key of getRecommendationQueueKeys()) {
+        excludeSeen.add(key);
+    }
+    const snap = recommend.getSnapshot();
+    if (snap) {
+        pickInto(snap.items, excludeSeen, batch, limit);
+    }
+    if (batch.length < limit) {
+        const local = new Set(excludeSeen);
+        for (const item of batch) {
+            local.add(mediaKey(item));
+        }
+        batch.push(...recommend.takeFromPool(local, limit - batch.length));
+    }
+    // 候选池里未进过本队列的歌见底时放宽：允许推荐过的歌，仍不进本队列
+    if (batch.length < limit) {
+        const local = new Set(queueKeys);
+        for (const item of batch) {
+            local.add(mediaKey(item));
+        }
+        batch.push(...recommend.takeFromPool(local, limit - batch.length));
+    }
+    return batch;
+}
+
+/** 取一批还没进队列的推荐曲（异步逐档放宽，尽量凑满 limit 首） */
 async function fetchNextBatch(
     queueKeys: ReadonlySet<string>,
     limit: number,
@@ -134,7 +170,12 @@ export function appendNextFeedBatch(): Promise<MusicItem[]> {
             Math.min(RECOMMEND_FEED_SIZE, RECOMMEND_FEED_SIZE - remaining),
         );
         const exclude = new Set(queueBefore.map(mediaKey));
-        const batch = await fetchNextBatch(exclude, limit);
+        // 先用现成快照 / 候选池同步续上；池里真没有新歌时才走异步重抓
+        let batch = takeFastBatch(exclude, limit);
+        const usedFastPath = batch.length > 0;
+        if (!usedFastPath) {
+            batch = await fetchNextBatch(exclude, limit);
+        }
         if (batch.length === 0) {
             return [];
         }
@@ -145,6 +186,10 @@ export function appendNextFeedBatch(): Promise<MusicItem[]> {
         }
         addRecommendationQueueKeys(batch);
         await player.slideQueueWindow(batch, RECOMMEND_FEED_SIZE);
+        // 快路径不阻塞续播，后台再温和重排一次，让下一批快照跟上最新反馈
+        if (usedFastPath) {
+            recommend.refresh({ rerank: true }).catch(() => {});
+        }
         return batch;
     })().finally(() => {
         if (inflight === task) {
@@ -174,59 +219,109 @@ export function shouldExtendRecommendQueue(
 }
 
 /**
- * 挂在全局导航宿主（RootNavigator）上：任何页面播放推荐队列都在临近末尾时自动补歌并滑动；
+ * 挂在全局导航宿主（RecommendQueueHost）上：任何页面播放推荐队列都在临近末尾时自动补歌并滑动；
  * 失败则退避重试（用户离开队尾区间 / 切歌换队列后自动停）
  */
 export function useQueueAutoExtend(enabled: boolean): void {
-    const current = useCurrentMusic();
-    const queue = useQueue();
-    const repeatMode = useRepeatMode();
-    const shouldPrefetch = shouldExtendRecommendQueue(
-        queue,
-        current,
-        repeatMode,
-        enabled,
-    );
-
+    // —— 预取：直接订阅播放器事件驱动，不依赖 React 在后台是否还会重渲 ——
     useEffect(() => {
-        if (!shouldPrefetch) {
+        if (!enabled) {
             return;
         }
         let cancelled = false;
         let timer: ReturnType<typeof setTimeout> | null = null;
         let failures = 0;
+        let running = false;
+
+        const clearTimer = () => {
+            if (timer !== null) {
+                clearTimeout(timer);
+                timer = null;
+            }
+        };
 
         const scheduleRetry = () => {
-            const delay = Math.min(RETRY_BASE_MS * 2 ** failures, RETRY_MAX_MS);
-            failures += 1;
-            timer = setTimeout(run, delay);
-        };
-        const run = () => {
-            if (cancelled) {
+            if (cancelled || timer !== null) {
                 return;
             }
+            const delay = Math.min(
+                RETRY_BASE_MS * 2 ** failures,
+                RETRY_MAX_MS,
+            );
+            failures += 1;
+            timer = setTimeout(() => {
+                timer = null;
+                run();
+            }, delay);
+        };
+
+        const run = () => {
+            if (cancelled || running) {
+                return;
+            }
+            // 每次执行前再确认仍处于队尾区间（用户可能已切走 / 换了队列）
+            if (
+                !shouldExtendRecommendQueue(
+                    player.getQueue(),
+                    player.getCurrentMusic(),
+                    player.getRepeatMode(),
+                )
+            ) {
+                failures = 0;
+                return;
+            }
+            running = true;
             appendNextFeedBatch()
                 .then(appended => {
-                    if (cancelled || appended.length > 0) {
+                    running = false;
+                    if (cancelled) {
+                        return;
+                    }
+                    if (appended.length > 0) {
+                        failures = 0;
                         return;
                     }
                     scheduleRetry();
                 })
                 .catch(() => {
+                    running = false;
                     if (!cancelled) {
                         scheduleRetry();
                     }
                 });
         };
-        run();
 
+        const evaluate = () => {
+            if (cancelled) {
+                return;
+            }
+            const needed = shouldExtendRecommendQueue(
+                player.getQueue(),
+                player.getCurrentMusic(),
+                player.getRepeatMode(),
+            );
+            if (!needed) {
+                failures = 0;
+                clearTimer();
+                return;
+            }
+            if (running || timer !== null) {
+                return;
+            }
+            run();
+        };
+
+        const unsubscribes = [
+            player.subscribeCurrentMusic(evaluate),
+            player.subscribeQueue(evaluate),
+        ];
+        evaluate();
         return () => {
             cancelled = true;
-            if (timer) {
-                clearTimeout(timer);
-            }
+            clearTimer();
+            unsubscribes.forEach(off => off());
         };
-    }, [shouldPrefetch, queue]);
+    }, [enabled]);
 
     // —— 末尾守护：最后一首快播完还没续上时先暂停，绝不按列表循环绕回队首 ——
     useEffect(() => {

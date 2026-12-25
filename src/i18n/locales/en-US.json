@@ -2037,7 +2037,7 @@
         "generating": "Analyzing your listening taste…",
         "empty": "Not enough listening history yet",
         "emptyHint": "Play a few songs, favorite some tracks, or browse recommended playlists to build your mix",
-        "stats": "From {played} played · {candidates} candidates",
+        "stats": "Generated {played} for you · {candidates} in pool",
         "coldStart": "Still learning your taste — showing popular tracks for now",
         "updatedAt": "Updated {time}",
         "reason": {

@@ -95,7 +95,7 @@ export default function RecommendScreen() {
                             {snapshot.coldStart
                                 ? t('recommendForYou.coldStart')
                                 : t('recommendForYou.stats', {
-                                      played: snapshot.items.length,
+                                      played: items.length,
                                       candidates: snapshot.candidateCount,
                                   })}
                             {time ? ` · ${t('recommendForYou.updatedAt', { time })}` : ''}

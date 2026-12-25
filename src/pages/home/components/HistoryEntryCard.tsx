@@ -11,8 +11,8 @@ import { firstNonBlank } from '@/utils/text';
 
 import { EntryCover } from './EntryCover';
 
-/** 卡高（dp）：两行文字 + 封面 40 上下各留 16 */
-const CARD_HEIGHT = 72;
+/** 卡高（dp）：两行文字 + 封面 80 上下各留 8 */
+const CARD_HEIGHT = 96;
 /** 副题里最多列几首最近的歌：一行放得下、又足够让人想起「刚才在听什么」 */
 const RECENT_TITLES = 3;
 

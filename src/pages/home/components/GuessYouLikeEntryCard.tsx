@@ -4,14 +4,18 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { recommend, type RecommendSnapshot } from '@/core/recommend';
+import {
+    RECOMMEND_FEED_SIZE,
+    recommend,
+    type RecommendSnapshot,
+} from '@/core/recommend';
 import { borderWidth, opacity, radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 
 import { EntryCover } from './EntryCover';
 
-/** 与「最近播放」通栏卡同高，保证首页 header 高度恒定 */
-const CARD_HEIGHT = 72;
+/** 与「最近播放」通栏卡同高，保证首页 header 高度恒定；随封面放大到 96 */
+const CARD_HEIGHT = 96;
 
 /** 「猜你喜欢」入口：本地算法推荐，左侧展示推荐队列第一首封面，副题展示已生成条数或冷启动提示 */
 export function GuessYouLikeEntryCard() {
@@ -27,8 +31,12 @@ export function GuessYouLikeEntryCard() {
         return recommend.subscribe(() => setSnapshot(recommend.getSnapshot()));
     }, []);
 
-    const subtitle = snapshot?.items.length
-        ? t('media.songCount', { count: snapshot.items.length })
+    // 实际可播放的就是推荐队列的 10 首滑动窗口，不按算法内部候选结果条数（40）展示
+    const count = snapshot?.items.length
+        ? Math.min(snapshot.items.length, RECOMMEND_FEED_SIZE)
+        : 0;
+    const subtitle = count
+        ? t('media.songCount', { count })
         : t('recommendForYou.entryEmpty');
 
     return (

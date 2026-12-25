@@ -2,9 +2,8 @@ import { MediaCover } from '@/components/ui/MediaCover';
 import { radius } from '@/design';
 
 import type { IconName } from '@/components/ui/icons.generated';
-
-/** 首页通栏卡左侧封面位边长（dp）：与原图标底同尺寸，保持首页 header 高度恒定 */
-export const ENTRY_COVER_SIZE = 40;
+/** 首页通栏卡左侧封面位边长（dp）：80 = 原 40 的两倍宽，封面按正方形等比放大 */
+export const ENTRY_COVER_SIZE = 80;
 
 interface EntryCoverProps {
     /** 封面 uri（取自对应歌单第一首 / 正在播放曲）；空或加载失败回退语义图标 */
@@ -19,7 +18,7 @@ export function EntryCover({ source, fallbackIcon }: EntryCoverProps) {
             source={source}
             fallbackIcon={fallbackIcon}
             size={ENTRY_COVER_SIZE}
-            radius={radius.md}
+            radius={radius.lg}
         />
     );
 }

@@ -1966,7 +1966,7 @@
         "generating": "正在分析聽歌偏好…",
         "empty": "還沒有足夠的聽歌紀錄",
         "emptyHint": "先聽幾首歌、收藏幾首，或打開推薦歌單，演算法會在這裡產生專屬歌單",
-        "stats": "基於 {played} 首播放 · {candidates} 首候選",
+        "stats": "為你產生 {played} 首 · 候選池 {candidates} 首",
         "coldStart": "正在累積偏好，先為你推薦熱門曲目",
         "updatedAt": "更新於 {time}",
         "reason": {
