@@ -29,6 +29,7 @@ import { colord } from '@/utils/color';
 
 import { DeferredInit } from './deferredInit';
 import { createFocusChangeFilter } from './navigation/focusChange';
+import { RecommendQueueHost } from './navigation/RecommendQueueHost';
 
 import type { ViewInstance } from 'react-native';
 
@@ -141,6 +142,7 @@ export function Providers({ children }: { children: ReactNode }) {
                             </ThemedBackground>
                         </BlurTargetView>
                         <DeferredInit />
+                        <RecommendQueueHost />
                         {/* overlay 渲染根宿主：在 Query/SafeArea/Gesture 内、绝对定位盖住导航 */}
                         <OverlayHost
                             blurTarget={blurTarget}

@@ -209,6 +209,20 @@ export class PlayQueue {
         return at;
     }
 
+    /** 从队首移除 count 首（滑动窗口剔除旧歌）；返回实际移除数 */
+    removeFront(count: number): number {
+        const n = Math.max(
+            0,
+            Math.min(Math.floor(count), this.#entries.length),
+        );
+        if (n === 0) {
+            return 0;
+        }
+        this.#entries.splice(0, n);
+        this.#reindex();
+        return n;
+    }
+
     clear(): void {
         this.#entries = [];
         this.#index.clear();

@@ -409,6 +409,16 @@ export function useRecommendations(options?: { autoRefresh?: boolean }): {
     return { snapshot, loading, refresh };
 }
 
+export {
+    addRecommendationQueueKeys,
+    clearRecommendationQueue,
+    getRecommendationQueueKeys,
+    isRecommendationQueue,
+    markRecommendationQueue,
+    pickFeedWindow,
+    RECOMMEND_FEED_SIZE,
+    RECOMMEND_FEED_TAIL,
+} from './feedQueue';
 export { buildCoplayGraph, buildArtistGraph } from './graph';
 export {
     buildProfile,

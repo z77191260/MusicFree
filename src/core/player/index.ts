@@ -326,6 +326,31 @@ export class Player implements IPlayer {
         await this.#slots.refreshNext();
     }
 
+    async slideQueueWindow(
+        items: MusicItem | MusicItem[],
+        keepSize: number,
+    ): Promise<number> {
+        await this.setup();
+        const batch = toArray(items);
+        if (batch.length === 0) {
+            return 0;
+        }
+        this.#queue.append(batch);
+        const excess = this.#queue.size - Math.max(1, keepSize);
+        let removed = 0;
+        if (excess > 0) {
+            // 只剔除当前曲之前的已播曲目：当前曲与其后的待播曲必须保留
+            const curIdx = this.#currentMusic
+                ? this.#queue.indexOf(this.#currentMusic)
+                : -1;
+            const removable = curIdx >= 0 ? curIdx : this.#queue.size;
+            removed = this.#queue.removeFront(Math.min(excess, removable));
+        }
+        this.#commitQueue();
+        await this.#slots.refreshNext();
+        return removed;
+    }
+
     async enqueueNext(items: MusicItem | MusicItem[]): Promise<void> {
         await this.setup();
         const batch = toArray(items);
@@ -580,6 +605,16 @@ export class Player implements IPlayer {
         this.#playbackRate = restored.playbackRate;
         publishPlaybackRate(restored.playbackRate);
 
+        // 启动自动播放：不恢复上次会话的队列与当前曲（即使上次在听本地音乐），
+        // 交给首页播放页以「猜你喜欢」推荐歌单起播；关闭时才恢复上次会话且保持暂停等待用户点播放
+        if (this.#config.get('basic.autoPlayWhenAppStart') ?? true) {
+            this.#publishQueue(this.#queue.items);
+            if (restored.playbackRate !== 1) {
+                await this.#slots.setRate(restored.playbackRate);
+            }
+            return;
+        }
+
         this.#queue.replace(
             restored.queue,
             restored.currentMusic ?? undefined,
@@ -597,7 +632,7 @@ export class Player implements IPlayer {
         if (!restored.currentMusic) {
             return;
         }
-        // 先以 paused 状态加载并跳到上次位置，再由 autoPlayWhenAppStart 决定是否续播，避免从 0 开始播放时出现瞬跳
+        // 关闭启动自动播放：以 paused 状态载入上次曲目并跳到上次位置，等待用户手动继续
         await this.#slots.load(restored.currentMusic);
         // 显示用 optimistic mirror：暂停恢复期间引擎尚未 tick，先让 UI 显示已恢复的位置与时长
         // 时长优先取上次落盘的引擎实测值，回退到 MusicItem 自带 duration（插件常缺省），避免总时长显示 00:00
@@ -615,9 +650,6 @@ export class Player implements IPlayer {
             await this.#slots.seekTo(restored.position);
             this.#lastPosition = restored.position;
             this.#persistPosition(restored.position);
-        }
-        if (this.#config.get('basic.autoPlayWhenAppStart') ?? false) {
-            await this.#slots.resume();
         }
     }
 

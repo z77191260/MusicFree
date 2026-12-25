@@ -5,8 +5,9 @@
  * - 中部：全屏封面（封面模式）/ 歌词（歌词模式），左右滑切换
  * - 上下滑：切歌（歌词页关闭竖向切歌，上下滑只滚歌词）；推荐流模式下无限下滑（像抖音一样一直有新歌）
  * - 底部：歌名/歌手/音质 · 收藏/评论/分享 | 队列/更多 · 细进度条 · 音乐库/播放暂停/歌词三键
- * - 推荐流接近队尾时后台提前续接新一批 20 首追加进队列（见 useQueueAutoExtend）；
- *   万一滑到末尾还没补上，末尾有「加载下一首」占位页接住这次滑动，补上后自动播放
+ * - 猜你喜欢队列固定 10 首滑动窗口：播到最后 2 首时后台从推荐候选补歌到队尾并剔除队首旧歌
+ *   （见 useQueueAutoExtend，全局宿主挂载）；万一滑到末尾还没补上，末尾有「加载下一首」占位页
+ *   接住这次滑动，补上后自动播放下一首
  */
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,6 +25,9 @@ import { Text } from '@/components/ui/Text';
 import { config } from '@/core/config';
 import { player, useCurrentMusic, useQueue } from '@/core/player';
 import {
+    isRecommendationQueue,
+    markRecommendationQueue,
+    RECOMMEND_FEED_SIZE,
     recommend,
     useRecommendations,
     type Recommendation,
@@ -34,12 +38,7 @@ import { mediaKey } from '@/utils/media';
 import { Backdrop } from '@/widgets/player/Backdrop';
 import { KeepScreenAwake } from '@/widgets/player/KeepScreenAwake';
 
-import {
-    appendNextFeedBatch,
-    isRecommendationQueue,
-    markRecommendationQueue,
-    useQueueAutoExtend,
-} from '../hooks/useQueueAutoExtend';
+import { appendNextFeedBatch } from '../hooks/useQueueAutoExtend';
 import { PLAYER_COMPACT_NAV_HEIGHT, PLAYER_NAV_HEIGHT } from '../lib/layout';
 import { type NowPlayingMode } from '../lib/mode';
 
@@ -49,8 +48,8 @@ import { PlayerTopBar } from './PlayerTopBar';
 import type { IconName } from '@/components/ui/icons.generated';
 import type { ActionSheetItem } from '@/widgets/overlays/ActionSheetPanel';
 
-/** 每次推荐流起播 / 续接的曲目数（与 PlayerPage 共用口径） */
-const FEED_BATCH = 20;
+/** 推荐流起播曲目数：滑动窗口固定 10 首（见 core/recommend/feedQueue） */
+const FEED_BATCH = RECOMMEND_FEED_SIZE;
 
 /** 矮窗口（横屏 / 分屏）判据：顶栏收一档 */
 const COMPACT_HEIGHT = 560;
@@ -135,8 +134,7 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
     // 当前队列是否整份由推荐流生成：是的话就是抖音式无限流，末尾挂加载占位页
     const feedMode = useMemo(() => isRecommendationQueue(queue), [queue]);
 
-    // 接近队尾时后台提前续接下一批（首页与其他入口都挂；非推荐队列内部会自动跳过）
-    useQueueAutoExtend(true);
+    // 推荐队列滑动窗口补歌由 RootNavigator 的全局宿主统一处理（任何页面播放都能续上）
 
     // —— 换一批：清缓存、强制重排，并用新的前 20 首替换队列 ——
     const regenerate = useCallback(async () => {
@@ -198,26 +196,39 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
     const pendingFeedPlayRef = useRef(false);
 
     useEffect(() => {
-        // 还停在占位页（页下标超出队列长度）：等下一批补进来再说
-        if (pageRef.current >= queue.length) {
-            return;
-        }
-        // 占位页等到了新歌：直接播补到当前页的这首，不把页码弹回上一首
+        // 停在占位页等新歌：窗口滑动补进新歌后，当前曲后面有了下一首 → 自动播它
         if (pendingFeedPlayRef.current) {
-            pendingFeedPlayRef.current = false;
-            const item = queue[pageRef.current];
-            if (item) {
+            if (!isRecommendationQueue(queue)) {
+                pendingFeedPlayRef.current = false;
+            } else {
                 const cur = player.getCurrentMusic();
-                if (!cur || mediaKey(cur) !== mediaKey(item)) {
-                    player.play(item).catch(() => {});
+                const curIdx = cur
+                    ? queue.findIndex(
+                          item => mediaKey(item) === mediaKey(cur),
+                      )
+                    : -1;
+                if (curIdx >= 0 && curIdx + 1 < queue.length) {
+                    pendingFeedPlayRef.current = false;
+                    const next = queue[curIdx + 1];
+                    if (next) {
+                        player.play(next).catch(() => {});
+                    }
                 }
+                return;
+            }
+        }
+        // 页下标超出队列长度（占位页）：队列换新后对齐回当前曲
+        if (pageRef.current >= queue.length) {
+            if (activeIndex >= 0 && activeIndex < queue.length) {
+                pageRef.current = activeIndex;
+                pagerRef.current?.setPageWithoutAnimation(activeIndex);
             }
             return;
         }
         if (activeIndex < 0 || activeIndex === pageRef.current) {
             return;
         }
-        // 只在「当前曲对应页」真的变了才翻页：队列追加新页时不打断用户正在进行的滑动
+        // 只在「当前曲对应页」真的变了才翻页：滑动窗口剔除队首 / 追加新页时不打断用户正在进行的滑动
         pageRef.current = activeIndex;
         pagerRef.current?.setPageWithoutAnimation(activeIndex);
     }, [queue, activeIndex]);

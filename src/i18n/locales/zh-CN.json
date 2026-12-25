@@ -273,11 +273,21 @@
         "restoreDefault": "恢复默认歌词",
         "statusEmpty": "未输入歌词",
         "statusWillRestore": "清空并保存将恢复默认歌词",
-        "statusTimed": { "other": "{count} 行 · 有时间轴" },
-        "statusPlain": { "other": "{count} 行 · 纯文本，不会随播放滚动" },
-        "statusMaxLength": { "other": "{count} 行 · 已达长度上限" },
-        "statusTranslationTimed": { "other": "译文 {count} 行 · 按时间戳对齐" },
-        "statusTranslationByLine": { "other": "译文 {count} 行 · 按行号对齐" },
+        "statusTimed": {
+            "other": "{count} 行 · 有时间轴"
+        },
+        "statusPlain": {
+            "other": "{count} 行 · 纯文本，不会随播放滚动"
+        },
+        "statusMaxLength": {
+            "other": "{count} 行 · 已达长度上限"
+        },
+        "statusTranslationTimed": {
+            "other": "译文 {count} 行 · 按时间戳对齐"
+        },
+        "statusTranslationByLine": {
+            "other": "译文 {count} 行 · 按行号对齐"
+        },
         "statusTranslationMismatch": {
             "other": "译文 {count} 行、正文 {total} 行，行数不一致可能错位"
         },
@@ -515,8 +525,12 @@
         "title": "定时关闭",
         "subtitle": "选择时长，到点自动停止播放",
         "off": "不开启",
-        "minutes": { "other": "{count} 分钟" },
-        "hours": { "other": "{count} 小时" },
+        "minutes": {
+            "other": "{count} 分钟"
+        },
+        "hours": {
+            "other": "{count} 小时"
+        },
         "hoursMinutes": "{hours} 小时 {minutes} 分钟",
         "custom": "自定义…",
         "lastCustom": "上次 {duration}",
@@ -539,7 +553,9 @@
         "title": "添加到歌单",
         "createNew": "新建歌单",
         "playlistName": "歌单名称",
-        "added": { "other": "已加入 {count} 首" },
+        "added": {
+            "other": "已加入 {count} 首"
+        },
         "addedPartial": {
             "other": "已加入 {count} 首，已跳过信息不完整的歌曲"
         },
@@ -552,7 +568,9 @@
         "title": "选择分类",
         "pinned": "精选",
         "all": "全部",
-        "a11y": { "tag": "分类，{title}" }
+        "a11y": {
+            "tag": "分类，{title}"
+        }
     },
     "musicCollectionDetail": {
         "addToPlaylist": "添加到歌单",
@@ -583,7 +601,9 @@
         },
         "empty": "这里还没有歌曲",
         "enqueuedNext": "所选歌曲将接着播放",
-        "downloadEnqueued": { "other": "{count} 首歌曲已加入下载队列" },
+        "downloadEnqueued": {
+            "other": "{count} 首歌曲已加入下载队列"
+        },
         "downloadPartlyEnqueued": {
             "other": "{count} 首歌曲已加入下载队列，其余歌曲未能加入"
         },
@@ -847,7 +867,8 @@
             "openDownloadManager": "打开下载管理",
             "openTopList": "打开榜单",
             "openRecommendPlaylists": "打开推荐歌单",
-            "openRecommendForYou": "打开猜你喜欢"
+            "openRecommendForYou": "打开猜你喜欢",
+            "openDailyRecommend": "打开每日推荐"
         }
     },
     "importMedia": {
@@ -941,13 +962,19 @@
             "title": "扫描设备中的音乐",
             "description": "开始后会按照当前扫描范围查找可播放的音频。你可以随时取消。",
             "start": "开始扫描",
-            "rescanCurrent": { "other": "当前 {count} 首" },
-            "a11y": { "start": "开始扫描设备中的音乐" }
+            "rescanCurrent": {
+                "other": "当前 {count} 首"
+            },
+            "a11y": {
+                "start": "开始扫描设备中的音乐"
+            }
         },
         "scan": {
             "enumerating": "正在获取文件列表…",
             "scanningTitle": "正在扫描音乐",
-            "found": { "other": "已找到 {count} 首" },
+            "found": {
+                "other": "已找到 {count} 首"
+            },
             "cancel": "取消扫描",
             "cancelConfirm": {
                 "title": "取消扫描？",
@@ -983,7 +1010,9 @@
             }
         },
         "collections": {
-            "albumCount": { "other": "{count} 张专辑" },
+            "albumCount": {
+                "other": "{count} 张专辑"
+            },
             "a11y": {
                 "folder": "文件夹 {name}",
                 "album": "专辑 {name} · {artist}",
@@ -1216,7 +1245,9 @@
             "all": "扫描所有位置",
             "allHint": "扫描设备所有可访问位置",
             "custom": "扫描指定文件夹",
-            "customHint": { "other": "已添加 {count} 个文件夹" },
+            "customHint": {
+                "other": "已添加 {count} 个文件夹"
+            },
             "customEmptyHint": "尚未添加文件夹",
             "addDir": "添加扫描目录"
         },
@@ -1570,26 +1601,66 @@
         "counts": {
             "sep": "，",
             "nothing": "无可恢复内容",
-            "playlistsCreated": { "other": "新建 {count} 个歌单" },
-            "playlistsMerged": { "other": "合并到 {count} 个现有歌单" },
-            "musicAdded": { "other": "加入 {count} 首歌曲" },
-            "musicDuplicates": { "other": "{count} 首已存在" },
-            "musicInvalid": { "other": "{count} 首无效" },
-            "playlistsInvalid": { "other": "{count} 个歌单无效" },
-            "starredInvalid": { "other": "{count} 个收藏歌单无效" },
-            "starredAdded": { "other": "新增 {count} 个" },
-            "starredSkipped": { "other": "{count} 个已存在" },
-            "pluginsInstalled": { "other": "安装 {count} 个" },
-            "pluginsSkipped": { "other": "{count} 个已安装" },
-            "pluginsFailed": { "other": "{count} 个安装失败" },
-            "subscriptionsAdded": { "other": "新增 {count} 个订阅" },
-            "subscriptionsSkipped": { "other": "{count} 个订阅已存在" },
-            "alternativesAdded": { "other": "新增 {count} 条音源重定向" },
-            "alternativesSkipped": { "other": "{count} 条音源重定向已存在" },
-            "metaUpserted": { "other": "已恢复 {count} 条" },
-            "metaSkipped": { "other": "已跳过 {count} 条" },
-            "settingsApplied": { "other": "应用 {count} 项" },
-            "settingsSkipped": { "other": "跳过 {count} 项" }
+            "playlistsCreated": {
+                "other": "新建 {count} 个歌单"
+            },
+            "playlistsMerged": {
+                "other": "合并到 {count} 个现有歌单"
+            },
+            "musicAdded": {
+                "other": "加入 {count} 首歌曲"
+            },
+            "musicDuplicates": {
+                "other": "{count} 首已存在"
+            },
+            "musicInvalid": {
+                "other": "{count} 首无效"
+            },
+            "playlistsInvalid": {
+                "other": "{count} 个歌单无效"
+            },
+            "starredInvalid": {
+                "other": "{count} 个收藏歌单无效"
+            },
+            "starredAdded": {
+                "other": "新增 {count} 个"
+            },
+            "starredSkipped": {
+                "other": "{count} 个已存在"
+            },
+            "pluginsInstalled": {
+                "other": "安装 {count} 个"
+            },
+            "pluginsSkipped": {
+                "other": "{count} 个已安装"
+            },
+            "pluginsFailed": {
+                "other": "{count} 个安装失败"
+            },
+            "subscriptionsAdded": {
+                "other": "新增 {count} 个订阅"
+            },
+            "subscriptionsSkipped": {
+                "other": "{count} 个订阅已存在"
+            },
+            "alternativesAdded": {
+                "other": "新增 {count} 条音源重定向"
+            },
+            "alternativesSkipped": {
+                "other": "{count} 条音源重定向已存在"
+            },
+            "metaUpserted": {
+                "other": "已恢复 {count} 条"
+            },
+            "metaSkipped": {
+                "other": "已跳过 {count} 条"
+            },
+            "settingsApplied": {
+                "other": "应用 {count} 项"
+            },
+            "settingsSkipped": {
+                "other": "跳过 {count} 项"
+            }
         },
         "localMediaIgnored": {
             "other": "由于这台设备上没有对应文件，已跳过 {count} 条来自其他设备的本地歌曲记录"
@@ -1604,7 +1675,9 @@
         "toWebdav": "上传到 WebDAV",
         "content": "备份内容",
         "contentAll": "全部内容",
-        "contentSome": { "other": "已选 {count} 类" }
+        "contentSome": {
+            "other": "已选 {count} 类"
+        }
     },
     "backupContentPanel": {
         "title": "备份内容",
@@ -1644,13 +1717,27 @@
         "content": {
             "sep": " · ",
             "emptySection": "没有内容",
-            "playlists": { "other": "{count} 个歌单" },
-            "starredPlaylists": { "other": "{count} 个收藏歌单" },
-            "plugins": { "other": "{count} 个插件" },
-            "subscriptions": { "other": "{count} 个订阅" },
-            "alternatives": { "other": "{count} 条音源重定向" },
-            "mediaMeta": { "other": "{count} 首歌的配置信息" },
-            "settings": { "other": "{count} 项设置" }
+            "playlists": {
+                "other": "{count} 个歌单"
+            },
+            "starredPlaylists": {
+                "other": "{count} 个收藏歌单"
+            },
+            "plugins": {
+                "other": "{count} 个插件"
+            },
+            "subscriptions": {
+                "other": "{count} 个订阅"
+            },
+            "alternatives": {
+                "other": "{count} 条音源重定向"
+            },
+            "mediaMeta": {
+                "other": "{count} 首歌的配置信息"
+            },
+            "settings": {
+                "other": "{count} 项设置"
+            }
         },
         "section": {
             "playlists": "歌单",
@@ -1706,7 +1793,7 @@
         },
         "playback": {
             "section": "播放",
-            "autoPlayWhenAppStart": "启动时自动续播",
+            "autoPlayWhenAppStart": "启动自动播放",
             "mixWithOthers": "允许与其他应用同时播放",
             "clickMusicInSearch": "点击搜索结果中的单曲时",
             "clickMusicInSearchOption": {
@@ -1719,7 +1806,8 @@
             "cellularNetworkHint": "关闭时，移动数据下不播放需要联网的歌曲；本地音乐与已下载的歌不受影响",
             "tryChangeSourceWhenPlayFail": "播放失败时尝试更换音源",
             "tryChangeSourceWhenPlayFailHint": "从其他插件查找相似歌曲",
-            "quality": "播放音质"
+            "quality": "播放音质",
+            "autoPlayWhenAppStartHint": "启动后自动播放「猜你喜欢」歌单，不恢复上次播放的歌曲"
         },
         "download": {
             "section": "下载",
@@ -1904,5 +1992,17 @@
         "goLibrary": "去音乐库",
         "openPlugins": "去插件管理",
         "a11yCover": "打开正在播放页"
+    },
+    "dailyRecommend": {
+        "title": "每日推荐",
+        "entrySubtitle": "每天 0:00 更新",
+        "entryEmpty": "每天零点更新 30 首",
+        "subtitle": "每天 0:00 自动更新 · 30 首",
+        "updatedAt": "更新于 {date}",
+        "empty": "还没有足够的推荐曲目",
+        "emptyHint": "先听几首歌、收藏几首，或安装启用插件后再来看看",
+        "refresh": "刷新",
+        "reasonTitle": "今日推荐",
+        "a11yOpen": "打开每日推荐"
     }
 }

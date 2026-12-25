@@ -84,7 +84,8 @@ export type ControllerLoadResult =
 export interface IPlayer {
     /**
      * 启动：初始化引擎 + 编织 source resolver + 订阅引擎事件 + 恢复上次会话
-     * （队列 / 当前曲 / 进度 / 模式 / 音质 / 倍率）；autoPlayWhenAppStart 决定是否续播
+     * （队列 / 当前曲 / 进度 / 模式 / 音质 / 倍率）；autoPlayWhenAppStart 开启时跳过队列恢复，
+     * 由首页播放页自动起播「猜你喜欢」推荐歌单；关闭时恢复上次队列但保持暂停
      * 幂等：重复调用不重复注册监听、不重复恢复
      */
     setup(): Promise<void>;
@@ -125,6 +126,14 @@ export interface IPlayer {
 
     /** 追加到队尾（按身份去重、10000 上限） */
     enqueue(items: MusicItem | MusicItem[]): Promise<void>;
+    /**
+     * 推荐流滑动窗口：追加新歌并从队首剔除等量曲目，使队列尽量保持 keepSize 首；
+     * 只剔除当前曲之前的歌，绝不移除当前曲及其后的待播曲；返回实际剔除数
+     */
+    slideQueueWindow(
+        items: MusicItem | MusicItem[],
+        keepSize: number,
+    ): Promise<number>;
     /** 插到当前曲之后（空队列则自动播放） */
     enqueueNext(items: MusicItem | MusicItem[]): Promise<void>;
     /** 从队列移除；若为当前曲则自动前移或停止 */

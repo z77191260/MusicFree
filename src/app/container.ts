@@ -9,6 +9,10 @@ import { AudioEffect, provideAudioEffect } from '@/core/audioEffect';
 import { Backup, provideBackup } from '@/core/backup';
 import { Cast, provideCast } from '@/core/cast';
 import { Config, provideConfig } from '@/core/config';
+import {
+    DailyRecommend,
+    provideDailyRecommend,
+} from '@/core/dailyRecommend';
 import { Download, provideDownload } from '@/core/download';
 import { ErrorLog, provideErrorLog } from '@/core/errorLog';
 import { FloatingLyric, provideFloatingLyric } from '@/core/floatingLyric';
@@ -20,7 +24,11 @@ import { MediaMeta, provideMediaMeta } from '@/core/mediaMeta';
 import { PlaybackState, Player, providePlayer } from '@/core/player';
 import { Playlist, providePlaylist } from '@/core/playlist';
 import { PluginManager, providePluginManager } from '@/core/plugin';
-import { Recommend, provideRecommend } from '@/core/recommend';
+import {
+    Recommend,
+    provideRecommend,
+    recommend,
+} from '@/core/recommend';
 import { provideSessionLyric, SessionLyric } from '@/core/sessionLyric';
 import { SleepTimer, provideSleepTimer } from '@/core/sleepTimer';
 import { provideTheme, Theme } from '@/core/theme';
@@ -163,6 +171,23 @@ export function assembleContainer(): void {
             subscribePlaybackState: player.subscribePlaybackState.bind(player),
             subscribeProgress: cb =>
                 player.subscribeProgress(p => cb(p.position, p.duration)),
+            now: Date.now,
+        }),
+    );
+
+    // —— 每日推荐：复用推荐快照 / 候选池，按本地日期缓存 30 首，零点自动更新 ——
+    provideDailyRecommend(
+        new DailyRecommend({
+            loadCandidates: async () => {
+                const snap = await recommend.refresh();
+                return snap.items.map(rec => rec.item);
+            },
+            getFallbackItems: () => [
+                ...history.getHistory(),
+                ...playlist.getFavoriteMusic(),
+            ],
+            takeFromPool: (excludeKeys, limit) =>
+                recommend.takeFromPool(excludeKeys, limit),
             now: Date.now,
         }),
     );

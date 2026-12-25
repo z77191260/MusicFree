@@ -54,6 +54,7 @@ jest.mock('./slots', () => ({
         load = jest.fn(async () => undefined);
         seekTo = jest.fn(async () => undefined);
         resume = jest.fn(async () => undefined);
+        refreshNext = jest.fn(async () => undefined);
         reloadCurrentWithPreferredQuality = mockReload;
         updateCurrentMeta = (item: unknown) => mockSlotUpdateMeta(item);
     },
@@ -555,5 +556,116 @@ describe('内嵌封面回填', () => {
         hooks().onEmbeddedArtwork(item, 'file:///cache/embeddedArtwork/x.jpg');
 
         expect(storeMock.setCurrentMusic).not.toHaveBeenCalled();
+    });
+});
+
+describe('启动自动播放与会话恢复', () => {
+    const track = (id: string): MusicItem =>
+        ({ platform: 'demo', id, title: id } as MusicItem);
+
+    it('默认开启：启动不恢复上次队列与当前曲，交给首页起播猜你喜欢', async () => {
+        const a = track('a');
+        const b = track('b');
+        (mockSessionRead as unknown as jest.Mock).mockReturnValueOnce({
+            queue: [a, b],
+            queueOriginalOrder: [0, 1],
+            currentMusic: a,
+            position: 30,
+            duration: 200,
+            repeatMode: 'queue',
+            playbackRate: 1,
+        });
+        const { player } = makePlayer();
+
+        await player.setup();
+
+        expect(player.getQueue()).toEqual([]);
+        expect(player.getCurrentMusic()).toBeNull();
+        expect(mockSlotPlay).not.toHaveBeenCalled();
+    });
+
+    it('关闭时恢复上次队列（停在上次曲目且不出声）', async () => {
+        const a = track('a');
+        const b = track('b');
+        (mockSessionRead as unknown as jest.Mock).mockReturnValueOnce({
+            queue: [a, b],
+            queueOriginalOrder: [0, 1],
+            currentMusic: a,
+            position: 30,
+            duration: 200,
+            repeatMode: 'queue',
+            playbackRate: 1,
+        });
+        const { player } = makePlayer({
+            'basic.autoPlayWhenAppStart': false,
+        });
+
+        await player.setup();
+
+        expect(player.getQueue()).toEqual([a, b]);
+        expect(mockSlotPlay).not.toHaveBeenCalled();
+    });
+});
+
+describe('推荐队列滑动窗口', () => {
+    const track = (id: string): MusicItem =>
+        ({ platform: 'demo', id, title: id } as MusicItem);
+    const hooks = () => {
+        if (!mockSlotHooks) {
+            throw new Error('hooks 未捕获');
+        }
+        return mockSlotHooks as unknown as {
+            onCurrentChange: (item: MusicItem | null) => void;
+        };
+    };
+
+    it('追加新歌并剔除队首等量旧歌，队列保持固定长度且保留当前曲', async () => {
+        const items = Array.from({ length: 10 }, (_, i) => track(`0${i}`));
+        const { player } = makePlayer();
+        await player.setup();
+        await player.replaceQueueAndPlay(items[8]!, items);
+        hooks().onCurrentChange(items[8]!);
+
+        const fresh = Array.from({ length: 8 }, (_, i) => track(`n${i}`));
+        const removed = await player.slideQueueWindow(fresh, 10);
+
+        expect(removed).toBe(8);
+        expect(player.getQueue().map(item => item.id)).toEqual([
+            '08',
+            '09',
+            'n0',
+            'n1',
+            'n2',
+            'n3',
+            'n4',
+            'n5',
+            'n6',
+            'n7',
+        ]);
+        expect(player.getCurrentMusic()?.id).toBe('08');
+    });
+
+    it('队列不足时只追加，不删除当前曲', async () => {
+        const items = ['a', 'b', 'c'].map(track);
+        const { player } = makePlayer();
+        await player.setup();
+        await player.replaceQueueAndPlay(items[1]!, items);
+        hooks().onCurrentChange(items[1]!);
+
+        const fresh = Array.from({ length: 5 }, (_, i) => track(`n${i}`));
+        const removed = await player.slideQueueWindow(fresh, 10);
+
+        expect(removed).toBe(0);
+        expect(player.getQueue().map(item => item.id)).toEqual([
+            'a',
+            'b',
+            'c',
+            'n0',
+            'n1',
+            'n2',
+            'n3',
+            'n4',
+        ]);
+        expect(player.getCurrentMusic()?.id).toBe('b');
     });
 });

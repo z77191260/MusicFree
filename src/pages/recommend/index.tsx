@@ -6,7 +6,14 @@ import { PaperPane } from '@/components/layout/PaperPane';
 import { Screen } from '@/components/layout/Screen';
 import { MediaList } from '@/components/ui/MediaList';
 import { Text } from '@/components/ui/Text';
-import { recommend, useRecommendations } from '@/core/recommend';
+import { player } from '@/core/player';
+import {
+    markRecommendationQueue,
+    pickFeedWindow,
+    RECOMMEND_FEED_SIZE,
+    recommend,
+    useRecommendations,
+} from '@/core/recommend';
 import { space } from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useT } from '@/i18n';
@@ -24,26 +31,45 @@ export default function RecommendScreen() {
     const t = useT();
     const back = useBackAction();
     const { snapshot, loading, refresh } = useRecommendations();
-    const items = useMemo(() => snapshot?.items ?? [], [snapshot]);
-
-    const musicList = useMemo(
-        () => items.map(rec => rec.item),
-        [items],
+    const items = useMemo(
+        () => (snapshot?.items ?? []).slice(0, RECOMMEND_FEED_SIZE),
+        [snapshot],
     );
+
+    const musicList = useMemo(() => items.map(rec => rec.item), [items]);
 
     const openItemMenu = useCallback((rec: Recommendation) => {
         showMusicItemOptionsPanel({ item: rec.item, source: { kind: 'generic' } });
     }, []);
+
+    // 猜你喜欢队列固定 10 首滑动窗口：点某一行从该曲起播（环形取窗口），后续自动续接
+    const playFrom = useCallback(
+        (index: number) => {
+            const windowItems = pickFeedWindow(
+                items.map(rec => rec.item),
+                index,
+                RECOMMEND_FEED_SIZE,
+            );
+            const target = windowItems[0];
+            if (!target) {
+                return;
+            }
+            markRecommendationQueue(windowItems);
+            player.replaceQueueAndPlay(target, windowItems).catch(() => {});
+        },
+        [items],
+    );
 
     const renderItem = useCallback(
         ({ item, index }: { item: Recommendation; index: number }) => (
             <RecommendRow
                 rec={item}
                 position={index + 1}
+                onPress={() => playFrom(index)}
                 onMore={openItemMenu}
             />
         ),
-        [openItemMenu],
+        [openItemMenu, playFrom],
     );
 
     const regenerate = useCallback(() => {
@@ -77,11 +103,14 @@ export default function RecommendScreen() {
                     ) : null}
                 </View>
                 {items.length > 0 ? (
-                    <PlayAllBar musicList={musicList} />
+                    <PlayAllBar
+                        musicList={musicList}
+                        onPlayAll={() => playFrom(0)}
+                    />
                 ) : null}
             </View>
         );
-    }, [snapshot, items.length, musicList, t]);
+    }, [snapshot, items.length, musicList, playFrom, t]);
 
     return (
         <Screen edges={[]}>

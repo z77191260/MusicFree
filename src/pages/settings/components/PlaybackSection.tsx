@@ -33,6 +33,7 @@ export function PlaybackSection() {
             <SwitchRow
                 configKey="basic.autoPlayWhenAppStart"
                 label={t('settings.playback.autoPlayWhenAppStart')}
+                description={t('settings.playback.autoPlayWhenAppStartHint')}
             />
             <SwitchRow
                 configKey="basic.notInterrupt"

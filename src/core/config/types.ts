@@ -32,7 +32,7 @@ export interface ConfigSchema {
     'basic.autoUpdatePlugin': boolean;
     /** 播放：使用移动网络播放（关则流量下拦截联网播放）；legacy 拼写 Celluar 冻结 */
     'basic.useCelluarNetworkPlay': boolean;
-    /** 播放：App 启动时自动续播上次曲目 */
+    /** 播放：启动时自动播放「猜你喜欢」歌单（不恢复上次队列；关闭则仅载入上次会话且不自动出声） */
     'basic.autoPlayWhenAppStart': boolean;
     'basic.notInterrupt': boolean;
     /** 播放：播放失败时自动停止（关则自动跳下一首） */
@@ -215,7 +215,7 @@ export const configDefaults: Partial<ConfigSchema> = {
     'basic.notCheckPluginVersion': false,
     'plugin.ignoreAppVersion': false,
     'basic.useCelluarNetworkPlay': false,
-    'basic.autoPlayWhenAppStart': false,
+    'basic.autoPlayWhenAppStart': true,
     'basic.notInterrupt': false,
     'basic.autoStopWhenError': false,
     'basic.defaultPlayQuality': 'standard',

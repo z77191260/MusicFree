@@ -273,11 +273,21 @@
         "restoreDefault": "恢復預設歌詞",
         "statusEmpty": "尚未輸入歌詞",
         "statusWillRestore": "清空並儲存將恢復預設歌詞",
-        "statusTimed": { "other": "{count} 行 · 有時間軸" },
-        "statusPlain": { "other": "{count} 行 · 純文字，不會隨播放捲動" },
-        "statusMaxLength": { "other": "{count} 行 · 已達長度上限" },
-        "statusTranslationTimed": { "other": "譯文 {count} 行 · 按時間戳對齊" },
-        "statusTranslationByLine": { "other": "譯文 {count} 行 · 按行號對齊" },
+        "statusTimed": {
+            "other": "{count} 行 · 有時間軸"
+        },
+        "statusPlain": {
+            "other": "{count} 行 · 純文字，不會隨播放捲動"
+        },
+        "statusMaxLength": {
+            "other": "{count} 行 · 已達長度上限"
+        },
+        "statusTranslationTimed": {
+            "other": "譯文 {count} 行 · 按時間戳對齊"
+        },
+        "statusTranslationByLine": {
+            "other": "譯文 {count} 行 · 按行號對齊"
+        },
         "statusTranslationMismatch": {
             "other": "譯文 {count} 行、正文 {total} 行，行數不一致可能錯位"
         },
@@ -515,8 +525,12 @@
         "title": "定時關閉",
         "subtitle": "選擇時長，到點自動停止播放",
         "off": "不開啟",
-        "minutes": { "other": "{count} 分鐘" },
-        "hours": { "other": "{count} 小時" },
+        "minutes": {
+            "other": "{count} 分鐘"
+        },
+        "hours": {
+            "other": "{count} 小時"
+        },
         "hoursMinutes": "{hours} 小時 {minutes} 分鐘",
         "custom": "自訂…",
         "lastCustom": "上次 {duration}",
@@ -539,7 +553,9 @@
         "title": "新增至歌單",
         "createNew": "新建歌單",
         "playlistName": "歌單名稱",
-        "added": { "other": "已加入 {count} 首" },
+        "added": {
+            "other": "已加入 {count} 首"
+        },
         "addedPartial": {
             "other": "已加入 {count} 首，已略過資訊不完整的歌曲"
         },
@@ -552,7 +568,9 @@
         "title": "選擇分類",
         "pinned": "精選",
         "all": "全部",
-        "a11y": { "tag": "分類，{title}" }
+        "a11y": {
+            "tag": "分類，{title}"
+        }
     },
     "musicCollectionDetail": {
         "addToPlaylist": "新增至歌單",
@@ -583,7 +601,9 @@
         },
         "empty": "這裡還沒有歌曲",
         "enqueuedNext": "所選歌曲將接著播放",
-        "downloadEnqueued": { "other": "{count} 首歌曲已加入下載佇列" },
+        "downloadEnqueued": {
+            "other": "{count} 首歌曲已加入下載佇列"
+        },
         "downloadPartlyEnqueued": {
             "other": "{count} 首歌曲已加入下載佇列，其餘歌曲未能加入"
         },
@@ -847,7 +867,8 @@
             "openDownloadManager": "開啟下載管理",
             "openTopList": "開啟榜單",
             "openRecommendPlaylists": "開啟推薦歌單",
-            "openRecommendForYou": "開啟猜你喜歡"
+            "openRecommendForYou": "開啟猜你喜歡",
+            "openDailyRecommend": "開啟每日推薦"
         }
     },
     "importMedia": {
@@ -941,13 +962,19 @@
             "title": "掃描裝置中的音樂",
             "description": "開始後會依照目前掃描範圍尋找可播放的音訊。你可以隨時取消。",
             "start": "開始掃描",
-            "rescanCurrent": { "other": "目前 {count} 首" },
-            "a11y": { "start": "開始掃描裝置中的音樂" }
+            "rescanCurrent": {
+                "other": "目前 {count} 首"
+            },
+            "a11y": {
+                "start": "開始掃描裝置中的音樂"
+            }
         },
         "scan": {
             "enumerating": "正在取得檔案清單…",
             "scanningTitle": "正在掃描音樂",
-            "found": { "other": "已找到 {count} 首" },
+            "found": {
+                "other": "已找到 {count} 首"
+            },
             "cancel": "取消掃描",
             "cancelConfirm": {
                 "title": "取消掃描？",
@@ -983,7 +1010,9 @@
             }
         },
         "collections": {
-            "albumCount": { "other": "{count} 張專輯" },
+            "albumCount": {
+                "other": "{count} 張專輯"
+            },
             "a11y": {
                 "folder": "資料夾 {name}",
                 "album": "專輯 {name} · {artist}",
@@ -1216,7 +1245,9 @@
             "all": "掃描所有位置",
             "allHint": "掃描裝置所有可存取位置",
             "custom": "掃描指定資料夾",
-            "customHint": { "other": "已新增 {count} 個資料夾" },
+            "customHint": {
+                "other": "已新增 {count} 個資料夾"
+            },
             "customEmptyHint": "尚未新增資料夾",
             "addDir": "新增掃描目錄"
         },
@@ -1570,26 +1601,66 @@
         "counts": {
             "sep": "，",
             "nothing": "沒有可還原的內容",
-            "playlistsCreated": { "other": "新建 {count} 個歌單" },
-            "playlistsMerged": { "other": "合併到 {count} 個現有歌單" },
-            "musicAdded": { "other": "加入 {count} 首歌曲" },
-            "musicDuplicates": { "other": "{count} 首已存在" },
-            "musicInvalid": { "other": "{count} 首無效" },
-            "playlistsInvalid": { "other": "{count} 個歌單無效" },
-            "starredInvalid": { "other": "{count} 個收藏歌單無效" },
-            "starredAdded": { "other": "新增 {count} 個" },
-            "starredSkipped": { "other": "{count} 個已存在" },
-            "pluginsInstalled": { "other": "安裝 {count} 個" },
-            "pluginsSkipped": { "other": "{count} 個已安裝" },
-            "pluginsFailed": { "other": "{count} 個安裝失敗" },
-            "subscriptionsAdded": { "other": "新增 {count} 個訂閱" },
-            "subscriptionsSkipped": { "other": "{count} 個訂閱已存在" },
-            "alternativesAdded": { "other": "新增 {count} 條音源重新導向" },
-            "alternativesSkipped": { "other": "{count} 條音源重新導向已存在" },
-            "metaUpserted": { "other": "已還原 {count} 筆" },
-            "metaSkipped": { "other": "已跳過 {count} 筆" },
-            "settingsApplied": { "other": "套用 {count} 項" },
-            "settingsSkipped": { "other": "跳過 {count} 項" }
+            "playlistsCreated": {
+                "other": "新建 {count} 個歌單"
+            },
+            "playlistsMerged": {
+                "other": "合併到 {count} 個現有歌單"
+            },
+            "musicAdded": {
+                "other": "加入 {count} 首歌曲"
+            },
+            "musicDuplicates": {
+                "other": "{count} 首已存在"
+            },
+            "musicInvalid": {
+                "other": "{count} 首無效"
+            },
+            "playlistsInvalid": {
+                "other": "{count} 個歌單無效"
+            },
+            "starredInvalid": {
+                "other": "{count} 個收藏歌單無效"
+            },
+            "starredAdded": {
+                "other": "新增 {count} 個"
+            },
+            "starredSkipped": {
+                "other": "{count} 個已存在"
+            },
+            "pluginsInstalled": {
+                "other": "安裝 {count} 個"
+            },
+            "pluginsSkipped": {
+                "other": "{count} 個已安裝"
+            },
+            "pluginsFailed": {
+                "other": "{count} 個安裝失敗"
+            },
+            "subscriptionsAdded": {
+                "other": "新增 {count} 個訂閱"
+            },
+            "subscriptionsSkipped": {
+                "other": "{count} 個訂閱已存在"
+            },
+            "alternativesAdded": {
+                "other": "新增 {count} 條音源重新導向"
+            },
+            "alternativesSkipped": {
+                "other": "{count} 條音源重新導向已存在"
+            },
+            "metaUpserted": {
+                "other": "已還原 {count} 筆"
+            },
+            "metaSkipped": {
+                "other": "已跳過 {count} 筆"
+            },
+            "settingsApplied": {
+                "other": "套用 {count} 項"
+            },
+            "settingsSkipped": {
+                "other": "跳過 {count} 項"
+            }
         },
         "localMediaIgnored": {
             "other": "由於這台裝置上沒有對應檔案，已略過 {count} 筆來自其他裝置的本機歌曲記錄"
@@ -1604,7 +1675,9 @@
         "toWebdav": "上傳到 WebDAV",
         "content": "備份內容",
         "contentAll": "全部內容",
-        "contentSome": { "other": "已選 {count} 類" }
+        "contentSome": {
+            "other": "已選 {count} 類"
+        }
     },
     "backupContentPanel": {
         "title": "備份內容",
@@ -1644,13 +1717,27 @@
         "content": {
             "sep": " · ",
             "emptySection": "沒有內容",
-            "playlists": { "other": "{count} 個歌單" },
-            "starredPlaylists": { "other": "{count} 個收藏歌單" },
-            "plugins": { "other": "{count} 個外掛" },
-            "subscriptions": { "other": "{count} 個訂閱" },
-            "alternatives": { "other": "{count} 條音源重新導向" },
-            "mediaMeta": { "other": "{count} 首歌的設定資訊" },
-            "settings": { "other": "{count} 項設定" }
+            "playlists": {
+                "other": "{count} 個歌單"
+            },
+            "starredPlaylists": {
+                "other": "{count} 個收藏歌單"
+            },
+            "plugins": {
+                "other": "{count} 個外掛"
+            },
+            "subscriptions": {
+                "other": "{count} 個訂閱"
+            },
+            "alternatives": {
+                "other": "{count} 條音源重新導向"
+            },
+            "mediaMeta": {
+                "other": "{count} 首歌的設定資訊"
+            },
+            "settings": {
+                "other": "{count} 項設定"
+            }
         },
         "section": {
             "playlists": "歌單",
@@ -1706,7 +1793,7 @@
         },
         "playback": {
             "section": "播放",
-            "autoPlayWhenAppStart": "啟動時自動續播",
+            "autoPlayWhenAppStart": "啟動自動播放",
             "mixWithOthers": "允許與其他應用同時播放",
             "clickMusicInSearch": "點擊搜尋結果中的單曲時",
             "clickMusicInSearchOption": {
@@ -1719,7 +1806,8 @@
             "cellularNetworkHint": "關閉時，行動數據下不播放需要聯網的歌曲；本機音樂與已下載的歌不受影響",
             "tryChangeSourceWhenPlayFail": "播放失敗時嘗試更換音源",
             "tryChangeSourceWhenPlayFailHint": "從其他插件尋找相似歌曲",
-            "quality": "播放音質"
+            "quality": "播放音質",
+            "autoPlayWhenAppStartHint": "啟動後自動播放「猜你喜歡」歌單，不恢復上次播放的歌曲"
         },
         "download": {
             "section": "下載",
@@ -1904,5 +1992,17 @@
         "goLibrary": "去音樂庫",
         "openPlugins": "去外掛管理",
         "a11yCover": "開啟正在播放頁"
+    },
+    "dailyRecommend": {
+        "title": "每日推薦",
+        "entrySubtitle": "每天 0:00 更新",
+        "entryEmpty": "每天零點更新 30 首",
+        "subtitle": "每天 0:00 自動更新 · 30 首",
+        "updatedAt": "更新於 {date}",
+        "empty": "還沒有足夠的推薦曲目",
+        "emptyHint": "先聽幾首歌、收藏幾首，或安裝啟用外掛後再來看看",
+        "refresh": "重新整理",
+        "reasonTitle": "今日推薦",
+        "a11yOpen": "開啟每日推薦"
     }
 }

@@ -26,6 +26,8 @@ interface PlayAllBarProps {
     onSort?(): void;
     /** 有 → 渲染批量管理 */
     onMultiSelect?(): void;
+    /** 覆盖默认的 player.playAll；推荐流用它按 10 首滑动窗口起播 */
+    onPlayAll?(): void;
     /** 排序置灰（degraded 只读时） */
     sortDisabled?: boolean;
 }
@@ -36,6 +38,7 @@ export function PlayAllBar({
     onSort,
     onMultiSelect,
     sortDisabled,
+    onPlayAll,
 }: PlayAllBarProps) {
     const t = useT();
     const colors = useColors();
@@ -43,7 +46,13 @@ export function PlayAllBar({
     return (
         <View style={[styles.bar, { borderColor: colors.border }]}>
             <Pressable
-                onPress={() => player.playAll(musicList).catch(() => {})}
+                onPress={() => {
+                    if (onPlayAll) {
+                        onPlayAll();
+                    } else {
+                        player.playAll(musicList).catch(() => {});
+                    }
+                }}
                 accessibilityRole="button"
                 accessibilityLabel={`${t('playAllBar.playAll')} ${t(
                     'media.songCount',

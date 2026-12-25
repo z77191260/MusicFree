@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { isDownloadSupported } from '@/core/download';
 import { useT } from '@/i18n';
 
+import { DailyRecommendEntryCard } from './DailyRecommendEntryCard';
 import { EntryCards } from './EntryCards';
 import { GuessYouLikeEntryCard } from './GuessYouLikeEntryCard';
 import { HistoryEntryCard } from './HistoryEntryCard';
@@ -62,6 +63,7 @@ export function HomeEntries() {
         <EntryCards
             featured={
                 <>
+                    <DailyRecommendEntryCard />
                     <GuessYouLikeEntryCard />
                     <HistoryEntryCard />
                 </>

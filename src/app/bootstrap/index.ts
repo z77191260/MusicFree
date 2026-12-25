@@ -6,6 +6,7 @@ import { dismissToast, showToast } from '@/components/overlay';
 import { appWidget } from '@/core/appWidget';
 import { audioEffect } from '@/core/audioEffect';
 import { cast } from '@/core/cast';
+import { dailyRecommend } from '@/core/dailyRecommend';
 import { download, downloadFileNameOf } from '@/core/download';
 import { floatingLyric } from '@/core/floatingLyric';
 import { history } from '@/core/history';
@@ -135,6 +136,8 @@ export async function bootstrap(): Promise<void> {
     lyric.setup();
     // 算法推荐：挂播放反馈采集并后台预热（延迟 4 秒，不阻塞首屏）
     recommend.start();
+    // 每日推荐：检查当天歌单，挂零点自动更新与回前台日期检查；不 await，不阻塞首屏
+    dailyRecommend.setup();
     try {
         // 桌面歌词：放最后，让当前歌 / 歌词内容订阅回放到已恢复态；Android-only，内部按平台守卫
         // 文案先于 setup 推入：浮层是原生视图，自己不认识任何用户可见文案

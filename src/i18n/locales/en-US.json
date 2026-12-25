@@ -535,8 +535,14 @@
         "title": "Sleep timer",
         "subtitle": "Pick a duration; playback stops when it runs out",
         "off": "Off",
-        "minutes": { "one": "{count} minute", "other": "{count} minutes" },
-        "hours": { "one": "{count} hour", "other": "{count} hours" },
+        "minutes": {
+            "one": "{count} minute",
+            "other": "{count} minutes"
+        },
+        "hours": {
+            "one": "{count} hour",
+            "other": "{count} hours"
+        },
         "hoursMinutes": "{hours} h {minutes} min",
         "custom": "Custom…",
         "lastCustom": "Last: {duration}",
@@ -576,7 +582,9 @@
         "title": "Select category",
         "pinned": "Featured",
         "all": "All",
-        "a11y": { "tag": "Category, {title}" }
+        "a11y": {
+            "tag": "Category, {title}"
+        }
     },
     "musicCollectionDetail": {
         "addToPlaylist": "Add to playlist",
@@ -887,7 +895,8 @@
             "openDownloadManager": "Open downloads",
             "openTopList": "Open charts",
             "openRecommendPlaylists": "Open recommended playlists",
-            "openRecommendForYou": "Open For You"
+            "openRecommendForYou": "Open For You",
+            "openDailyRecommend": "Open daily mix"
         }
     },
     "importMedia": {
@@ -985,7 +994,9 @@
                 "one": "Currently {count} song",
                 "other": "Currently {count} songs"
             },
-            "a11y": { "start": "Start scanning this device for music" }
+            "a11y": {
+                "start": "Start scanning this device for music"
+            }
         },
         "scan": {
             "enumerating": "Getting file list…",
@@ -1030,7 +1041,10 @@
             }
         },
         "collections": {
-            "albumCount": { "one": "{count} album", "other": "{count} albums" },
+            "albumCount": {
+                "one": "{count} album",
+                "other": "{count} albums"
+            },
             "a11y": {
                 "folder": "Folder {name}",
                 "album": "Album {name} · {artist}",
@@ -1774,7 +1788,10 @@
                 "one": "{count} starred playlist",
                 "other": "{count} starred playlists"
             },
-            "plugins": { "one": "{count} plugin", "other": "{count} plugins" },
+            "plugins": {
+                "one": "{count} plugin",
+                "other": "{count} plugins"
+            },
             "subscriptions": {
                 "one": "{count} subscription",
                 "other": "{count} subscriptions"
@@ -1846,7 +1863,7 @@
         },
         "playback": {
             "section": "Playback",
-            "autoPlayWhenAppStart": "Resume playback on launch",
+            "autoPlayWhenAppStart": "Autoplay on launch",
             "mixWithOthers": "Allow playback with other apps",
             "clickMusicInSearch": "Tapping a song in search results",
             "clickMusicInSearchOption": {
@@ -1859,7 +1876,8 @@
             "cellularNetworkHint": "When off, songs that need a network connection won’t play on mobile data; local and downloaded songs are unaffected",
             "tryChangeSourceWhenPlayFail": "Try another source when playback fails",
             "tryChangeSourceWhenPlayFailHint": "Looks for a similar song from other plugins",
-            "quality": "Playback quality"
+            "quality": "Playback quality",
+            "autoPlayWhenAppStartHint": "Starts your For You playlist on launch instead of resuming the last song"
         },
         "download": {
             "section": "Downloads",
@@ -2045,5 +2063,17 @@
         "goLibrary": "Go to Library",
         "openPlugins": "Manage plugins",
         "a11yCover": "Open now playing"
+    },
+    "dailyRecommend": {
+        "title": "Daily Mix",
+        "entrySubtitle": "Refreshed daily at 0:00",
+        "entryEmpty": "30 songs refreshed every midnight",
+        "subtitle": "Auto-updated daily at 0:00 · 30 songs",
+        "updatedAt": "Updated {date}",
+        "empty": "Not enough songs for your daily mix yet",
+        "emptyHint": "Play or favorite a few songs, or enable a plugin and check back",
+        "refresh": "Refresh",
+        "reasonTitle": "Today’s picks",
+        "a11yOpen": "Open daily mix"
     }
 }

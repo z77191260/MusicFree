@@ -43,6 +43,7 @@ type RootStackParamList = {
     TopListDetail: TopListDetailParams;
     RecommendPlaylists: undefined;
     RecommendForYou: undefined;
+    DailyRecommend: undefined;
     ArtistDetail: ArtistDetailParams;
     SearchInList: SearchInListParams;
     BackupRestore: undefined;

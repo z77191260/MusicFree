@@ -27,11 +27,17 @@ const REASON_KEYS: Record<Recommendation['reason'], PlainKey> = {
 interface RecommendRowProps {
     rec: Recommendation;
     position: number;
+    onPress?: () => void;
     onMore?: (rec: Recommendation) => void;
 }
 
 /** 推荐曲目行：在标准曲目行基础上显示算法给出的推荐理由 */
-export function RecommendRow({ rec, position, onMore }: RecommendRowProps) {
+export function RecommendRow({
+    rec,
+    position,
+    onPress,
+    onMore,
+}: RecommendRowProps) {
     const t = useT();
     const { item } = rec;
     const isCurrent = useIsCurrentMusic(item);
@@ -113,7 +119,13 @@ export function RecommendRow({ rec, position, onMore }: RecommendRowProps) {
             accessibilityLabel={[title, subtitle, reasonText, item.platform]
                 .filter(Boolean)
                 .join('，')}
-            onPress={() => player.play(item).catch(() => {})}
+            onPress={() => {
+                if (onPress) {
+                    onPress();
+                } else {
+                    player.play(item).catch(() => {});
+                }
+            }}
         />
     );
 }

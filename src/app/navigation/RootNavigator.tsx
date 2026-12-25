@@ -16,6 +16,7 @@ import AppearanceScreen from '@/pages/appearance';
 import ArtistDetailScreen from '@/pages/artistDetail';
 import AudioEffectScreen from '@/pages/audioEffect';
 import BackupRestoreScreen from '@/pages/backupRestore';
+import DailyRecommendScreen from '@/pages/dailyRecommend';
 import DirectoryBrowserScreen from '@/pages/directoryBrowser';
 import DownloadManagerScreen from '@/pages/downloadManager';
 import EditLyricScreen from '@/pages/editLyric';
@@ -142,6 +143,10 @@ export function RootNavigator() {
             <Stack.Screen
                 name="RecommendForYou"
                 component={RecommendScreen}
+            />
+            <Stack.Screen
+                name="DailyRecommend"
+                component={DailyRecommendScreen}
             />
             <Stack.Screen name="ArtistDetail" component={ArtistDetailScreen} />
             <Stack.Screen name="SearchInList" component={SearchInListScreen} />
