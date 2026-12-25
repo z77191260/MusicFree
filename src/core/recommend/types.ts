@@ -37,6 +37,11 @@ export interface CandidateSource {
     title?: string;
 }
 
+/** 历史「歌曲→标签」字典查询：由推荐单例注入，算法层保持纯函数（无字典时传 undefined） */
+export type StoredTagLookup = (
+    item: MusicItem,
+) => ReadonlyMap<string, number> | undefined;
+
 /** 推荐候选池条目 */
 export interface Candidate {
     item: MusicItem;

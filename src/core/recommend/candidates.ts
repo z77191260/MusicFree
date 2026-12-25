@@ -1,6 +1,7 @@
 import { coerceMusicItem, mediaKey } from '@/utils/media';
 
 import { withTimeout } from './async';
+import { cleanItemTags, strongTitleTags } from './features';
 
 import type {
     Candidate,
@@ -53,6 +54,7 @@ export function slimMusicItem(item: MusicItem): MusicItem {
     if (!clean) {
         return item;
     }
+    const tags = cleanItemTags(clean.tags);
     return {
         platform: clean.platform,
         id: clean.id,
@@ -62,6 +64,7 @@ export function slimMusicItem(item: MusicItem): MusicItem {
         artwork: typeof clean.artwork === 'string' ? clean.artwork : '',
         duration: typeof clean.duration === 'number' ? clean.duration : 0,
         ...(typeof clean.alias === 'string' ? { alias: clean.alias } : {}),
+        ...(tags.length > 0 ? { tags } : {}),
         ...(typeof clean.url === 'string' ? { url: clean.url } : {}),
     };
 }
@@ -137,7 +140,7 @@ export function mergeCandidates(
                         ? candidate.rank
                         : Math.min(prev.rank, candidate.rank);
             }
-            // 补全缺失的封面 / 时长 / 别名
+            // 补全缺失的封面 / 时长 / 别名 / 曲目标签
             const dst = prev.item;
             if (!dst.artwork && clean.artwork) {
                 dst.artwork = clean.artwork;
@@ -147,6 +150,13 @@ export function mergeCandidates(
             }
             if (!dst.duration && clean.duration) {
                 dst.duration = clean.duration;
+            }
+            const incomingTags = cleanItemTags(clean.tags);
+            if (incomingTags.length > 0) {
+                dst.tags = cleanItemTags([
+                    ...(dst.tags ?? []),
+                    ...incomingTags,
+                ]);
             }
         }
     }
@@ -220,6 +230,8 @@ export async function collectCandidates(input: {
                 id: sourceId,
                 kind: 'playlist',
                 platform: 'local',
+                // 本地歌单标题里明确的曲风 / 语种词也升级为来源标签
+                tags: strongTitleTags(localPlaylists[i]?.title),
                 title: localPlaylists[i]?.title,
             });
             playlists.push(list.map(slimMusicItem));
@@ -277,6 +289,12 @@ export async function collectCandidates(input: {
                                 id: sourceId,
                                 kind: 'topList',
                                 platform: plugin.platform,
+                                // 榜单标题里的曲风 / 语种词（如「摇滚榜」）直接当来源标签
+                                tags: strongTitleTags(
+                                    typeof top.title === 'string'
+                                        ? top.title
+                                        : undefined,
+                                ),
                                 title: top.title,
                             });
                         }
@@ -334,15 +352,23 @@ export async function collectCandidates(input: {
                                 batches.push(
                                     toBatch(list, 'recommend', sourceId),
                                 );
+                                const playlistTitle =
+                                    typeof pl.title === 'string'
+                                        ? pl.title
+                                        : undefined;
+                                const sourceTags = [
+                                    ...(tag.title ? [tag.title] : []),
+                                    ...strongTitleTags(playlistTitle),
+                                ].filter(
+                                    (item, idx, arr) =>
+                                        arr.indexOf(item) === idx,
+                                );
                                 sources.push({
                                     id: sourceId,
                                     kind: 'recommend',
                                     platform: plugin.platform,
-                                    tags: tag.title ? [tag.title] : [],
-                                    title:
-                                        typeof pl.title === 'string'
-                                            ? pl.title
-                                            : undefined,
+                                    tags: sourceTags,
+                                    title: playlistTitle,
                                 });
                             }
                         });

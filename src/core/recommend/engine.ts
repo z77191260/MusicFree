@@ -25,6 +25,7 @@ import type {
     CandidateSource,
     FeedbackEvent,
     Recommendation,
+    StoredTagLookup,
     UserProfile,
 } from './types';
 import type { MusicItem } from '@/types';
@@ -50,6 +51,8 @@ type RankInput = {
     artistGraph?: ArtistGraph;
     candidates: readonly Candidate[];
     sources?: readonly CandidateSource[];
+    /** 历史「歌曲→标签」字典查询（可选；不传则只用当前候选池标签） */
+    lookupStoredTags?: StoredTagLookup;
     now?: number;
     limit?: number;
     explore?: ExploreOptions;
@@ -70,6 +73,7 @@ function* rankCandidatesSteps(
         graph,
         candidates,
         sources = [],
+        lookupStoredTags,
         limit = DEFAULT_LIMIT,
         explore,
     } = input;
@@ -122,7 +126,7 @@ function* rankCandidatesSteps(
             sliceAt = Date.now();
         }
     }
-    const tagIndex = buildTagIndex(candidates, sources);
+    const tagIndex = buildTagIndex(candidates, sources, lookupStoredTags);
     yield;
     sliceAt = Date.now();
 
@@ -414,6 +418,8 @@ type GenerateRankingsInput = {
     candidates: readonly Candidate[];
     playlists: readonly (readonly MusicItem[])[];
     sources?: readonly CandidateSource[];
+    /** 历史「歌曲→标签」字典查询（可选；由推荐单例注入） */
+    lookupStoredTags?: StoredTagLookup;
     now: number;
     limit?: number;
     explore?: ExploreOptions;
@@ -459,6 +465,7 @@ function rankingInput(
         artistGraph: graphs.artistGraph,
         candidates: input.candidates,
         sources: input.sources,
+        lookupStoredTags: input.lookupStoredTags,
         now: input.now,
         limit: input.limit,
         explore: input.explore,

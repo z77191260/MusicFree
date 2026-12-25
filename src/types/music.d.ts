@@ -38,6 +38,8 @@ export interface MusicItem extends MediaBase {
     /** 时长（秒） */
     duration: number;
     alias?: string;
+    /** 曲目级标签（可选：插件 / 曲库提供的曲风、语种等；推荐引擎按维度折算权重） */
+    tags?: string[];
     /** 兜底音源 URL */
     url?: string;
     /** 多音质音源映射 */

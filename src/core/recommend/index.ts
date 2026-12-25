@@ -15,6 +15,7 @@ import {
 } from './engine';
 import { buildProfile, completionScore } from './profile';
 import { createRecommendStore } from './store';
+import { getStoredTags, learnTagsFromPool } from './tagStore';
 import { attachFeedbackTracker } from './tracker';
 
 import type { FeedbackEvent, RecommendDeps, RecommendSnapshot } from './types';
@@ -235,6 +236,8 @@ export class Recommend {
                     now,
                 });
                 this.#store.setPool(pool);
+                // 把本次抓到的强标签写进持久「歌曲→标签」字典（只写来源分类 / 曲目自带标签）
+                learnTagsFromPool(pool.candidates, pool.sources ?? []);
             } catch {
                 // 网络抓取整体失败时退回本地候选
                 pool = pool ?? {
@@ -299,6 +302,7 @@ export class Recommend {
             candidates: effectivePool.candidates,
             playlists: effectivePool.playlists,
             sources: effectivePool.sources ?? [],
+            lookupStoredTags: getStoredTags,
             now,
             limit: RESULT_LIMIT,
             explore,
@@ -429,12 +433,22 @@ export {
 export { generateRankings, rankCandidates, selectSeeds } from './engine';
 export { buildTagIndex, tagSimilarity } from './similarity';
 export {
+    cleanItemTags,
     expandTag,
     languageOf,
+    strongTitleTags,
+    tagDimensionOf,
+    tagWeightFactor,
     titleTagsOf,
     versionFamily,
     versionOf,
 } from './features';
+export {
+    clearTagStore,
+    getStoredTags,
+    getTagStoreSize,
+    learnTagsFromPool,
+} from './tagStore';
 export {
     buildIdf,
     contentSimilarity,

@@ -1,19 +1,33 @@
 import { mediaKey } from '@/utils/media';
 
-import { expandTag, titleTagsOf, versionOf } from './features';
+import {
+    cleanItemTags,
+    expandTag,
+    tagDimensionOf,
+    tagWeightFactor,
+    titleTagsOf,
+    versionOf,
+} from './features';
 import { normField } from './text';
 
-import type { Candidate, CandidateSource } from './types';
+import type {
+    Candidate,
+    CandidateSource,
+    StoredTagLookup,
+} from './types';
 import type { MusicItem } from '@/types';
 
 /**
  * 类型索引：回答「什么歌才算同一类」的底层证据
  *
- * 标签体系（按可信度加权）：
+ * 标签体系（按可信度加权，权重再乘标签维度系数）：
+ *  - 曲目自带标签（插件提供的 track-level tags）→ 权重 0.9
  *  - 平台推荐歌单的分类 tag 名（如「华语流行」「摇滚」）→ 权重 1.0
+ *  - 历史「歌曲→标签」字典（跨刷新 / 跨平台同曲复用平台分类标签）→ 权重由注入方折算
  *  - 歌单标题里清洗出的风格词（如「治愈系」）→ 权重 0.5
  *  - 同歌手其他曲目的标签（歌手级标签传播）→ 权重 0.35
  *  - Live / DJ / 伴奏等版本标签 → 权重 0.5
+ * 维度系数：曲风 / 语种 1.0、情绪 0.6、场景 0.4、未归类 0.5、泛词 / 营销词 0（丢弃）
  * 语境：曲目出现过的来源歌单 / 榜单 id（同来源 = 场景相近）
  */
 export interface TagIndex {
@@ -27,6 +41,8 @@ export interface TagIndex {
 
 /** 平台 tag 名权重 */
 const STRONG_TAG_WEIGHT = 1.0;
+/** 曲目自带标签（插件可选的 track-level tags）权重：低于平台分类 tag，高于歌单标题 */
+const ITEM_TAG_WEIGHT = 0.9;
 /** 歌单标题清洗出的弱标签权重 */
 const TITLE_TAG_WEIGHT = 0.5;
 /** 同歌手其他曲目传播过来的标签权重（打折） */
@@ -56,26 +72,46 @@ function mergeTag(
     }
 }
 
+/** 按维度折算权重后合并一组原始标签；noise 直接丢弃，allowUnknown=false 时连未归类词也不要 */
+function mergeRawTags(
+    target: Map<string, number>,
+    raw: string,
+    baseWeight: number,
+    allowUnknown = true,
+): void {
+    for (const tag of expandTag(raw)) {
+        const dimension = tagDimensionOf(tag);
+        if (dimension === 'noise') {
+            continue;
+        }
+        if (!allowUnknown && dimension === 'other') {
+            continue;
+        }
+        mergeTag(target, tag, baseWeight * tagWeightFactor(tag));
+    }
+}
+
 /**
  * 从候选池构建类型索引
+ *
+ * lookupStoredTags 由推荐单例注入的「歌曲→标签」历史字典；
+ * 不传时算法纯靠当前候选池与来源，结果与历史行为一致
  */
 export function buildTagIndex(
     candidates: readonly Candidate[],
     sources: readonly CandidateSource[] = [],
+    lookupStoredTags?: StoredTagLookup,
 ): TagIndex {
     // 来源 → 标签权重表
     const tagsBySource = new Map<string, Map<string, number>>();
     for (const source of sources) {
         const tags = new Map<string, number>();
         for (const raw of source.tags ?? []) {
-            for (const tag of expandTag(raw)) {
-                mergeTag(tags, tag, STRONG_TAG_WEIGHT);
-            }
+            mergeRawTags(tags, raw, STRONG_TAG_WEIGHT);
         }
+        // 歌单 / 榜单标题里只信曲风、语种这类明确维度，其余碎片（歌手名 / 年份 / 营销词）不猜
         for (const raw of titleTagsOf(source.title)) {
-            for (const tag of expandTag(raw)) {
-                mergeTag(tags, tag, TITLE_TAG_WEIGHT);
-            }
+            mergeRawTags(tags, raw, TITLE_TAG_WEIGHT, false);
         }
         tagsBySource.set(source.id, tags);
     }
@@ -147,6 +183,11 @@ export function buildTagIndex(
             return cached;
         }
         const out = new Map<string, number>();
+        // 1) 曲目自带标签（插件 track-level tags）：显式内容特征，直接信
+        for (const raw of cleanItemTags(item.tags)) {
+            mergeRawTags(out, raw, ITEM_TAG_WEIGHT);
+        }
+        // 2) 当前候选池的来源标签 / 跨平台同曲标签
         const direct = byKey.get(key);
         const idn = byIdentity.get(songIdentity(item));
         const source = direct && direct.tags.size > 0 ? direct : idn;
@@ -154,8 +195,18 @@ export function buildTagIndex(
             for (const [tag, weight] of source.tags) {
                 mergeTag(out, tag, weight);
             }
-        } else {
-            // 歌手级标签传播：歌曲自身没标签时，借同歌手其他曲目的标签
+        }
+        // 3) 历史「歌曲→标签」字典兜底：当前池里缺直接标签时，补历来从平台分类学到的标签
+        if (out.size === 0 && lookupStoredTags) {
+            const stored = lookupStoredTags(item);
+            if (stored) {
+                for (const [tag, weight] of stored) {
+                    mergeTag(out, tag, weight);
+                }
+            }
+        }
+        // 4) 歌手级标签传播：仍没有标签时，借同歌手其他曲目的标签
+        if (out.size === 0) {
             const artist = normField(item.artist);
             const artistTags = artist ? byArtist.get(artist) : undefined;
             if (artistTags) {

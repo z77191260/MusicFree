@@ -123,7 +123,22 @@ const TITLE_NOISE = new Set([
     '在线',
     '下载',
     '音乐馆',
+    '金曲',
+    '经典',
+    '经典老歌',
+    '老歌',
+    '神曲',
+    '热歌',
+    '爆款',
+    '刷屏',
+    '网红',
+    '串烧',
+    '流行金曲',
+    '怀旧金曲',
 ]);
+
+/** 歌单 / 榜单标题里的营销词缀：整段里含这些词也不当标签（如「抖音热歌2024」「怀旧金曲」） */
+const TITLE_NOISE_PART = /金曲|神曲|热歌|爆款|刷屏|经典老歌|网络歌曲|抖音热歌/;
 
 const TITLE_SPLIT = /[|｜/\\,，、·•\-—–_~!！?？:：;；\s]+/;
 
@@ -141,7 +156,11 @@ export function titleTagsOf(title: string | undefined): string[] {
         if (part.length < 2 || part.length > 10) {
             continue;
         }
-        if (/^\d+$/.test(part) || TITLE_NOISE.has(part.toLowerCase())) {
+        if (
+            /^\d+$/.test(part) ||
+            TITLE_NOISE.has(part.toLowerCase()) ||
+            TITLE_NOISE_PART.test(part)
+        ) {
             continue;
         }
         if (!out.includes(part)) {
@@ -165,7 +184,7 @@ const TAG_CANONICAL: readonly (readonly [string, readonly string[]])[] = [
     ['摇滚', ['摇滚', 'rock']],
     ['民谣', ['民谣', 'folk']],
     ['说唱', ['说唱', '嘻哈', 'rap', 'hip-hop', 'hiphop', 'hip hop']],
-    ['电子', ['电子', '电音', 'edm', 'electronic']],
+    ['电子', ['电子', '电音', 'edm', 'electronic', '舞曲', 'disco', 'dance']],
     ['古典', ['古典', 'classical']],
     ['纯音乐', ['纯音乐', '轻音乐', 'instrumental']],
     ['爵士', ['爵士', 'jazz', 'r&b', 'rnb', '灵魂乐', 'soul']],
@@ -193,4 +212,183 @@ export function expandTag(raw: string): string[] {
         }
     }
     return hits.length > 0 ? hits : [text];
+}
+
+/**
+ * 标签维度：决定标签在相似度里的权重上限
+ *  - genre / language：区分度最高，满权重
+ *  - mood / scene：场景与情绪，适度降权（一个歌单常跨曲风拼盘）
+ *  - other：未归类的原文标签，弱权重
+ *  - noise：营销 / 传播泛词，直接丢弃（不进入相似度，也不参与类型级负反馈）
+ */
+export type TagDimension =
+    | 'genre'
+    | 'language'
+    | 'mood'
+    | 'scene'
+    | 'other'
+    | 'noise';
+
+const GENRE_TAGS = new Set([
+    '流行',
+    '摇滚',
+    '民谣',
+    '说唱',
+    '电子',
+    '古典',
+    '纯音乐',
+    '爵士',
+    '古风',
+    '二次元',
+]);
+const LANGUAGE_TAGS = new Set(['华语', '粤语', '欧美', '日语', '韩语']);
+const MOOD_TAGS = new Set([
+    '治愈',
+    '伤感',
+    '怀旧',
+    '清新',
+    '浪漫',
+    '快乐',
+    '孤独',
+]);
+const SCENE_TAGS = new Set([
+    '夜晚',
+    '深夜',
+    '学习',
+    '运动',
+    '情歌',
+    '睡前',
+    '助眠',
+    '通勤',
+    '旅行',
+    '健身',
+    '跑步',
+    '游戏',
+    '咖啡',
+    '酒吧',
+    '婚礼',
+    '生日',
+    '圣诞',
+    '节日',
+]);
+/** 泛化 / 营销 / 传播标签：几乎无区分度，进相似度只会拉近不相关的歌 */
+const NOISE_TAGS = new Set([
+    '网络',
+    '翻唱',
+    '综艺',
+    '金曲',
+    '经典',
+    '经典老歌',
+    '老歌',
+    '热门',
+    '热歌',
+    '神曲',
+    '爆款',
+    '刷屏',
+    '抖音',
+    '网红',
+    '无损',
+    '高音质',
+    '免费',
+    '每日推荐',
+    '推荐',
+    '精选',
+    '音乐',
+    '歌曲',
+    '歌单',
+    '排行',
+    '榜单',
+    '合集',
+    '串烧',
+    '好听',
+    '必听',
+]);
+const NOISE_TAG_PART = /金曲|神曲|经典老歌|网络歌曲|抖音热歌|爆款|刷屏/;
+
+/** 标签所属维度（先按归一词，再看原文 / 子串） */
+export function tagDimensionOf(tag: string): TagDimension {
+    const text = normField(tag);
+    if (!text) {
+        return 'noise';
+    }
+    if (GENRE_TAGS.has(text)) {
+        return 'genre';
+    }
+    if (LANGUAGE_TAGS.has(text)) {
+        return 'language';
+    }
+    if (MOOD_TAGS.has(text)) {
+        return 'mood';
+    }
+    if (SCENE_TAGS.has(text)) {
+        return 'scene';
+    }
+    if (NOISE_TAGS.has(text) || NOISE_TAG_PART.test(text)) {
+        return 'noise';
+    }
+    return 'other';
+}
+
+/** 维度权重系数：作为标签权重的乘数，noise = 0 表示丢弃 */
+export function tagWeightFactor(tag: string): number {
+    switch (tagDimensionOf(tag)) {
+        case 'genre':
+        case 'language':
+            return 1;
+        case 'mood':
+            return 0.6;
+        case 'scene':
+            return 0.4;
+        case 'other':
+            return 0.5;
+        default:
+            return 0;
+    }
+}
+
+/** 曲目自带标签上限（防止插件塞进过多长尾标签撑爆候选缓存） */
+export const MAX_ITEM_TAGS = 6;
+
+/** 清洗曲目级 tags 字段：只收非空字符串，去重，限长限量 */
+export function cleanItemTags(raw: unknown): string[] {
+    if (!Array.isArray(raw)) {
+        return [];
+    }
+    const out: string[] = [];
+    for (const value of raw) {
+        if (typeof value !== 'string') {
+            continue;
+        }
+        const tag = value.trim();
+        if (!tag || tag.length > 20) {
+            continue;
+        }
+        if (!out.includes(tag)) {
+            out.push(tag);
+        }
+        if (out.length >= MAX_ITEM_TAGS) {
+            break;
+        }
+    }
+    return out;
+}
+
+/**
+ * 从歌单 / 榜单标题里提取可逐字升级为强标签的分类词
+ * 只收曲风 / 语种这类高区分维度；「飙升榜」「治愈系」这类不进（前者是品牌词，后者仍走标题弱标签）
+ */
+export function strongTitleTags(title: string | undefined): string[] {
+    const out: string[] = [];
+    for (const part of titleTagsOf(title)) {
+        for (const tag of expandTag(part)) {
+            const dimension = tagDimensionOf(tag);
+            if (dimension !== 'genre' && dimension !== 'language') {
+                continue;
+            }
+            if (!out.includes(tag)) {
+                out.push(tag);
+            }
+        }
+    }
+    return out;
 }
