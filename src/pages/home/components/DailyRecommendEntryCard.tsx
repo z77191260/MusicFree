@@ -7,11 +7,12 @@ import { useDailyRecommend } from '@/core/dailyRecommend';
 import { borderWidth, opacity, radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 
+import { EntryCover } from './EntryCover';
+
 /** 与「猜你喜欢 / 最近播放」通栏卡同高，保证首页 header 高度恒定 */
 const CARD_HEIGHT = 72;
-const ICON_WELL = 40;
 
-/** 「每日推荐」入口：每天零点更新 30 首歌单，副题展示当前曲数或更新提示 */
+/** 「每日推荐」入口：每天零点更新 30 首歌单，左侧展示今日歌单第一首封面，副题展示当前曲数或更新提示 */
 export function DailyRecommendEntryCard() {
     const t = useT();
     const colors = useColors();
@@ -39,14 +40,7 @@ export function DailyRecommendEntryCard() {
                 },
             ]}
         >
-            <View
-                style={[
-                    styles.iconWell,
-                    { backgroundColor: colors.primarySoft },
-                ]}
-            >
-                <Icon name="sun" size="md" color="onPrimarySoft" />
-            </View>
+            <EntryCover source={items[0]?.artwork} fallbackIcon="sun" />
             <View style={styles.text}>
                 <Text size="md" weight="medium" numberOfLines={1}>
                     {t('dailyRecommend.title')}
@@ -71,13 +65,6 @@ const styles = StyleSheet.create({
         paddingRight: space.md,
         borderRadius: radius.md,
         borderWidth: borderWidth.hairline,
-    },
-    iconWell: {
-        width: ICON_WELL,
-        height: ICON_WELL,
-        borderRadius: radius.md,
-        alignItems: 'center',
-        justifyContent: 'center',
     },
     text: {
         flex: 1,

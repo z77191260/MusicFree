@@ -4,14 +4,15 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { useHistory } from '@/core/history';
+import { useCurrentMusic } from '@/core/player';
 import { borderWidth, opacity, radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 import { firstNonBlank } from '@/utils/text';
 
-/** 卡高（dp）：两行文字 + 图标底 40 上下各留 16 */
+import { EntryCover } from './EntryCover';
+
+/** 卡高（dp）：两行文字 + 封面 40 上下各留 16 */
 const CARD_HEIGHT = 72;
-/** 图标底边长（dp）：与类型入口卡同一视觉列 */
-const ICON_WELL = 40;
 /** 副题里最多列几首最近的歌：一行放得下、又足够让人想起「刚才在听什么」 */
 const RECENT_TITLES = 3;
 
@@ -28,6 +29,9 @@ export function HistoryEntryCard() {
     const colors = useColors();
     const navigation = useNavigation();
     const history = useHistory();
+    const current = useCurrentMusic();
+    // 封面位与另两张入口不同：优先正在播放曲的封面，未播放时退回最近一首的封面，再缺则回退图标
+    const cover = firstNonBlank(current?.artwork, history[0]?.artwork);
     // 历史恢复只校验 platform / id，标题可能缺失或空白：逐条回退「未知歌曲」，与媒体行同一规则
     const recent = history
         .slice(0, RECENT_TITLES)
@@ -50,14 +54,7 @@ export function HistoryEntryCard() {
                 },
             ]}
         >
-            <View
-                style={[
-                    styles.iconWell,
-                    { backgroundColor: colors.primarySoft },
-                ]}
-            >
-                <Icon name="history" size="md" color="onPrimarySoft" />
-            </View>
+            <EntryCover source={cover} fallbackIcon="history" />
             <View style={styles.text}>
                 <Text size="md" weight="medium" numberOfLines={1}>
                     {t('history.title')}
@@ -82,13 +79,6 @@ const styles = StyleSheet.create({
         paddingRight: space.md,
         borderRadius: radius.md,
         borderWidth: borderWidth.hairline,
-    },
-    iconWell: {
-        width: ICON_WELL,
-        height: ICON_WELL,
-        borderRadius: radius.md,
-        alignItems: 'center',
-        justifyContent: 'center',
     },
     text: {
         flex: 1,

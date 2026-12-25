@@ -8,11 +8,12 @@ import { recommend, type RecommendSnapshot } from '@/core/recommend';
 import { borderWidth, opacity, radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 
+import { EntryCover } from './EntryCover';
+
 /** 与「最近播放」通栏卡同高，保证首页 header 高度恒定 */
 const CARD_HEIGHT = 72;
-const ICON_WELL = 40;
 
-/** 「猜你喜欢」入口：本地算法推荐，副题展示已生成条数或冷启动提示 */
+/** 「猜你喜欢」入口：本地算法推荐，左侧展示推荐队列第一首封面，副题展示已生成条数或冷启动提示 */
 export function GuessYouLikeEntryCard() {
     const t = useT();
     const colors = useColors();
@@ -45,14 +46,10 @@ export function GuessYouLikeEntryCard() {
                 },
             ]}
         >
-            <View
-                style={[
-                    styles.iconWell,
-                    { backgroundColor: colors.primarySoft },
-                ]}
-            >
-                <Icon name="disc-3" size="md" color="onPrimarySoft" />
-            </View>
+            <EntryCover
+                source={snapshot?.items[0]?.item.artwork}
+                fallbackIcon="disc-3"
+            />
             <View style={styles.text}>
                 <Text size="md" weight="medium" numberOfLines={1}>
                     {t('recommendForYou.title')}
@@ -77,13 +74,6 @@ const styles = StyleSheet.create({
         paddingRight: space.md,
         borderRadius: radius.md,
         borderWidth: borderWidth.hairline,
-    },
-    iconWell: {
-        width: ICON_WELL,
-        height: ICON_WELL,
-        borderRadius: radius.md,
-        alignItems: 'center',
-        justifyContent: 'center',
     },
     text: {
         flex: 1,
