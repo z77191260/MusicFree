@@ -2,10 +2,10 @@ import { atom } from 'jotai';
 
 import { atomStore } from '@/utils/atomStore';
 
-import { publishToUi, readLatest } from './uiMirror';
+import { createUiNotifier, publishToUi, readLatest } from './uiMirror';
 
 let mockAppState: string | null = 'active';
-let mockChangeListener: ((state: string) => void) | undefined;
+const mockChangeListeners = new Set<(state: string) => void>();
 
 jest.mock('react-native', () => ({
     AppState: {
@@ -13,7 +13,7 @@ jest.mock('react-native', () => ({
             return mockAppState;
         },
         addEventListener: jest.fn((_event: string, cb: (s: string) => void) => {
-            mockChangeListener = cb;
+            mockChangeListeners.add(cb);
             return { remove: jest.fn() };
         }),
     },
@@ -25,7 +25,7 @@ function background(): void {
 
 function foreground(): void {
     mockAppState = 'active';
-    mockChangeListener?.('active');
+    mockChangeListeners.forEach(cb => cb('active'));
 }
 
 beforeEach(() => {
@@ -115,6 +115,67 @@ describe('后台', () => {
     });
 });
 
+describe('非 atom 订阅通知', () => {
+    it('后台多次变化合并为回前台一次，且看到最新值', () => {
+        let value = 0;
+        const seen: number[] = [];
+        const notify = createUiNotifier(() => seen.push(value));
+
+        background();
+        value = 1;
+        notify();
+        value = 2;
+        notify();
+        value = 3;
+        notify();
+        expect(seen).toEqual([]);
+
+        foreground();
+        expect(seen).toEqual([3]);
+
+        value = 4;
+        notify();
+        expect(seen).toEqual([3, 4]);
+
+        background();
+        value = 5;
+        notify();
+        value = 6;
+        notify();
+        expect(seen).toEqual([3, 4]);
+
+        foreground();
+        expect(seen).toEqual([3, 4, 6]);
+    });
+
+    it('回前台时先刷 atom 再补发订阅者，回调读到的是新值', () => {
+        const target = atom(0);
+        let observed = -1;
+        const notify = createUiNotifier(() => {
+            observed = atomStore.get(target);
+        });
+
+        background();
+        publishToUi(target, 8);
+        notify();
+        foreground();
+
+        expect(observed).toBe(8);
+    });
+
+    it('dispose 后不再收到回前台补发', () => {
+        const seen: number[] = [];
+        const notify = createUiNotifier(() => seen.push(1));
+
+        background();
+        notify();
+        notify.dispose();
+        foreground();
+
+        expect(seen).toEqual([]);
+    });
+});
+
 describe('前后台交界', () => {
     it('直写会清掉自己那一格，不会被随后的刷入用旧值盖回去', () => {
         // currentState 先翻回 active、change 事件后到；这个窗口里的直写若不清暂存，
@@ -124,7 +185,7 @@ describe('前后台交界', () => {
         publishToUi(target, 1);
         mockAppState = 'active';
         publishToUi(target, 2);
-        mockChangeListener?.('active');
+        mockChangeListeners.forEach(cb => cb('active'));
 
         expect(atomStore.get(target)).toBe(2);
     });

@@ -25,6 +25,8 @@ import type { PrimitiveAtom } from 'jotai';
 const pending = new Map<object, unknown>();
 
 let listening = false;
+/** 非 atom 的 React 订阅通知（推荐 / 每日推荐快照）：回前台与原子刷入同一时机补发 */
+const foregroundFlushers = new Set<() => void>();
 
 /**
  * 只有**明确处于后台**才缓冲
@@ -53,6 +55,14 @@ function listen(): void {
     AppState.addEventListener('change', state => {
         if (state === 'active') {
             flush();
+            // 先刷 atom 再补发订阅者通知：回调里读 getSnapshot / 读 atom 都是最新值
+            foregroundFlushers.forEach(cb => {
+                try {
+                    cb();
+                } catch {
+                    // 单个订阅者异常不影响其它订阅者
+                }
+            });
         }
     });
 }
@@ -85,6 +95,51 @@ function publishToUi<T>(target: PrimitiveAtom<T>, value: T): void {
 }
 
 /**
+ * 非 atom 状态源（如推荐快照）的 React 订阅通知器：
+ * 前台立即回调；后台只记「有变化」，回前台与 atom 刷入同一时机合并成一次。
+ * 否则后台每次快照 / 反馈变化都会 setState 提交一帧，仍会攒出回前台排空的 mount 指令。
+ * 退订时调用 `dispose` 撤掉回前台补发，避免已退订的回调在回前台时被通知一次。
+ */
+interface UiNotifier {
+    (): void;
+    dispose(): void;
+}
+
+function createUiNotifier(notify: () => void): UiNotifier {
+    let changed = false;
+    let registered = false;
+    const flushPending = () => {
+        if (!changed) {
+            return;
+        }
+        changed = false;
+        notify();
+    };
+    const notifier = (() => {
+        if (!isBackground()) {
+            changed = false;
+            notify();
+            return;
+        }
+        changed = true;
+        if (!registered) {
+            registered = true;
+            listen();
+            foregroundFlushers.add(flushPending);
+        }
+    }) as UiNotifier;
+    notifier.dispose = () => {
+        if (!registered) {
+            return;
+        }
+        registered = false;
+        changed = false;
+        foregroundFlushers.delete(flushPending);
+    };
+    return notifier;
+}
+
+/**
  * 读最新值：优先返回尚未刷入的暂存值
  * 程序读（core 内部、读改写）因此永远不落后于真实状态，落后的只有屏幕
  */
@@ -94,4 +149,4 @@ function readLatest<T>(target: PrimitiveAtom<T>): T {
         : atomStore.get(target);
 }
 
-export { publishToUi, readLatest };
+export { publishToUi, readLatest, createUiNotifier };

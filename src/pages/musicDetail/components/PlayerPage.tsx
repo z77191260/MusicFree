@@ -29,9 +29,9 @@ import Svg, {
     Stop,
 } from 'react-native-svg';
 
+import { useResolvedArtwork } from '@/components/hooks/useResolvedArtwork';
 import { layout, useColors } from '@/design';
 import { useT } from '@/i18n';
-import { artworkHeadersOf } from '@/utils/artworkHeaders';
 import { colord } from '@/utils/color';
 import { mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
@@ -91,8 +91,10 @@ const HeroArtwork = memo(function HeroArtworkBase({
     const height = window.height;
     const uri =
         typeof artwork === 'string' && artwork.trim() ? artwork : undefined;
-    // 需鉴权的封面（如飞牛音乐）：SVG 图与 expo-image 量尺寸都要带请求头，否则图裂 / 量不到比例
-    const headers = uri ? artworkHeadersOf(uri) : undefined;
+    // 需鉴权的封面（如飞牛音乐）：先由 JS 侧带 Cookie 下载到本地缓存，SVG 图与 expo-image 量尺寸
+    // 都拿解析后的 file:// 地址；解析中不出图（避免原 URL 必然失败 / 量不到比例）
+    const resolved = useResolvedArtwork(uri);
+    const loadUri = resolved.pending ? undefined : resolved.uri;
     // 记住「哪张图量到的比例」：换歌先按正方起步，图加载完再校正
     const [natural, setNatural] = useState<{
         uri: string;
@@ -102,11 +104,15 @@ const HeroArtwork = memo(function HeroArtworkBase({
     // SVG Image 命中 Fresco 内存缓存时不会再派发 onLoad，比例不能只靠它；
     // 走 expo-image（与氛围底同一缓存）主动量一次尺寸，命中缓存时几乎即时返回
     useEffect(() => {
-        if (!uri) {
+        if (!uri || !loadUri) {
             return;
         }
         let cancelled = false;
-        ExpoImage.loadAsync(headers ? { uri, headers } : uri)
+        const loadSource =
+            loadUri === uri && resolved.headers
+                ? { uri: loadUri, headers: resolved.headers }
+                : loadUri;
+        ExpoImage.loadAsync(loadSource)
             .then(ref => {
                 if (cancelled || !(ref.width > 0) || !(ref.height > 0)) {
                     return;
@@ -124,7 +130,7 @@ const HeroArtwork = memo(function HeroArtworkBase({
         return () => {
             cancelled = true;
         };
-    }, [uri, headers]);
+    }, [uri, loadUri, resolved.headers]);
     const onLoad = useCallback(
         (event: unknown) => {
             const measured = coverAspectRatioFromEvent(event);
@@ -195,16 +201,22 @@ const HeroArtwork = memo(function HeroArtworkBase({
                         />
                     </Mask>
                 </Defs>
-                <SvgImage
-                    x={box.x}
-                    y={box.y}
-                    width={box.width}
-                    height={box.height}
-                    href={headers ? { uri, headers } : uri}
-                    preserveAspectRatio="xMidYMid meet"
-                    mask={`url(#${maskId})`}
-                    onLoad={onLoad}
-                />
+                {loadUri ? (
+                    <SvgImage
+                        x={box.x}
+                        y={box.y}
+                        width={box.width}
+                        height={box.height}
+                        href={
+                            loadUri === uri && resolved.headers
+                                ? { uri: loadUri, headers: resolved.headers }
+                                : loadUri
+                        }
+                        preserveAspectRatio="xMidYMid meet"
+                        mask={`url(#${maskId})`}
+                        onLoad={onLoad}
+                    />
+                ) : null}
             </Svg>
         </View>
     );

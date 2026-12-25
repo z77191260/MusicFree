@@ -1,5 +1,6 @@
 import { useEffect, useCallback, useState } from 'react';
 
+import { createUiNotifier } from '@/infra/uiMirror';
 import { mediaKey } from '@/utils/media';
 
 import {
@@ -131,7 +132,13 @@ export class Recommend {
     }
 
     subscribe(cb: () => void): () => void {
-        return this.#store.subscribe(cb);
+        // 订阅者全是 React（推荐页 / 首页入口卡）：后台合并通知、回前台一次补发，避免后台 setState 提交
+        const notify = createUiNotifier(cb);
+        const off = this.#store.subscribe(notify);
+        return () => {
+            notify.dispose();
+            off();
+        };
     }
 
     clearCache(): void {

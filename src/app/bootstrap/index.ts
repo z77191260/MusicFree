@@ -22,6 +22,7 @@ import { recommend } from '@/core/recommend';
 import { sessionLyric } from '@/core/sessionLyric';
 import { sleepTimer } from '@/core/sleepTimer';
 import { t } from '@/i18n';
+import { installArtworkHeadersPersistence } from '@/infra/artworkHeadersStore';
 import { navigationRef } from '@/infra/navigation';
 import { hydrateArtworkHeaders } from '@/utils/artworkHeaders';
 import { isLocalPlatform } from '@/utils/media';
@@ -64,6 +65,8 @@ function openSettings(): void {
 /** 启动首步：由 index.js 调；同步装配 + 异步启动，不 await 于渲染 */
 export async function bootstrap(): Promise<void> {
     assembleContainer();
+    // 需鉴权封面（如飞牛 NAS）的请求头登记表落盘：首屏渲染与插件归一化之前装配，重启后可直接恢复
+    installArtworkHeadersPersistence();
     // 紧跟装配：errorLog 此时才存在。更早的模块求值期异常本就不是 JS 处理器能接住的
     installErrorHandlers();
     // 首个 await 前同步恢复主题并建立订阅，避免首屏先画默认主题；文件对账由内部后台启动
@@ -133,6 +136,7 @@ export async function bootstrap(): Promise<void> {
             ...history.getHistory(),
             ...playlist.getFavoriteMusic(),
             ...(recommend.getSnapshot()?.items ?? []).map(rec => rec.item),
+            ...dailyRecommend.getSnapshot().items,
             ...player.getQueue(),
         ]);
     } catch {

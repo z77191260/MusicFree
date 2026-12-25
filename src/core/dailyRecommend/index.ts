@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { getObject, getOrCreateMMKV, setObject } from '@/infra/storage';
+import { createUiNotifier } from '@/infra/uiMirror';
 import { coerceMusicItem, mediaKey } from '@/utils/media';
 
 import {
@@ -166,9 +167,12 @@ export class DailyRecommend {
     }
 
     subscribe(cb: () => void): () => void {
-        this.#listeners.add(cb);
+        // 订阅者全是 React（首页入口卡 / 每日推荐页）：后台合并通知、回前台一次补发
+        const notify = createUiNotifier(cb);
+        this.#listeners.add(notify);
         return () => {
-            this.#listeners.delete(cb);
+            this.#listeners.delete(notify);
+            notify.dispose();
         };
     }
 

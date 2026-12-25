@@ -10,17 +10,11 @@ import {
 } from 'expo-image';
 import { type ImageStyle, type StyleProp } from 'react-native';
 
+import {
+    type ResolvedArtwork,
+    useResolvedArtwork,
+} from '@/components/hooks/useResolvedArtwork';
 import { duration } from '@/design';
-import { artworkHeadersOf } from '@/utils/artworkHeaders';
-
-/** 字符串源：命中已登记的封面请求头时转成 ImageSource（expo-image 原生附带 headers） */
-function resolveSource(source: ImageProps['source']): ImageProps['source'] {
-    if (typeof source !== 'string') {
-        return source;
-    }
-    const headers = artworkHeadersOf(source);
-    return headers ? { uri: source, headers } : source;
-}
 
 interface ImageProps {
     /** 远端 uri 字符串 / require(...) 本地资源 / ImageSource */
@@ -44,6 +38,34 @@ interface ImageProps {
     pointerEvents?: ExpoImageProps['pointerEvents'];
 }
 
+/**
+ * 交给 expo-image 的 source：
+ * - 普通图片原样透传，不触发任何异步
+ * - 需鉴权封面解析中先给空源（避免原 URL 必然失败、误触发上层「无封面」兜底）
+ * - 解析完成用本地 file://（file 资源不需要请求头）
+ * - 本地缓存失败退回原 URL + 请求头再试，仍失败由调用方 onError 兜底
+ */
+function resolveSource(
+    source: ImageSource | string | number,
+    resolved: ResolvedArtwork,
+): ImageSource | string | number | null {
+    if (typeof source !== 'string') {
+        return source;
+    }
+    if (resolved.pending) {
+        return null;
+    }
+    if (resolved.failed) {
+        return resolved.headers
+            ? { uri: resolved.uri ?? source, headers: resolved.headers }
+            : source;
+    }
+    if (resolved.uri && resolved.uri !== source) {
+        return { uri: resolved.uri };
+    }
+    return source;
+}
+
 /** 图片图元 */
 export function Image({
     source,
@@ -57,11 +79,14 @@ export function Image({
     onLoad,
     pointerEvents,
 }: ImageProps) {
+    const resolved = useResolvedArtwork(
+        typeof source === 'string' ? source : undefined,
+    );
     // 空/纯空白 alt（如 markdown ![](url)）归为装饰图，不进无障碍树
     const label = accessibilityLabel?.trim() || undefined;
     return (
         <ExpoImage
-            source={resolveSource(source)}
+            source={resolveSource(source, resolved)}
             style={style}
             contentFit={contentFit}
             placeholder={placeholder}

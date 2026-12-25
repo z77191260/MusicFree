@@ -1,10 +1,13 @@
 /**
  * Local + Starred playlists 的 client state（jotai）
  * Playlist（命令式）经 setter 整表替换，React 侧订阅；变更一律新数组/新值，不原地 mutate
+ *
+ * 发布与读取走 `uiMirror`：通知栏 / 小部件在后台收藏歌曲同样写这两张表，
+ * 后台直写 atom 会攒下 React 提交；读改写走 readLatest，程序读不落后于暂存值
  */
 import { atom } from 'jotai';
 
-import { atomStore } from '@/utils/atomStore';
+import { publishToUi, readLatest } from '@/infra/uiMirror';
 
 import type {
     LocalPlaylist,
@@ -30,41 +33,41 @@ export const starredPlaylistsAtom = atom<readonly StarredPlaylist[]>([]);
 export const starredKeysAtom = atom<ReadonlySet<string>>(new Set<string>());
 
 export function getLocalPlaylists(): readonly LocalPlaylist[] {
-    return atomStore.get(localPlaylistsAtom);
+    return readLatest(localPlaylistsAtom);
 }
 
 export function getStarredPlaylists(): readonly StarredPlaylist[] {
-    return atomStore.get(starredPlaylistsAtom);
+    return readLatest(starredPlaylistsAtom);
 }
 
 export function setLocalPlaylists(next: readonly LocalPlaylist[]): void {
-    atomStore.set(localPlaylistsAtom, next);
+    publishToUi(localPlaylistsAtom, next);
 }
 
 export function setPlaylistStatus(next: PlaylistStatus): void {
-    atomStore.set(playlistStatusAtom, next);
+    publishToUi(playlistStatusAtom, next);
 }
 
 export function setFavoriteKeys(next: ReadonlySet<string>): void {
-    atomStore.set(favoriteKeysAtom, next);
+    publishToUi(favoriteKeysAtom, next);
 }
 
 export function setStarredPlaylists(next: readonly StarredPlaylist[]): void {
-    atomStore.set(starredPlaylistsAtom, next);
+    publishToUi(starredPlaylistsAtom, next);
 }
 
 export function setStarredKeys(next: ReadonlySet<string>): void {
-    atomStore.set(starredKeysAtom, next);
+    publishToUi(starredKeysAtom, next);
 }
 
 export function setLoadedDetail(id: string, detail: LocalPlaylistDetail): void {
-    const next = new Map(atomStore.get(loadedDetailsAtom));
+    const next = new Map(readLatest(loadedDetailsAtom));
     next.set(id, detail);
-    atomStore.set(loadedDetailsAtom, next);
+    publishToUi(loadedDetailsAtom, next);
 }
 
 export function removeLoadedDetails(ids: readonly string[]): void {
-    const current = atomStore.get(loadedDetailsAtom);
+    const current = readLatest(loadedDetailsAtom);
     let next: Map<string, LocalPlaylistDetail> | undefined;
     for (const id of ids) {
         if (current.has(id)) {
@@ -73,10 +76,10 @@ export function removeLoadedDetails(ids: readonly string[]): void {
         }
     }
     if (next) {
-        atomStore.set(loadedDetailsAtom, next);
+        publishToUi(loadedDetailsAtom, next);
     }
 }
 
 export function clearLoadedDetails(): void {
-    atomStore.set(loadedDetailsAtom, new Map<string, LocalPlaylistDetail>());
+    publishToUi(loadedDetailsAtom, new Map<string, LocalPlaylistDetail>());
 }

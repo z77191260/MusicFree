@@ -86,7 +86,10 @@ function useLyricClock(
 
     // 序号记在 JS 这边：从 JS 线程读 shared value 要同步等 UI 线程
     const seq = useRef(0);
-    const subscribed = mode !== 'off';
+    // 只在会被看到时上报：后台 / 被别的页盖住 / 歌词页没显示时不上报。
+    // 后台若照旧每 500ms 写 reported，会把共享值更新与随后的逐行动画求值堆在 UI 运行时里，
+    // 回前台才一次性消化，播放页要卡上一阵才恢复响应；这里停掉，回前台立即用当前位置补报一次。
+    const subscribed = mode !== 'off' && foreground && focused && visible;
     useEffect(() => {
         if (!subscribed) {
             return;
