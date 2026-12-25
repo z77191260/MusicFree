@@ -798,4 +798,91 @@ describe('缓存键是否精确', () => {
             },
         });
     });
+
+    it('相似歌兜底只认同名同歌手，同名翻唱与模糊标题都不换源', async () => {
+        const getMediaSource = jest
+            .fn()
+            .mockResolvedValue({ url: 'https://other/cover.mp3' });
+        const foreign = {
+            platform: 'other',
+            supportedMethods: new Set(['search', 'getMediaSource']),
+            methods: {
+                search: jest.fn().mockResolvedValue({
+                    data: [
+                        {
+                            platform: 'other',
+                            id: 'cover',
+                            title: '同一首歌',
+                            artist: '翻唱者',
+                        },
+                        {
+                            platform: 'other',
+                            id: 'fuzzy',
+                            title: '同一首歌（Live）',
+                            artist: '目标歌手',
+                        },
+                    ],
+                }),
+                getMediaSource,
+            },
+            definition: {},
+        } as unknown as Plugin;
+        const { resolver } = createResolver({ similarPlugins: [foreign] });
+        const target = {
+            platform: 'demo',
+            id: 's2',
+            title: '同一首歌',
+            artist: '目标歌手',
+        } as MusicItem;
+
+        const outcome = await resolver.resolve(target, 'standard', {
+            allowSimilarFallback: true,
+        });
+
+        expect(outcome).toEqual({ ok: false, reason: 'unavailable' });
+        expect(getMediaSource).not.toHaveBeenCalled();
+    });
+
+    it('相似歌兜底：同名同歌手可换源', async () => {
+        const getMediaSource = jest
+            .fn()
+            .mockResolvedValue({ url: 'https://other/same.mp3' });
+        const foreign = {
+            platform: 'other',
+            supportedMethods: new Set(['search', 'getMediaSource']),
+            methods: {
+                search: jest.fn().mockResolvedValue({
+                    data: [
+                        {
+                            platform: 'other',
+                            id: 'same',
+                            title: '同一首歌',
+                            artist: '目标歌手',
+                        },
+                    ],
+                }),
+                getMediaSource,
+            },
+            definition: {},
+        } as unknown as Plugin;
+        const { resolver } = createResolver({ similarPlugins: [foreign] });
+        const target = {
+            platform: 'demo',
+            id: 's2',
+            title: '同一首歌',
+            artist: '目标歌手',
+        } as MusicItem;
+
+        const outcome = await resolver.resolve(target, 'standard', {
+            allowSimilarFallback: true,
+        });
+
+        expect(outcome).toMatchObject({
+            ok: true,
+            source: {
+                source: { url: 'https://other/same.mp3' },
+                approximate: true,
+            },
+        });
+    });
 });

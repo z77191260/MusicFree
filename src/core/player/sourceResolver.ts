@@ -9,7 +9,7 @@ import { pickLoudness } from '@/utils/loudness';
 import {
     localAnchorToUri,
     isLocalPlatform,
-    pickSimilarMusic,
+    pickSameSong,
     QUALITY_KEYS,
     similarSearchTitle,
 } from '@/utils/media';
@@ -571,7 +571,7 @@ export class SourceResolver {
         } catch {
             return null;
         }
-        const match = pickSimilarMusic(item, candidates);
+        const match = pickSameSong(item, candidates);
         if (!match) {
             return null;
         }

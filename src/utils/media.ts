@@ -248,3 +248,88 @@ export function pickSimilarMusic(
     }
     return best;
 }
+
+/** 多歌手串按常见分隔符拆成各自归一化后的歌手名（feat. / with / x 仅在两侧有空白时当分隔符，避免误拆名字） */
+function splitArtistTokens(value: unknown): string[] {
+    if (typeof value !== 'string') {
+        return [];
+    }
+    return value
+        .split(/[/、,，&＆;；|·]+|\s+(?:feat\.?|ft\.?|with|x|×)\s+/gi)
+        .map(normalizeMatchText)
+        .filter(token => token.length > 0);
+}
+
+/**
+ * 歌手匹配档位：null=不匹配，0=目标无歌手信息（只能凭标题），1=包含 / 共享歌手，2=归一化后完全一致
+ * 目标有歌手时候选必须也有歌手：缺歌手的候选无法证明是同一首，不接
+ */
+function artistMatchTier(
+    targetArtist: unknown,
+    candidateArtist: unknown,
+): number | null {
+    const target = normalizeMatchText(targetArtist);
+    if (!target) {
+        return 0;
+    }
+    const candidate = normalizeMatchText(candidateArtist);
+    if (!candidate) {
+        return null;
+    }
+    if (target === candidate) {
+        return 2;
+    }
+    if (target.includes(candidate) || candidate.includes(target)) {
+        return 1;
+    }
+    const candidateTokens = new Set(splitArtistTokens(candidateArtist));
+    if (
+        splitArtistTokens(targetArtist).some(token => candidateTokens.has(token))
+    ) {
+        return 1;
+    }
+    return null;
+}
+
+/**
+ * 在跨插件候选里挑「同一首歌」：标题必须精确相等（保留 alias / 原标题规则），
+ * 目标有歌手时还要求歌手匹配（精确 / 包含 / 多歌手共享至少一位）。
+ *
+ * 与 pickSimilarMusic 的差别：不接受同名不同歌手的翻唱 / 填词版 / DJ 版，也不接受模糊标题。
+ * 自动搜词与换源兜底都走这条——宁可找不到，也不能把别的歌的歌词或音源套到当前歌上。
+ */
+export function pickSameSong(
+    target: MusicItem,
+    candidates: readonly MusicItem[],
+): MusicItem | null {
+    const targetTitle = normalizeMatchText(similarSearchTitle(target));
+    if (!targetTitle) {
+        return null;
+    }
+    const targetOriginalTitle = normalizeMatchText(target.title);
+    let best: MusicItem | null = null;
+    let bestScore = -1;
+    for (const candidate of candidates) {
+        const candidateTitles = new Set([
+            normalizeMatchText(similarSearchTitle(candidate)),
+            normalizeMatchText(candidate.title),
+        ]);
+        const matchesAlias = candidateTitles.has(targetTitle);
+        const matchesOriginal =
+            targetOriginalTitle.length > 0 &&
+            candidateTitles.has(targetOriginalTitle);
+        if (!matchesAlias && !matchesOriginal) {
+            continue;
+        }
+        const artistTier = artistMatchTier(target.artist, candidate.artist);
+        if (artistTier === null) {
+            continue;
+        }
+        const score = (matchesAlias ? 20 : 10) + artistTier;
+        if (score > bestScore) {
+            best = candidate;
+            bestScore = score;
+        }
+    }
+    return best;
+}

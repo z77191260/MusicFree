@@ -3,6 +3,7 @@ import {
     mediaHash,
     mediaKey,
     parseMediaKey,
+    pickSameSong,
     pickSimilarMusic,
     similarSearchTitle,
 } from './media';
@@ -158,6 +159,80 @@ describe('pickSimilarMusic', () => {
 
         expect(pickSimilarMusic(song(long), [nearly])).toBeNull();
         expect(pickSimilarMusic(song(long), [nearly, exact])).toBe(exact);
+    });
+});
+
+describe('pickSameSong', () => {
+    const song = (title: string, artist = '歌手', alias?: string): MusicItem =>
+        ({ platform: 'p', id: title, title, artist, alias } as MusicItem);
+
+    it('标题与歌手都一致才算同一首', () => {
+        const hit = song('城南花已开', '三亩地');
+
+        expect(pickSameSong(song('城南花已开', '三亩地'), [hit])).toBe(hit);
+    });
+
+    it('同名不同歌手的翻唱 / 填词版不接（自动搜词与换源的错配来源）', () => {
+        const cover = song('城南花已开', '翻唱者');
+
+        expect(pickSameSong(song('城南花已开', '三亩地'), [cover])).toBeNull();
+    });
+
+    it('标题模糊相似但不相等的候选不接', () => {
+        const live = song('城南花已开（Live）', '三亩地');
+        const similar = song('城南花又开', '三亩地');
+
+        expect(
+            pickSameSong(song('城南花已开', '三亩地'), [live, similar]),
+        ).toBeNull();
+    });
+
+    it('目标有歌手时候选缺歌手也不接，避免未知来源顶替', () => {
+        const anonymous = song('城南花已开', '');
+
+        expect(
+            pickSameSong(song('城南花已开', '三亩地'), [anonymous]),
+        ).toBeNull();
+    });
+
+    it('歌手写法不同但指向同一位（多歌手 / 音译前缀）可匹配', () => {
+        const multi = song('一起', '张三 / 李四');
+        const prefix = song('光年之外', 'G.E.M. 邓紫棋');
+
+        expect(pickSameSong(song('一起', '张三'), [multi])).toBe(multi);
+        expect(pickSameSong(song('光年之外', '邓紫棋'), [prefix])).toBe(
+            prefix,
+        );
+    });
+
+    it('同歌手原曲优先于同名翻唱', () => {
+        const cover = song('同一首', '别人');
+        const original = song('同一首', '歌手');
+
+        expect(pickSameSong(song('同一首', '歌手'), [cover, original])).toBe(
+            original,
+        );
+    });
+
+    it('有 alias 时按 alias 比对，并保留原标题回退', () => {
+        const target = song('Original Name', '歌手', '中文别名');
+
+        expect(pickSameSong(target, [song('中文别名', '歌手')])?.title).toBe(
+            '中文别名',
+        );
+        expect(pickSameSong(target, [song('Original Name', '歌手')])?.title).toBe(
+            'Original Name',
+        );
+        expect(pickSameSong(target, [song('中文别名', '别人')])).toBeNull();
+    });
+
+    it('目标没有歌手时只按精确标题匹配（兼容元数据缺歌手）', () => {
+        const a = song('只有标题', '');
+        const b = song('只有标题', '某歌手');
+        const target = song('只有标题', '');
+
+        expect(pickSameSong(target, [a])).toBe(a);
+        expect(pickSameSong(target, [b])).toBe(b);
     });
 });
 

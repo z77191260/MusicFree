@@ -656,6 +656,54 @@ describe('歌词自动搜索', () => {
         expect(atomStore.get(lyricAtom).lines[0]?.text).toBe('direct');
     });
 
+    it('同名但不同歌手的翻唱候选不取词（避免给纯音乐/原曲套上翻唱版歌词）', async () => {
+        const search = jest.fn(async () => ({
+            data: [searchableMusic('foreign', 'cover', '同一首歌', '翻唱者')],
+        }));
+        const getForeignLyric = jest.fn(async () => ({
+            rawLrc: '[00:01.00]啊啊啊啊啊',
+        }));
+        const h = makeHarness(async () => null, true, {
+            autoSearch: true,
+            searchSources: [
+                {
+                    platform: 'foreign',
+                    search,
+                    getLyric: getForeignLyric,
+                },
+            ],
+        });
+
+        h.setCurrent(target);
+        await flush();
+
+        expect(search).toHaveBeenCalled();
+        expect(getForeignLyric).not.toHaveBeenCalled();
+        expect(atomStore.get(lyricAtom).status).toBe('unavailable');
+        expect(atomStore.get(lyricAtom).lines).toEqual([]);
+    });
+
+    it('标题仅模糊相似的候选不取词', async () => {
+        const search = jest.fn(async () => ({
+            data: [searchableMusic('foreign', 'other', '同一首歌（Live）', '目标歌手')],
+        }));
+        const getForeignLyric = jest.fn(async () => ({
+            rawLrc: '[00:01.00]wrong',
+        }));
+        const h = makeHarness(async () => null, true, {
+            autoSearch: true,
+            searchSources: [
+                { platform: 'foreign', search, getLyric: getForeignLyric },
+            ],
+        });
+
+        h.setCurrent(target);
+        await flush();
+
+        expect(getForeignLyric).not.toHaveBeenCalled();
+        expect(atomStore.get(lyricAtom).status).toBe('unavailable');
+    });
+
     it('按源顺序继续尝试，拒绝错歌并在同标题候选中用歌手择优', async () => {
         const wrongSearch = jest.fn(async () => ({
             data: [searchableMusic('wrong', 'wrong', '完全不同', '目标歌手')],

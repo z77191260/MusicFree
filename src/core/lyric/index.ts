@@ -7,7 +7,7 @@ import { withTimeout } from '@/infra/timer';
 import {
     isSameMediaRef,
     normalizeMatchText,
-    pickSimilarMusic,
+    pickSameSong,
     similarSearchTitle,
 } from '@/utils/media';
 import { clampToMaxLength } from '@/utils/text';
@@ -345,7 +345,7 @@ export class Lyric implements ILyric {
             if (!this.#canContinueAutoSearch(generation)) {
                 return null;
             }
-            const match = pickSimilarMusic(item, candidates);
+            const match = pickSameSong(item, candidates);
             if (!match) {
                 continue;
             }
