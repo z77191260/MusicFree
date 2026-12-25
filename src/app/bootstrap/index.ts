@@ -24,7 +24,10 @@ import { sleepTimer } from '@/core/sleepTimer';
 import { t } from '@/i18n';
 import { installArtworkHeadersPersistence } from '@/infra/artworkHeadersStore';
 import { navigationRef } from '@/infra/navigation';
-import { hydrateArtworkHeaders } from '@/utils/artworkHeaders';
+import {
+    hydrateArtworkHeaders,
+    setArtworkHeadersRefresher,
+} from '@/utils/artworkHeaders';
 import { isLocalPlatform } from '@/utils/media';
 
 import { assembleContainer } from '../container';
@@ -42,6 +45,7 @@ import { activateTheme } from './theme';
 
 import type { PlayerErrorCode } from '@/core/player';
 import type { PlainKey } from '@/i18n';
+import type { MusicItem } from '@/types';
 
 /** 需要向用户 toast 的播放错误码 → 文案 key；未列入的 code 不弹（内部 / 非用户可感知） */
 const PLAYBACK_ERROR_TOAST: Partial<Record<PlayerErrorCode, PlainKey>> = {
@@ -55,6 +59,70 @@ const CELLULAR_TOAST_DURATION = 4000;
 /** 当前那条流量闸提示：带按钮的 toast 不去重，连续切歌被拦时先关旧的，屏上只留一条 */
 let cellularToastId: string | undefined;
 
+/** 是否为非空字符串映射（封面请求头校验） */
+function isStringMap(value: unknown): value is Record<string, string> {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        return false;
+    }
+    const values = Object.values(value as Record<string, unknown>);
+    return values.length > 0 && values.every(v => typeof v === 'string');
+}
+
+/** 从 getMediaSource 返回头取封面可复用的鉴权头（Range 等媒体请求专用头除外） */
+function artworkHeadersOfSource(source: unknown): Record<string, string> | undefined {
+    if (typeof source !== 'object' || source === null) {
+        return undefined;
+    }
+    const headers = (source as { headers?: unknown }).headers;
+    if (!isStringMap(headers)) {
+        return undefined;
+    }
+    const picked: Record<string, string> = {};
+    for (const [key, value] of Object.entries(headers)) {
+        if (key.toLowerCase() === 'range') {
+            continue;
+        }
+        picked[key] = value;
+    }
+    return Object.keys(picked).length > 0 ? picked : undefined;
+}
+
+/**
+ * 注入封面请求头刷新器：需鉴权封面下载遇到 401/403（如飞牛音乐重新登录后旧令牌失效）时，
+ * 按条目身份向 owning 插件取当前令牌：优先 getMusicInfo 补丁里带的 artworkHeaders，
+ * 否则走 getMediaSource 的请求头（飞牛插件即此路径，内部 ensureToken 会重新登录拿新令牌）。
+ */
+function installArtworkHeadersRefresher(): void {
+    setArtworkHeadersRefresher(async owner => {
+        const plugin = pluginManager.getByPlatform(owner.platform);
+        if (!plugin) {
+            return undefined;
+        }
+        const item = { platform: owner.platform, id: owner.id } as MusicItem;
+        if (plugin.supportedMethods.has('getMusicInfo')) {
+            try {
+                const patch = await plugin.methods.getMusicInfo(item);
+                const headers = (patch as { artworkHeaders?: unknown } | null)
+                    ?.artworkHeaders;
+                if (isStringMap(headers)) {
+                    return headers;
+                }
+            } catch {
+                // 取不到补丁时继续尝试音源头的鉴权信息
+            }
+        }
+        if (plugin.supportedMethods.has('getMediaSource')) {
+            try {
+                const source = await plugin.methods.getMediaSource(item, 'low');
+                return artworkHeadersOfSource(source);
+            } catch {
+                return undefined;
+            }
+        }
+        return undefined;
+    });
+}
+
 /** 打开 App 设置页（手机 / 平板竖屏上「使用移动网络播放」在首个分区）；导航树还没就绪就不跳 */
 function openSettings(): void {
     if (navigationRef.isReady()) {
@@ -65,8 +133,10 @@ function openSettings(): void {
 /** 启动首步：由 index.js 调；同步装配 + 异步启动，不 await 于渲染 */
 export async function bootstrap(): Promise<void> {
     assembleContainer();
-    // 需鉴权封面（如飞牛 NAS）的请求头登记表落盘：首屏渲染与插件归一化之前装配，重启后可直接恢复
+    // 需鉴权封面（如飞牛 NAS）的请求头登记表落盘：首屏渲染与插件归一化之前装配，重启后可直接恢复；
+    // 刷新器只依赖插件管理器，首帧后的 401 刷新按平台找已装插件
     installArtworkHeadersPersistence();
+    installArtworkHeadersRefresher();
     // 紧跟装配：errorLog 此时才存在。更早的模块求值期异常本就不是 JS 处理器能接住的
     installErrorHandlers();
     // 首个 await 前同步恢复主题并建立订阅，避免首屏先画默认主题；文件对账由内部后台启动

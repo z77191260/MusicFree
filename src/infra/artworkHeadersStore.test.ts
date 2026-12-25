@@ -63,6 +63,31 @@ describe('artworkHeaders 落盘', () => {
         );
     });
 
+    it('条目身份随请求头落盘，重启后仍能按平台刷新请求头', async () => {
+        const memory = new Map<string, unknown>();
+        const oldHeaders = { Cookie: 'music-token=old' };
+        const first = bootWith(createStorage(memory));
+        first.rememberArtworkHeaders({
+            platform: '飞牛音乐',
+            id: 'track_1',
+            artwork: 'http://nas/owned.jpg',
+            artworkHeaders: oldHeaders,
+        });
+        jest.advanceTimersByTime(500);
+        expect(memory.has('owners.v1')).toBe(true);
+
+        const restarted = bootWith(createStorage(memory));
+        restarted.setArtworkHeadersRefresher(async () => ({
+            Cookie: 'music-token=new',
+        }));
+        await expect(
+            restarted.refreshArtworkHeaders('http://nas/owned.jpg'),
+        ).resolves.toEqual({ Cookie: 'music-token=new' });
+        expect(restarted.artworkHeadersOf('http://nas/owned.jpg')).toEqual({
+            Cookie: 'music-token=new',
+        });
+    });
+
     it('落盘内容损坏时跳过坏条目，仍能登记新封面', () => {
         const memory = new Map<string, unknown>([
             [

@@ -6,8 +6,11 @@
  * 拿不到就整批裂图（NAS 封面全部不显示）。JS 侧经 RNFS 下载（HttpURLConnection 显式 setRequestProperty）
  * 请求头一定带上；每张封面只下一次（内存表 + 磁盘文件），文件按 URL 哈希命名，token 轮换不影响已缓存封面。
  * 原生模块按需 require：没有登记过封面请求头时（绝大多数场景、也含单测）不触碰 RNFS 原生模块。
+ *
+ * 令牌轮换：冷启动重新登录后，落盘 / 条目里的请求头是上一轮的旧令牌，下载会 401/403；
+ * 此时经 refreshArtworkHeaders 向插件取当前令牌换新，并用新头重试一次（同平台其余封面一并换新）。
  */
-import { artworkHeadersOf } from './artworkHeaders';
+import { artworkHeadersOf, artworkOwnerOf, refreshArtworkHeaders } from './artworkHeaders';
 
 /** 缓存子目录（位于应用缓存目录下，系统可回收；缺失时重新下载） */
 const CACHE_DIR_NAME = 'authed-artwork';
@@ -34,8 +37,18 @@ function fs(): FsModule {
 const resolved = new Map<string, string>();
 /** url → 进行中的下载（并发去重） */
 const inflight = new Map<string, Promise<string | undefined>>();
-/** url → 最近一次失败时刻（冷却用） */
-const failedAt = new Map<string, number>();
+/**
+ * url → 最近一次失败（冷却用）：
+ * 请求头对象换了（令牌刷新）或条目身份是从无到有（如启动回填才登记）时旧冷却自动失效，可立即重试
+ */
+const failedAt = new Map<
+    string,
+    {
+        at: number;
+        headers: Record<string, string>;
+        hadOwner: boolean;
+    }
+>();
 
 let active = 0;
 const waiting: (() => void)[] = [];
@@ -98,6 +111,50 @@ function remember(url: string, path: string): string {
     return uri;
 }
 
+/** 带一组请求头下载到临时文件再原子替换；401/403 且允许刷新时换当前令牌重试一次 */
+async function attemptDownload(
+    F: FsModule,
+    url: string,
+    path: string,
+    headers: Record<string, string>,
+    allowRefresh: boolean,
+): Promise<string> {
+    // 临时文件带随机段：同名 .part 在上一轮异常退出时可能残留，直接覆盖写会与它的读并发
+    const tmp = `${path}.${Date.now().toString(36)}${
+        allowRefresh ? '' : '-r'
+    }.part`;
+    try {
+        const { promise } = F.downloadFile({
+            fromUrl: url,
+            toFile: tmp,
+            headers,
+            connectionTimeout: CONNECTION_TIMEOUT_MS,
+            readTimeout: READ_TIMEOUT_MS,
+        });
+        const result = await promise;
+        if (
+            allowRefresh &&
+            (result.statusCode === 401 || result.statusCode === 403)
+        ) {
+            const fresh = await refreshArtworkHeaders(url);
+            if (fresh) {
+                return await attemptDownload(F, url, path, fresh, false);
+            }
+        }
+        if (result.statusCode < 200 || result.statusCode >= 300) {
+            throw new Error(`artwork http ${result.statusCode}`);
+        }
+        if (result.bytesWritten <= 0 || result.bytesWritten > MAX_BYTES) {
+            throw new Error('artwork size invalid');
+        }
+        await F.moveFile(tmp, path);
+        return remember(url, path);
+    } finally {
+        // 失败 / 重试时清掉半截文件；成功 move 后这条是空操作
+        F.unlink(tmp).catch(() => undefined);
+    }
+}
+
 async function download(url: string): Promise<string | undefined> {
     const headers = artworkHeadersOf(url);
     if (!headers) {
@@ -106,8 +163,6 @@ async function download(url: string): Promise<string | undefined> {
     const F = fs();
     const dir = `${F.CachesDirectoryPath}/${CACHE_DIR_NAME}`;
     const path = `${dir}/${hashUrl(url)}.img`;
-    // 临时文件带随机段：同名 .part 在上一轮异常退出时可能残留，直接覆盖写会与它的读并发
-    const tmp = `${path}.${Date.now().toString(36)}.part`;
     try {
         await F.mkdir(dir);
         if (await fileReady(F, path)) {
@@ -116,30 +171,19 @@ async function download(url: string): Promise<string | undefined> {
         }
         await acquire();
         try {
-            const { promise } = F.downloadFile({
-                fromUrl: url,
-                toFile: tmp,
-                headers,
-                connectionTimeout: CONNECTION_TIMEOUT_MS,
-                readTimeout: READ_TIMEOUT_MS,
-            });
-            const result = await promise;
-            if (result.statusCode < 200 || result.statusCode >= 300) {
-                throw new Error(`artwork http ${result.statusCode}`);
-            }
-            if (result.bytesWritten <= 0 || result.bytesWritten > MAX_BYTES) {
-                throw new Error('artwork size invalid');
-            }
-            await F.moveFile(tmp, path);
+            const uri = await attemptDownload(F, url, path, headers, true);
             failedAt.delete(url);
-            return remember(url, path);
+            return uri;
         } finally {
             release();
-            // 失败时清掉半截文件；成功 move 后这条是空操作
-            F.unlink(tmp).catch(() => undefined);
         }
     } catch {
-        failedAt.set(url, Date.now());
+        // 冷却按失败时所用的请求头与条目身份记：刷新换头 / 补齐身份后旧冷却不再拦截重试
+        failedAt.set(url, {
+            at: Date.now(),
+            headers: artworkHeadersOf(url) ?? headers,
+            hadOwner: artworkOwnerOf(url) !== undefined,
+        });
         return undefined;
     }
 }
@@ -148,10 +192,12 @@ async function download(url: string): Promise<string | undefined> {
  * 解析需鉴权封面为本地文件 URI：
  * - 没有登记请求头的普通 URL 直接返回 undefined（调用方按原 URL 加载）
  * - 命中内存 / 磁盘缓存直接返回；并发请求同一 URL 共用一次下载
- * - 下载失败进入冷却并返回 undefined（调用方可退回原 URL 尝试）
+ * - 下载失败进入冷却并返回 undefined（调用方可退回原 URL 尝试）；
+ *   请求头刷新（令牌轮换）后旧冷却失效，可立即重试
  */
 export function resolveArtworkFile(url: string): Promise<string | undefined> {
-    if (!url || !artworkHeadersOf(url)) {
+    const headers = artworkHeadersOf(url);
+    if (!url || !headers) {
         return Promise.resolve(undefined);
     }
     const done = resolved.get(url);
@@ -159,7 +205,12 @@ export function resolveArtworkFile(url: string): Promise<string | undefined> {
         return Promise.resolve(done);
     }
     const failed = failedAt.get(url);
-    if (failed !== undefined && Date.now() - failed < RETRY_COOLDOWN_MS) {
+    if (
+        failed &&
+        failed.headers === headers &&
+        failed.hadOwner === (artworkOwnerOf(url) !== undefined) &&
+        Date.now() - failed.at < RETRY_COOLDOWN_MS
+    ) {
         return Promise.resolve(undefined);
     }
     const running = inflight.get(url);

@@ -7,7 +7,12 @@ import {
     cachedArtworkUri,
     resolveArtworkFile,
 } from '@/utils/artworkCache';
-import { artworkHeadersOf } from '@/utils/artworkHeaders';
+import {
+    artworkHeadersOf,
+    artworkOwnerOf,
+    getArtworkHeadersVersion,
+    subscribeArtworkHeaders,
+} from '@/utils/artworkHeaders';
 
 import { type ResolvedArtwork, useResolvedArtwork } from './useResolvedArtwork';
 
@@ -15,7 +20,12 @@ jest.mock('@/utils/artworkCache', () => ({
     cachedArtworkUri: jest.fn(),
     resolveArtworkFile: jest.fn(),
 }));
-jest.mock('@/utils/artworkHeaders', () => ({ artworkHeadersOf: jest.fn() }));
+jest.mock('@/utils/artworkHeaders', () => ({
+    artworkHeadersOf: jest.fn(),
+    artworkOwnerOf: jest.fn(),
+    subscribeArtworkHeaders: jest.fn(() => () => undefined),
+    getArtworkHeadersVersion: jest.fn(() => 0),
+}));
 
 const mockedCached = cachedArtworkUri as jest.MockedFunction<
     typeof cachedArtworkUri
@@ -26,8 +36,14 @@ const mockedResolve = resolveArtworkFile as jest.MockedFunction<
 const mockedHeaders = artworkHeadersOf as jest.MockedFunction<
     typeof artworkHeadersOf
 >;
+const mockedSubscribe = subscribeArtworkHeaders as jest.Mock;
+const mockedGetVersion = getArtworkHeadersVersion as jest.Mock;
+const mockedOwner = artworkOwnerOf as jest.MockedFunction<
+    typeof artworkOwnerOf
+>;
 
 const HEADERS = { Cookie: 'music-token=t' };
+const FRESH_HEADERS = { Cookie: 'music-token=fresh' };
 const NAS_A = 'http://nas/a.jpg';
 const NAS_B = 'http://nas/b.jpg';
 
@@ -46,6 +62,10 @@ function Probe({ url }: { url?: string }) {
 }
 
 let renderer: ReactTestRenderer | undefined;
+let headerListeners: (() => void)[] = [];
+let headersVersion = 0;
+let headerOverrides = new Map<string, Record<string, string>>();
+
 function render(url?: string): void {
     act(() => {
         if (renderer) {
@@ -56,12 +76,35 @@ function render(url?: string): void {
     });
 }
 
+/** 模拟请求头表换头（令牌刷新）：更新快照与版本并通知订阅方 */
+function refreshHeaders(overrides: Map<string, Record<string, string>>): void {
+    headerOverrides = overrides;
+    headersVersion += 1;
+    act(() => {
+        headerListeners.forEach(listener => listener());
+    });
+}
+
 beforeEach(() => {
     jest.clearAllMocks();
+    headerListeners = [];
+    headersVersion = 0;
+    headerOverrides = new Map();
     mockedCached.mockReturnValue(undefined);
-    mockedHeaders.mockImplementation(url =>
-        url === NAS_A || url === NAS_B ? HEADERS : undefined,
-    );
+    mockedOwner.mockReturnValue(undefined);
+    mockedSubscribe.mockImplementation((listener: () => void) => {
+        headerListeners.push(listener);
+        return () => {
+            headerListeners = headerListeners.filter(l => l !== listener);
+        };
+    });
+    mockedGetVersion.mockImplementation(() => headersVersion);
+    mockedHeaders.mockImplementation(url => {
+        if (url === NAS_A || url === NAS_B) {
+            return headerOverrides.get(url) ?? HEADERS;
+        }
+        return undefined;
+    });
 });
 
 afterEach(() => {
@@ -124,6 +167,57 @@ describe('useResolvedArtwork', () => {
             pending: false,
             failed: true,
         });
+    });
+
+    it('请求头刷新换新后，失败过的封面自动用新头重试并改拿本地文件', async () => {
+        const first = deferred<string | undefined>();
+        const retry = deferred<string | undefined>();
+        mockedResolve
+            .mockReturnValueOnce(first.promise)
+            .mockReturnValueOnce(retry.promise);
+        render(NAS_A);
+
+        await act(async () => {
+            first.resolve(undefined);
+        });
+        expect(latest).toEqual({
+            uri: NAS_A,
+            headers: HEADERS,
+            pending: false,
+            failed: true,
+        });
+
+        refreshHeaders(new Map([[NAS_A, FRESH_HEADERS]]));
+        expect(mockedResolve).toHaveBeenCalledTimes(2);
+        expect(latest).toEqual({
+            uri: NAS_A,
+            headers: FRESH_HEADERS,
+            pending: true,
+            failed: false,
+        });
+
+        await act(async () => {
+            retry.resolve('file:///cache/a-fresh.img');
+        });
+        expect(latest).toEqual({
+            uri: 'file:///cache/a-fresh.img',
+            pending: false,
+            failed: false,
+        });
+    });
+
+    it('请求头刷新但请求头引用未变时，不重复下载已失败的同一条封面', async () => {
+        mockedResolve.mockResolvedValue(undefined);
+        render(NAS_A);
+        await act(async () => {
+            await Promise.resolve();
+        });
+        expect(mockedResolve).toHaveBeenCalledTimes(1);
+        expect(latest?.failed).toBe(true);
+
+        refreshHeaders(new Map());
+        expect(mockedResolve).toHaveBeenCalledTimes(1);
+        expect(latest?.failed).toBe(true);
     });
 
     it('内存缓存命中时直接以本地文件起步，不再下载', () => {

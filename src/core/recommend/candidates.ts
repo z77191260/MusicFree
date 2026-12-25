@@ -163,6 +163,13 @@ export function mergeCandidates(
             const dst = prev.item;
             if (!dst.artwork && clean.artwork) {
                 dst.artwork = clean.artwork;
+                // 封面换成了别条目的地址：请求头必须跟着换，否则需鉴权封面带不上鉴权
+                const headers = cleanArtworkHeaders(clean.artworkHeaders);
+                if (headers) {
+                    dst.artworkHeaders = headers;
+                } else {
+                    delete dst.artworkHeaders;
+                }
             }
             if (!dst.alias && clean.alias) {
                 dst.alias = clean.alias;

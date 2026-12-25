@@ -8,7 +8,11 @@ import {
     resetArtworkCache,
     resolveArtworkFile,
 } from './artworkCache';
-import { artworkHeadersOf } from './artworkHeaders';
+import {
+    artworkHeadersOf,
+    artworkOwnerOf,
+    refreshArtworkHeaders,
+} from './artworkHeaders';
 
 jest.mock('@dr.pogodin/react-native-fs', () => ({
     CachesDirectoryPath: '/cache',
@@ -19,7 +23,11 @@ jest.mock('@dr.pogodin/react-native-fs', () => ({
     moveFile: jest.fn(),
     unlink: jest.fn(),
 }));
-jest.mock('./artworkHeaders', () => ({ artworkHeadersOf: jest.fn() }));
+jest.mock('./artworkHeaders', () => ({
+    artworkHeadersOf: jest.fn(),
+    artworkOwnerOf: jest.fn(),
+    refreshArtworkHeaders: jest.fn(),
+}));
 
 const fs = RNFS as unknown as {
     downloadFile: jest.Mock;
@@ -31,6 +39,12 @@ const fs = RNFS as unknown as {
 };
 const mockedHeaders = artworkHeadersOf as jest.MockedFunction<
     typeof artworkHeadersOf
+>;
+const mockedRefresh = refreshArtworkHeaders as jest.MockedFunction<
+    typeof refreshArtworkHeaders
+>;
+const mockedOwner = artworkOwnerOf as jest.MockedFunction<
+    typeof artworkOwnerOf
 >;
 
 const NAS_HEADERS = { Cookie: 'music-token=t' };
@@ -48,6 +62,8 @@ beforeEach(() => {
     mockedHeaders.mockImplementation(url =>
         url?.startsWith('http://nas/') ? NAS_HEADERS : undefined,
     );
+    mockedRefresh.mockResolvedValue(undefined);
+    mockedOwner.mockReturnValue(undefined);
     fs.mkdir.mockResolvedValue(undefined);
     fs.exists.mockResolvedValue(false);
     fs.stat.mockResolvedValue({ size: 0 });
@@ -123,6 +139,80 @@ describe('resolveArtworkFile', () => {
             resolveArtworkFile('http://nas/broken.jpg'),
         ).resolves.toMatch(/^file:\/\//);
         expect(fs.downloadFile).toHaveBeenCalledTimes(2);
+    });
+
+    it('401 时向插件刷新请求头并换新头重试成功，旧请求头不再复用', async () => {
+        const freshHeaders = { Cookie: 'music-token=fresh' };
+        mockedHeaders.mockImplementation(url =>
+            url?.startsWith('http://nas/') ? NAS_HEADERS : undefined,
+        );
+        mockedRefresh.mockImplementation(async () => {
+            mockedHeaders.mockImplementation(url =>
+                url?.startsWith('http://nas/') ? freshHeaders : undefined,
+            );
+            return freshHeaders;
+        });
+        fs.downloadFile
+            .mockReturnValueOnce({
+                promise: Promise.resolve({ statusCode: 401, bytesWritten: 0 }),
+            })
+            .mockReturnValueOnce({
+                promise: Promise.resolve({ statusCode: 200, bytesWritten: 512 }),
+            });
+
+        await expect(
+            resolveArtworkFile('http://nas/rotated.jpg'),
+        ).resolves.toMatch(/^file:\/\//);
+        expect(mockedRefresh).toHaveBeenCalledTimes(1);
+        expect(fs.downloadFile).toHaveBeenCalledTimes(2);
+        const first = fs.downloadFile.mock.calls[0][0] as {
+            headers: Record<string, string>;
+        };
+        const second = fs.downloadFile.mock.calls[1][0] as {
+            headers: Record<string, string>;
+        };
+        expect(first.headers).toEqual(NAS_HEADERS);
+        expect(second.headers).toEqual(freshHeaders);
+    });
+
+    it('失败后才补齐条目身份时，旧冷却失效可按新头重试', async () => {
+        fs.downloadFile.mockReturnValue({
+            promise: Promise.resolve({ statusCode: 401, bytesWritten: 0 }),
+        });
+        await expect(
+            resolveArtworkFile('http://nas/late-owner.jpg'),
+        ).resolves.toBeUndefined();
+        expect(fs.downloadFile).toHaveBeenCalledTimes(1);
+        mockedRefresh.mockClear();
+
+        // 身份补齐（如启动回填登记）：下次解析不再被 30s 冷却挡住，并可刷新令牌成功
+        mockedOwner.mockReturnValue({ platform: '飞牛音乐', id: 'late' });
+        mockedRefresh.mockResolvedValue({ Cookie: 'music-token=fresh' });
+        fs.downloadFile
+            .mockReturnValueOnce({
+                promise: Promise.resolve({ statusCode: 401, bytesWritten: 0 }),
+            })
+            .mockReturnValueOnce({
+                promise: Promise.resolve({ statusCode: 200, bytesWritten: 64 }),
+            });
+        await expect(
+            resolveArtworkFile('http://nas/late-owner.jpg'),
+        ).resolves.toMatch(/^file:\/\//);
+        expect(mockedRefresh).toHaveBeenCalledTimes(1);
+        expect(fs.downloadFile).toHaveBeenCalledTimes(3);
+    });
+
+    it('刷新拿不到新头时不重试，进入冷却并清理临时文件', async () => {
+        fs.downloadFile.mockReturnValue({
+            promise: Promise.resolve({ statusCode: 401, bytesWritten: 0 }),
+        });
+
+        await expect(
+            resolveArtworkFile('http://nas/still-401.jpg'),
+        ).resolves.toBeUndefined();
+        expect(mockedRefresh).toHaveBeenCalledTimes(1);
+        expect(fs.downloadFile).toHaveBeenCalledTimes(1);
+        expect(fs.unlink).toHaveBeenCalled();
     });
 
     it('同一 URL 并发只下一次，完成后的结果共享', async () => {

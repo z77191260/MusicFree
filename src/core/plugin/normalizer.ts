@@ -56,8 +56,9 @@ export function normalizeMediaItem<T extends object>(
     if (isRecord(rest.source)) {
         rest.source = normalizeEmbeddedSources(rest.source);
     }
-    // 需鉴权的封面（如飞牛音乐）：登记 URL → 请求头，图片层透明附带
-    rememberArtworkHeaders(rest);
+    // 需鉴权的封面（如飞牛音乐）：登记 URL → 请求头，图片层透明附带；
+    // 身份按 owning 插件盖章后的 platform 记（插件条目未必自带 platform）
+    rememberArtworkHeaders({ ...rest, platform });
     return { ...rest, platform } as T & { platform: string };
 }
 

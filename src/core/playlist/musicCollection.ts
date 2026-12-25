@@ -3,6 +3,7 @@
  * 不可变：变更方法返回新实例，便于调用方在持久化成功后再发布新状态
  * entries 恒为 manual 顺序（持久化用）；addedAt/batchRank 是加入时的不可变事实，供加入时间排序与封面派生
  */
+import { rememberArtworkHeaders } from '@/utils/artworkHeaders';
 import { coerceMusicItem, mediaKey } from '@/utils/media';
 
 import { PlaylistMusicSortMode } from './types';
@@ -54,6 +55,10 @@ export class MusicCollection {
         sortMode: PlaylistMusicSortMode,
     ): MusicCollection {
         const { entries: unique, keys } = dedupeByKey(entries);
+        // 从存储恢复的歌单条目：重新登记需鉴权封面的请求头 / 条目身份（重启后令牌已轮换，靠身份按需换新）
+        for (const entry of unique) {
+            rememberArtworkHeaders(entry.item);
+        }
         return new MusicCollection(unique, sortMode, keys);
     }
 
