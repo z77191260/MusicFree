@@ -2,6 +2,7 @@
  * 插件方法输入/输出规范化表（数据驱动，methods.ts 的归口按此表整形）
  * 只做「规范化」：platform 盖章 / 默认值 / sheet 出站归一 / 结果整形；缓存·重试·mediaMeta·本地歌词一律包在归口外（core/player·lyric·mediaMeta）
  */
+import { rememberArtworkHeaders } from '@/utils/artworkHeaders';
 import { isFiniteNumber, isNonEmptyString, isRecord } from '@/utils/guards';
 import { omitInvalidLoudness } from '@/utils/loudness';
 import { QUALITY_KEYS } from '@/utils/media';
@@ -55,6 +56,8 @@ export function normalizeMediaItem<T extends object>(
     if (isRecord(rest.source)) {
         rest.source = normalizeEmbeddedSources(rest.source);
     }
+    // 需鉴权的封面（如飞牛音乐）：登记 URL → 请求头，图片层透明附带
+    rememberArtworkHeaders(rest);
     return { ...rest, platform } as T & { platform: string };
 }
 

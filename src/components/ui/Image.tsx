@@ -11,6 +11,16 @@ import {
 import { type ImageStyle, type StyleProp } from 'react-native';
 
 import { duration } from '@/design';
+import { artworkHeadersOf } from '@/utils/artworkHeaders';
+
+/** 字符串源：命中已登记的封面请求头时转成 ImageSource（expo-image 原生附带 headers） */
+function resolveSource(source: ImageProps['source']): ImageProps['source'] {
+    if (typeof source !== 'string') {
+        return source;
+    }
+    const headers = artworkHeadersOf(source);
+    return headers ? { uri: source, headers } : source;
+}
 
 interface ImageProps {
     /** 远端 uri 字符串 / require(...) 本地资源 / ImageSource */
@@ -51,7 +61,7 @@ export function Image({
     const label = accessibilityLabel?.trim() || undefined;
     return (
         <ExpoImage
-            source={source}
+            source={resolveSource(source)}
             style={style}
             contentFit={contentFit}
             placeholder={placeholder}

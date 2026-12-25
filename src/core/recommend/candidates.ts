@@ -55,6 +55,7 @@ export function slimMusicItem(item: MusicItem): MusicItem {
         return item;
     }
     const tags = cleanItemTags(clean.tags);
+    const headers = cleanArtworkHeaders(clean.artworkHeaders);
     return {
         platform: clean.platform,
         id: clean.id,
@@ -63,10 +64,28 @@ export function slimMusicItem(item: MusicItem): MusicItem {
         album: typeof clean.album === 'string' ? clean.album : '',
         artwork: typeof clean.artwork === 'string' ? clean.artwork : '',
         duration: typeof clean.duration === 'number' ? clean.duration : 0,
+        ...(headers ? { artworkHeaders: headers } : {}),
         ...(typeof clean.alias === 'string' ? { alias: clean.alias } : {}),
         ...(tags.length > 0 ? { tags } : {}),
         ...(typeof clean.url === 'string' ? { url: clean.url } : {}),
     };
+}
+
+/** 封面请求头：只收字符串值映射，其余丢弃（缓存条目需保持扁平可序列化） */
+function cleanArtworkHeaders(
+    value: unknown,
+): Record<string, string> | undefined {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        return undefined;
+    }
+    const rec = value as Record<string, unknown>;
+    if (
+        Object.keys(rec).length === 0 ||
+        !Object.values(rec).every(v => typeof v === 'string')
+    ) {
+        return undefined;
+    }
+    return rec as Record<string, string>;
 }
 
 /** 有界并发执行，单个失败不影响其它任务 */

@@ -23,6 +23,7 @@ import { sessionLyric } from '@/core/sessionLyric';
 import { sleepTimer } from '@/core/sleepTimer';
 import { t } from '@/i18n';
 import { navigationRef } from '@/infra/navigation';
+import { hydrateArtworkHeaders } from '@/utils/artworkHeaders';
 import { isLocalPlatform } from '@/utils/media';
 
 import { assembleContainer } from '../container';
@@ -125,6 +126,17 @@ export async function bootstrap(): Promise<void> {
         await player.setup();
     } catch {
         // player setup 失败不阻塞启动；会话恢复失败时保持空播放态
+    }
+    try {
+        // 需鉴权的封面（如飞牛音乐）：把持久化条目重新登记请求头，重启后历史 / 收藏 / 队列封面仍可加载
+        hydrateArtworkHeaders([
+            ...history.getHistory(),
+            ...playlist.getFavoriteMusic(),
+            ...(recommend.getSnapshot()?.items ?? []).map(rec => rec.item),
+            ...player.getQueue(),
+        ]);
+    } catch {
+        // 封面请求头登记失败只影响少量封面显示，不阻塞启动
     }
     activateDeepLinkHandling();
     // 音效：原生音效链挂在播放引擎上（player.setup 内建），故放其后；迁移旧均衡器配置 + 把持久选择同步给原生

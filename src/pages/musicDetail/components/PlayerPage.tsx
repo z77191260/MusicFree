@@ -31,6 +31,7 @@ import Svg, {
 
 import { layout, useColors } from '@/design';
 import { useT } from '@/i18n';
+import { artworkHeadersOf } from '@/utils/artworkHeaders';
 import { colord } from '@/utils/color';
 import { mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
@@ -90,6 +91,8 @@ const HeroArtwork = memo(function HeroArtworkBase({
     const height = window.height;
     const uri =
         typeof artwork === 'string' && artwork.trim() ? artwork : undefined;
+    // 需鉴权的封面（如飞牛音乐）：SVG 图与 expo-image 量尺寸都要带请求头，否则图裂 / 量不到比例
+    const headers = uri ? artworkHeadersOf(uri) : undefined;
     // 记住「哪张图量到的比例」：换歌先按正方起步，图加载完再校正
     const [natural, setNatural] = useState<{
         uri: string;
@@ -103,7 +106,7 @@ const HeroArtwork = memo(function HeroArtworkBase({
             return;
         }
         let cancelled = false;
-        ExpoImage.loadAsync(uri)
+        ExpoImage.loadAsync(headers ? { uri, headers } : uri)
             .then(ref => {
                 if (cancelled || !(ref.width > 0) || !(ref.height > 0)) {
                     return;
@@ -121,7 +124,7 @@ const HeroArtwork = memo(function HeroArtworkBase({
         return () => {
             cancelled = true;
         };
-    }, [uri]);
+    }, [uri, headers]);
     const onLoad = useCallback(
         (event: unknown) => {
             const measured = coverAspectRatioFromEvent(event);
@@ -197,7 +200,7 @@ const HeroArtwork = memo(function HeroArtworkBase({
                     y={box.y}
                     width={box.width}
                     height={box.height}
-                    href={uri}
+                    href={headers ? { uri, headers } : uri}
                     preserveAspectRatio="xMidYMid meet"
                     mask={`url(#${maskId})`}
                     onLoad={onLoad}

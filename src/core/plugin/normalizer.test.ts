@@ -1,3 +1,5 @@
+import { artworkHeadersOf } from '@/utils/artworkHeaders';
+
 import { methodNormalizers, normalizeMediaItem } from './normalizer';
 
 import type { RecommendPlaylistTagsResult } from '@/types';
@@ -185,5 +187,27 @@ describe('列表结果的不可信形状', () => {
             id: 'a',
             platform: 'p',
         });
+    });
+});
+
+describe('封面请求头登记', () => {
+    it('normalizeMediaItem 把 artworkHeaders 按封面 URL 登记，供图片层透明附带', () => {
+        const headers = { Cookie: 'music-token=xyz' };
+        const item = normalizeMediaItem(
+            {
+                id: 't1',
+                title: '歌',
+                artwork: 'http://nas/music/api/v1/static/cover?coverId=album_x',
+                artworkHeaders: headers,
+            },
+            '飞牛音乐',
+        );
+        expect(item.platform).toBe('飞牛音乐');
+        expect(item.artworkHeaders).toEqual(headers);
+        expect(
+            artworkHeadersOf(
+                'http://nas/music/api/v1/static/cover?coverId=album_x',
+            ),
+        ).toEqual(headers);
     });
 });

@@ -15,6 +15,8 @@ export interface MediaRef {
  */
 export interface MediaBase extends MediaRef {
     [k: string]: unknown;
+    /** 封面请求头：需要鉴权的图源（如飞牛音乐）由插件随条目返回，图片层按 URL 透明附带 */
+    artworkHeaders?: Record<string, string>;
 }
 
 /**
