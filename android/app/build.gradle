@@ -69,6 +69,15 @@ react {
 def enableReleaseShrinking = true
 
 /**
+ * 可选：覆盖安装包包名（applicationId），默认仍是正式的 com.starisle.music。
+ * 仅用于自用旁路测试包（例如把包名临时换成第三方白名单应用），不影响日常构建与发布。
+ */
+def appIdOverride = (findProperty('starIsleAppId') ?: '').toString().trim()
+if (appIdOverride && !(appIdOverride ==~ /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/)) {
+    throw new GradleException("starIsleAppId 不是合法包名：${appIdOverride}")
+}
+
+/**
  * The preferred build flavor of JavaScriptCore (JSC)
  *
  * For example, to use the international variant, you can use:
@@ -131,7 +140,7 @@ android {
 
     namespace "fun.upup.musicfree"
     defaultConfig {
-        applicationId "com.starisle.music"
+        applicationId appIdOverride ?: "com.starisle.music"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode appVersionCode

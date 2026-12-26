@@ -29,6 +29,11 @@ on:
         required: false
         type: string
         default: all
+      app_id:
+        description: '可选：覆盖安装包包名（applicationId），留空使用正式包名 com.starisle.music'
+        required: false
+        type: string
+        default: ''
   workflow_dispatch:
     inputs:
       build_type:
@@ -47,6 +52,11 @@ on:
         options:
           - all
           - arm64-v8a
+      app_id:
+        description: '可选：覆盖安装包包名（仅自用旁路测试，如 com.tencent.qqmusic；留空为正式包名 com.starisle.music）'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -101,6 +111,7 @@ jobs:
         with:
           build_type: release
           abi: ${{ inputs.abi }}
+          app_id: ${{ inputs.app_id }}
 
       - name: Clean up signing files
         if: always()
@@ -129,3 +140,4 @@ jobs:
         with:
           build_type: debug
           abi: ${{ inputs.abi }}
+          app_id: ${{ inputs.app_id }}

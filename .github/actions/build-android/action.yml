@@ -12,6 +12,10 @@ inputs:
     description: 'true = 只编译原生代码（预热 ccache，不出 APK、不上传）；须配合 build_type release、abi all'
     required: false
     default: 'false'
+  app_id:
+    description: '可选：覆盖安装包包名（applicationId），留空使用正式包名 com.starisle.music'
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -107,6 +111,7 @@ runs:
         BUILD_TYPE: ${{ inputs.build_type }}
         TARGET_ABI: ${{ inputs.abi }}
         NATIVE_ONLY: ${{ inputs.native_only }}
+        APP_ID: ${{ inputs.app_id }}
       run: |
         set -euo pipefail
         if [ "$NATIVE_ONLY" = "true" ]; then
@@ -122,6 +127,9 @@ runs:
         args=("$task" "--no-daemon")
         if [ "$TARGET_ABI" != "all" ]; then
           args+=("-PreactNativeArchitectures=${TARGET_ABI}")
+        fi
+        if [ -n "${APP_ID:-}" ]; then
+          args+=("-PstarIsleAppId=${APP_ID}")
         fi
 
         gradle "${args[@]}"
