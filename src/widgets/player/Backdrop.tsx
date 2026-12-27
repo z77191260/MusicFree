@@ -8,7 +8,8 @@
  * 两侧本来就是同一行像素，模糊后自然融为一体。
  *
  * 模糊半径直接烘进图片（expo-image blurRadius，静态、双端一致）；所有图块先叠在
- * 同一层里、最后整体按 artOpacity 半透压到近黑底上，相邻图块重叠 1px 不会叠出暗边。
+ * 同一层里、最后整体按 artOpacity 半透压到近黑底上。图块之间不重叠、边界对齐整像素：
+ * 模糊图边缘本身带半透明羽化，留 1px 重叠会叠出一条贯穿全屏的亮线（竖屏横向、横屏竖向都有）。
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { memo, useCallback, useState } from 'react';
@@ -28,8 +29,6 @@ const BACKDROP_BLUR = 32;
 // 合成参数与主题派生共用一组（见 design 的 coverBackdrop）：那边要按同一组数
 // 算出「这一页实际的底色」才能派生出在它上面够看的强调色
 const VEIL_LOCATIONS = coverBackdrop.scrimLocations;
-// 相邻图块互相压 1px，避免取整后露出发丝缝；压在中心图下面，不会双份变亮
-const TILE_OVERLAP = 1;
 
 interface BackdropProps {
     /** 当前曲封面 uri，作模糊氛围底 */
@@ -98,14 +97,20 @@ export const Backdrop = memo(function BackdropBase({
         [uri],
     );
 
-    const box =
+    // 外接矩形取整到整像素：图块边界与物理像素对齐，相邻块不重叠时也不会漏出亚像素缝
+    const rawBox =
         uri != null
             ? containCoverRect(width, height, ratio)
             : { x: 0, y: 0, width: 0, height: 0 };
-    const topGap = box.y;
-    const bottomGap = height - box.y - box.height;
-    const leftGap = box.x;
-    const rightGap = width - box.x - box.width;
+    const boxX = Math.round(rawBox.x);
+    const boxY = Math.round(rawBox.y);
+    const boxW = Math.max(0, Math.round(rawBox.width));
+    const boxH = Math.max(0, Math.round(rawBox.height));
+    const box = { x: boxX, y: boxY, width: boxW, height: boxH };
+    const topGap = boxY;
+    const bottomGap = Math.max(0, Math.round(height) - boxY - boxH);
+    const leftGap = boxX;
+    const rightGap = Math.max(0, Math.round(width) - boxX - boxW);
     // 浮点误差下也可能算出 0.x，别为这点宽度铺图块
     const hasBox = uri != null && box.width > 0 && box.height > 0;
 
@@ -127,7 +132,7 @@ export const Backdrop = memo(function BackdropBase({
                                     left: box.x,
                                     top: 0,
                                     width: box.width,
-                                    height: topGap + TILE_OVERLAP,
+                                    height: topGap,
                                 },
                             ]}
                         >
@@ -137,7 +142,7 @@ export const Backdrop = memo(function BackdropBase({
                                     styles.tile,
                                     {
                                         left: 0,
-                                        top: topGap + TILE_OVERLAP - box.height,
+                                        top: topGap - box.height,
                                         width: box.width,
                                         height: box.height,
                                         transform: [{ scaleY: -1 }],
@@ -156,9 +161,9 @@ export const Backdrop = memo(function BackdropBase({
                                 styles.clip,
                                 {
                                     left: box.x,
-                                    top: box.y + box.height - TILE_OVERLAP,
+                                    top: box.y + box.height,
                                     width: box.width,
-                                    height: bottomGap + TILE_OVERLAP,
+                                    height: bottomGap,
                                 },
                             ]}
                         >
@@ -188,7 +193,7 @@ export const Backdrop = memo(function BackdropBase({
                                 {
                                     left: 0,
                                     top: box.y,
-                                    width: leftGap + TILE_OVERLAP,
+                                    width: leftGap,
                                     height: box.height,
                                 },
                             ]}
@@ -198,7 +203,7 @@ export const Backdrop = memo(function BackdropBase({
                                 style={[
                                     styles.tile,
                                     {
-                                        left: leftGap + TILE_OVERLAP - box.width,
+                                        left: leftGap - box.width,
                                         top: 0,
                                         width: box.width,
                                         height: box.height,
@@ -217,9 +222,9 @@ export const Backdrop = memo(function BackdropBase({
                             style={[
                                 styles.clip,
                                 {
-                                    left: box.x + box.width - TILE_OVERLAP,
+                                    left: box.x + box.width,
                                     top: box.y,
-                                    width: rightGap + TILE_OVERLAP,
+                                    width: rightGap,
                                     height: box.height,
                                 },
                             ]}
@@ -242,7 +247,7 @@ export const Backdrop = memo(function BackdropBase({
                             />
                         </View>
                     ) : null}
-                    {/* 中心：与前景封面同一矩形、同一比例；放最后盖住 1px 重叠 */}
+                    {/* 中心：与前景封面同一矩形、同一比例 */}
                     <Image
                         source={uri}
                         style={[
