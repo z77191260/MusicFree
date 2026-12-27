@@ -14,6 +14,8 @@ import {
     type RemoteAction,
     type SetupOptions,
 } from '@/native/audioEngine';
+import { cachedArtworkUri, resolveArtworkFile } from '@/utils/artworkCache';
+import { artworkHeadersOf } from '@/utils/artworkHeaders';
 import { isLocalPlatform, isSameMediaRef, mediaKey } from '@/utils/media';
 
 import { nativeDisplayFields } from './nativeDisplay';
@@ -272,6 +274,7 @@ export class SlotController {
                     this.#intent = 'stopped';
                     throw e;
                 }
+                this.#syncNativeArtwork(rebuilt);
                 return;
             }
             await audioEngine.play();
@@ -415,10 +418,55 @@ export class SlotController {
             // 原地更新展示字段、保 Slot 对象引用：错误恢复 / 自动跳歌按引用比较判 occurrence，替换对象会误判 stale
             // 不动 duration：时长归引擎实测（onProgress），不由 getMusicInfo 覆盖，避免双源漂移
             const { title, artist, album, artwork } = nativeDisplayFields(item);
-            cur.audioItem = { ...cur.audioItem, title, artist, album, artwork };
+            // 需鉴权封面若 JS 侧已有本地缓存，直接给原生 file://（原生 BitmapLoader 不会带请求头）
+            const nativeArtwork = cachedArtworkUri(artwork) ?? artwork;
+            cur.audioItem = {
+                ...cur.audioItem,
+                title,
+                artist,
+                album,
+                artwork: nativeArtwork,
+            };
             cur.item = item;
             await audioEngine.updateMeta(cur.audioItem);
+            this.#syncNativeArtwork(cur);
         });
+    }
+
+    /**
+     * 需鉴权封面（飞牛音乐等 NAS 图源，条目上带 artworkHeaders）的原生显示：
+     * 原生 Media3 的 BitmapLoader 不会带这些请求头，直接拉 URL 会 401 → 通知栏 / 锁屏 / 桌面小组件落到占位图。
+     * 改由 JS 侧 artworkCache（RNFS 带请求头下载并缓存）取 file://，再 updateMeta 把本地文件换给原生。
+     * 不换槽 / 不动文字字段；下载期间切了歌则按 slotId 丢弃，不对新曲误用旧封面。
+     */
+    #syncNativeArtwork(slot: Slot): void {
+        const url = slot.item.artwork;
+        if (!url || !artworkHeadersOf(url)) {
+            return;
+        }
+        const slotId = slot.slotId;
+        const apply = (uri: string | undefined): void => {
+            if (!uri) {
+                return;
+            }
+            this.#reconcile(async () => {
+                const cur = this.#current;
+                if (!cur || cur.slotId !== slotId || cur.item.artwork !== url) {
+                    return;
+                }
+                if (cur.audioItem.artwork === uri) {
+                    return;
+                }
+                cur.audioItem = { ...cur.audioItem, artwork: uri };
+                await audioEngine.updateMeta(cur.audioItem);
+            });
+        };
+        const cached = cachedArtworkUri(url);
+        if (cached) {
+            apply(cached);
+            return;
+        }
+        resolveArtworkFile(url).then(apply).catch(() => undefined);
     }
 
     // —— 引擎事件 ——
@@ -601,6 +649,7 @@ export class SlotController {
             }
             throw e;
         }
+        this.#syncNativeArtwork(rebuilt);
     }
 
     #onStateChange = (state: PlaybackState): void => {
@@ -709,6 +758,7 @@ export class SlotController {
             return { status: 'failed' };
         }
         this.#hooks.onCurrentChange(item);
+        this.#syncNativeArtwork(current);
         return { status: 'loaded', slotId: current.slotId };
     }
 
@@ -749,6 +799,7 @@ export class SlotController {
         this.#next = this.#nextSlotFor(current.item);
         // native 已晋升，current 是既成事实；补 next 失败只退化为曲尾重载，不能阻断 current 发布
         this.#hooks.onCurrentChange(current.item);
+        this.#syncNativeArtwork(current);
         await audioEngine.setNext(this.#nextForNative()).catch(() => undefined);
         // 晋升项源失败时由原生补发 onError(current)，统一交给 #recoverCurrent 恢复，不在此主动路由
     }
@@ -808,6 +859,7 @@ export class SlotController {
             return;
         }
         this.#hooks.onCurrentChange(promoted.item);
+        this.#syncNativeArtwork(promoted);
     }
 
     /** 当前曲失败恢复：按错误码最多重解析一次，开了换源再走一次相似歌，否则读策略停 / 跳 */
@@ -1115,6 +1167,10 @@ export class SlotController {
                 streamType: this.#cache.getStreamType(cacheKey),
                 // 类型不对的展示字段会让原生拒掉整次下发，只给合法的（#746）
                 ...nativeDisplayFields(item),
+                // 需鉴权封面已有本地缓存时直接就喂 file://（避免原生先拿 URL 401 闪一帧占位）
+                ...(cachedArtworkUri(item.artwork)
+                    ? { artwork: cachedArtworkUri(item.artwork) }
+                    : {}),
                 // 本地歌的内嵌封面走本地插件那条 TagLib 链路，原生不必再解一份落缓存
                 extractEmbeddedArtwork: !isLocalPlatform(item.platform),
             },
