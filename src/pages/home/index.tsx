@@ -26,8 +26,10 @@ import { showTextPromptPanel } from '@/widgets/overlays/TextPromptPanel';
 
 import { HomeBottomInset } from './components/HomeBottomInset';
 import { HomeEntries } from './components/HomeEntries';
+import { HomeWide } from './components/HomeWide';
 import { PlaylistTabs, type PlaylistTab } from './components/PlaylistTabs';
 import { SearchEntry } from './components/SearchEntry';
+import { isWideHomeLayout } from './lib/wideHome';
 
 import type { LocalPlaylist, StarredPlaylist } from '@/core/playlist';
 
@@ -54,6 +56,7 @@ type PlaylistRowItem =
  * 首页是资料库页而非内容流：header 只有入口与 Tab，不订阅任何会变的数据，高度稳定
  * 宽屏下 header 与行都限宽 listContentMaxWidth 居中（同 MediaList），手机上不多包一层；
  * 矮窗（手机横屏）也不包——网格铺满 780dp 后四张入口卡由 2 × 2 收成一行，直接省下一整行
+ * 横屏宽屏（平板横屏 / 车机横屏）改成两栏（HomeWide）：入口区搬到左栏，右栏是 Tabs + 歌单列表
  * 抽屉在 app/navigation/HomeDrawer 外包（仅 Home 有抽屉）
  */
 export default function HomeScreen({ library = false }: { library?: boolean }) {
@@ -64,10 +67,15 @@ export default function HomeScreen({ library = false }: { library?: boolean }) {
     const local = useLocalPlaylists();
     const starred = useStarredPlaylists();
     const { width, height } = useWindowDimensions();
+    // 横屏宽屏（平板横屏 / 车机横屏）：两栏结构，入口区与歌单并列（见 components/HomeWide）
+    const wide = isWideHomeLayout(width, height);
     // 只在真的过宽时才包一层：手机上恒等于原来的结构。
-    // 矮窗（手机横屏）例外——那里宽度是唯一的余量，限宽换来的留白反而让入口网格多占一行
+    // 矮窗（手机横屏）例外——那里宽度是唯一的余量，限宽换来的留白反而让入口网格多占一行；
+    // 宽屏两栏下也不限宽——右栏本就吃满余宽，限宽只会让歌单行缩到中间、和满幅的 Tabs 错位
     const constrain =
-        width > layout.listContentMaxWidth && !isCompactHeight(height);
+        !wide &&
+        width > layout.listContentMaxWidth &&
+        !isCompactHeight(height);
 
     // 不 memo：行只携带 core 对象与导航回调，文案由行组件各自经 useT 订阅、切语言自行重渲；
     // 本页自身也订阅 useT，故 tab / 歌单 / 语言变化时重渲，就地映射即按需重算
@@ -139,6 +147,41 @@ export default function HomeScreen({ library = false }: { library?: boolean }) {
         <PlaylistTabs tab={tab} onTab={setTab} onCreate={createPlaylist} />
     );
 
+    // 宽屏两栏：入口区搬到左栏（HomeWide），右栏 FlashList 的 header 只剩歌单 Tabs
+    const list = (
+        <FlashList
+            data={rows}
+            keyExtractor={row => row.key}
+            // 两类行结构不同，分池回收避免切 tab 时复用到不匹配的行
+            getItemType={row => row.kind}
+            renderItem={renderItem}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.content}
+            ListHeaderComponent={
+                wide ? (
+                    tabs
+                ) : (
+                    <View style={styles.header}>
+                        <HomeEntries />
+                        {constrain ? (
+                            <View style={styles.constrained}>{tabs}</View>
+                        ) : (
+                            tabs
+                        )}
+                    </View>
+                )
+            }
+            ListEmptyComponent={
+                <ContentUnavailable
+                    icon="list-music"
+                    title={t('home.playlists.empty')}
+                    style={styles.empty}
+                />
+            }
+            ListFooterComponent={<HomeBottomInset />}
+        />
+    );
+
     return (
         <Screen edges={[]}>
             <AppBar
@@ -153,40 +196,25 @@ export default function HomeScreen({ library = false }: { library?: boolean }) {
                           }
                 }
                 center={
-                    <SearchEntry
-                        onPress={() => navigation.navigate('SearchPage')}
-                    />
+                    // 宽屏下搜索 pill 不跟着 AppBar 拉满整行（那会是一条横贯 900dp 的长条）
+                    wide ? (
+                        <View style={styles.searchWrap}>
+                            <SearchEntry
+                                onPress={() => navigation.navigate('SearchPage')}
+                            />
+                        </View>
+                    ) : (
+                        <SearchEntry
+                            onPress={() => navigation.navigate('SearchPage')}
+                        />
+                    )
                 }
             />
-            <View style={styles.list}>
-                <FlashList
-                    data={rows}
-                    keyExtractor={row => row.key}
-                    // 两类行结构不同，分池回收避免切 tab 时复用到不匹配的行
-                    getItemType={row => row.kind}
-                    renderItem={renderItem}
-                    showsVerticalScrollIndicator={false}
-                    contentContainerStyle={styles.content}
-                    ListHeaderComponent={
-                        <View style={styles.header}>
-                            <HomeEntries />
-                            {constrain ? (
-                                <View style={styles.constrained}>{tabs}</View>
-                            ) : (
-                                tabs
-                            )}
-                        </View>
-                    }
-                    ListEmptyComponent={
-                        <ContentUnavailable
-                            icon="list-music"
-                            title={t('home.playlists.empty')}
-                            style={styles.empty}
-                        />
-                    }
-                    ListFooterComponent={<HomeBottomInset />}
-                />
-            </View>
+            {wide ? (
+                <HomeWide>{list}</HomeWide>
+            ) : (
+                <View style={styles.list}>{list}</View>
+            )}
             <MusicBar />
         </Screen>
     );
@@ -209,6 +237,11 @@ const styles = StyleSheet.create({
         width: '100%',
         maxWidth: layout.listContentMaxWidth,
         alignSelf: 'center',
+    },
+    /** 宽屏下 AppBar 中间搜索 pill 的封顶宽（dp）：不跟着 AppBar 横贯整行 */
+    searchWrap: {
+        flex: 1,
+        maxWidth: 520,
     },
     empty: {
         paddingVertical: space['3xl'],

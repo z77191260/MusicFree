@@ -41,6 +41,7 @@ import { KeepScreenAwake } from '@/widgets/player/KeepScreenAwake';
 import { appendNextFeedBatch } from '../hooks/useQueueAutoExtend';
 import { PLAYER_COMPACT_NAV_HEIGHT, PLAYER_NAV_HEIGHT } from '../lib/layout';
 import { type NowPlayingMode } from '../lib/mode';
+import { isWidePlayerLayout } from '../lib/wideLayout';
 
 import { PlayerPage } from './PlayerPage';
 import { PlayerTopBar } from './PlayerTopBar';
@@ -84,11 +85,13 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
     const t = useT();
     const navigation = useNavigation();
     const insets = useSafeAreaInsets();
-    const { height } = useWindowDimensions();
+    const { width, height } = useWindowDimensions();
     const queue = useQueue();
     const current = useCurrentMusic();
     const { snapshot, loading } = useRecommendations({ autoRefresh: home });
     const compact = height < COMPACT_HEIGHT;
+    // 横屏宽屏（平板横屏 / 车机横屏）：覆盖层改走两栏宽屏播放页
+    const wide = isWidePlayerLayout(width, height);
     const navHeight = compact ? PLAYER_COMPACT_NAV_HEIGHT : PLAYER_NAV_HEIGHT;
 
     const recItems = useMemo(
@@ -365,6 +368,7 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
                 topInset={topInset}
                 bottomInset={bottomInset}
                 compact={compact}
+                wide={wide}
                 innerRef={innerRef}
                 onInnerPageSelected={onInnerPageSelected}
                 onToggleMode={toggleMode}
@@ -389,8 +393,9 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
                 orientation="vertical"
                 initialPage={safeIndex}
                 overScrollMode="never"
-                // 歌词页单独关掉竖向切歌：上下滑只滚动歌词，左右滑回封面页才恢复切歌
-                scrollEnabled={mode === 'cover'}
+                // 歌词页单独关掉竖向切歌：上下滑只滚动歌词，左右滑回封面页才恢复切歌；
+                // 宽屏歌词常驻右栏，同理关闭竖向切歌手势（切歌用左栏上一首 / 下一首）
+                scrollEnabled={!wide && mode === 'cover'}
                 onPageSelected={onPageSelected}
             >
                 {pages}

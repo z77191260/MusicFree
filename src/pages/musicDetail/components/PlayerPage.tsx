@@ -50,6 +50,7 @@ import { LyricToggles } from './LyricToggles';
 import { LyricView } from './LyricView';
 import { NowPlayingHead } from './NowPlayingHead';
 import { PlayerDock } from './PlayerDock';
+import { PlayerWide } from './PlayerWide';
 
 import type { Recommendation } from '@/core/recommend';
 import type { PlainKey } from '@/i18n';
@@ -233,6 +234,8 @@ interface PlayerPageProps {
     bottomInset: number;
     /** 矮窗口（横屏 / 分屏）：收起顶部歌词区，避免压住封面与底部信息 */
     compact: boolean;
+    /** 横屏宽屏（平板横屏 / 车机横屏）：左封面与控件、右歌词卡两栏并排 */
+    wide: boolean;
     innerRef: RefObject<PagerView | null>;
     onInnerPageSelected: (e: PagerViewOnPageSelectedEvent) => void;
     onToggleMode: () => void;
@@ -252,6 +255,7 @@ export const PlayerPage = memo(function PlayerPageBase({
     topInset,
     bottomInset,
     compact,
+    wide,
     innerRef,
     onInnerPageSelected,
     onToggleMode,
@@ -262,21 +266,6 @@ export const PlayerPage = memo(function PlayerPageBase({
     const key = mediaKey(item);
     const title = firstNonBlank(item.title) ?? t('media.unknownTitle');
     const artist = firstNonBlank(item.artist);
-
-    if (!active) {
-        // 无限流里远处页会越堆越多：只有相邻页铺封面占位，其余页留空壳（底色由外层 Screen 的 coverVeil 兜住）
-        if (!neighbor) {
-            return <View style={styles.pageRoot} />;
-        }
-        return (
-            <View style={styles.pageRoot}>
-                <Backdrop artwork={item.artwork} veil={false} />
-                <HeroArtwork artwork={item.artwork} />
-                <BackdropVeil />
-            </View>
-        );
-    }
-
     const reason = rec ? rec : undefined;
     const anchor = reason ? firstNonBlank(reason.anchor) : undefined;
     const reasonText = reason
@@ -287,6 +276,46 @@ export const PlayerPage = memo(function PlayerPageBase({
             ? t('recommendForYou.reason.anchor', { title: anchor })
             : t(REASON_KEYS[reason.reason])
         : undefined;
+
+    if (!active) {
+        // 无限流里远处页会越堆越多：只有相邻页铺封面占位，其余页留空壳（底色由外层 Screen 的 coverVeil 兜住）
+        if (!neighbor) {
+            return <View style={styles.pageRoot} />;
+        }
+        // 横屏宽屏只有氛围底，没有铺满全屏的羽化封面（封面改由左栏卡片承载）
+        if (wide) {
+            return (
+                <View style={styles.pageRoot}>
+                    <Backdrop artwork={item.artwork} />
+                </View>
+            );
+        }
+        return (
+            <View style={styles.pageRoot}>
+                <Backdrop artwork={item.artwork} veil={false} />
+                <HeroArtwork artwork={item.artwork} />
+                <BackdropVeil />
+            </View>
+        );
+    }
+
+    // 横屏宽屏：左栏封面 + 信息 + 控件，右栏歌词卡；上下切歌由外层 PagerView 关闭手势（歌词可滚动）
+    if (wide) {
+        return (
+            <View style={styles.pageRoot}>
+                <Backdrop artwork={item.artwork} />
+                <PlayerWide
+                    artwork={item.artwork}
+                    title={title}
+                    artist={artist}
+                    reasonText={reasonText}
+                    topInset={topInset}
+                    bottomInset={bottomInset}
+                    extraItems={extraItems}
+                />
+            </View>
+        );
+    }
 
     return (
         <View style={styles.pageRoot}>

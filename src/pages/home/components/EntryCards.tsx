@@ -1,17 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon } from '@/components/ui/Icon';
-import { Text } from '@/components/ui/Text';
-import {
-    borderWidth,
-    layout,
-    opacity,
-    radius,
-    space,
-    useColors,
-} from '@/design';
+import { layout, space } from '@/design';
 import { useCompactHeight } from '@/hooks/useCompactHeight';
 
 import {
@@ -21,21 +12,10 @@ import {
     type EntryGridMeasurement,
 } from '../lib/entryGrid';
 
-import type { IconName } from '@/components/ui/icons.generated';
+import { EntryTile, type EntryCardItem } from './EntryTile';
 
-/** 一张入口卡：稳定 key + 已翻译文案 + 图标 + 导航动作 */
-export interface EntryCardItem {
-    key: string;
-    label: string;
-    icon: IconName;
-    a11yLabel: string;
-    onPress: () => void;
-}
+export type { EntryCardItem } from './EntryTile';
 
-/** 卡高（dp）：≥ 44 触达；图标底 40 上下各留 8 */
-const CARD_HEIGHT = 56;
-/** 图标底边长（dp）：与列表行 44 缩略图同一视觉列，比它略小以示「入口」而非「内容」 */
-const ICON_WELL = 40;
 /** 卡间距（dp） */
 const GAP = space.md;
 
@@ -69,9 +49,9 @@ interface EntryCardsProps {
  * worksPaneWidth）都还是不会失效的粘性实测，旋转那一帧会用旧宽渲一次；
  * 它们不在本次范围内，别照着它们抄。
  * 定宽而非 flex 撑满：末行孤卡保持与同伴等宽，半行是网格的诚实状态。
+ * 横屏宽屏（车机 / 平板横屏）不走本组件：入口区整体搬进左栏，见 HomeWide
  */
 export function EntryCards({ items, featured }: EntryCardsProps) {
-    const colors = useColors();
     const { width: windowWidth } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const isCompact = useCompactHeight();
@@ -103,42 +83,7 @@ export function EntryCards({ items, featured }: EntryCardsProps) {
         >
             {featured}
             {items.map(item => (
-                <Pressable
-                    key={item.key}
-                    onPress={item.onPress}
-                    accessibilityRole="button"
-                    accessibilityLabel={item.a11yLabel}
-                    style={({ pressed }) => [
-                        styles.card,
-                        {
-                            width: cardWidth,
-                            backgroundColor: colors.surface,
-                            borderColor: colors.border,
-                            opacity: pressed ? opacity.pressed : 1,
-                        },
-                    ]}
-                >
-                    <View
-                        style={[
-                            styles.iconWell,
-                            { backgroundColor: colors.primarySoft },
-                        ]}
-                    >
-                        <Icon
-                            name={item.icon}
-                            size="md"
-                            color="onPrimarySoft"
-                        />
-                    </View>
-                    <Text
-                        size="md"
-                        weight="medium"
-                        numberOfLines={1}
-                        style={styles.label}
-                    >
-                        {item.label}
-                    </Text>
-                </Pressable>
+                <EntryTile key={item.key} item={item} width={cardWidth} />
             ))}
         </View>
     );
@@ -148,23 +93,4 @@ const styles = StyleSheet.create({
     grid: { ...GRID_BASE, maxWidth: layout.listContentMaxWidth },
     /** 矮窗档：不限宽，让 gridColumnsFor 自然加列 */
     gridCompact: GRID_BASE,
-    card: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.md,
-        height: CARD_HEIGHT,
-        paddingHorizontal: space.sm,
-        borderRadius: radius.md,
-        borderWidth: borderWidth.hairline,
-    },
-    iconWell: {
-        width: ICON_WELL,
-        height: ICON_WELL,
-        borderRadius: radius.md,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    label: {
-        flex: 1,
-    },
 });
