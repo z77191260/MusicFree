@@ -34,6 +34,16 @@ on:
         required: false
         type: string
         default: ''
+      version_name:
+        description: '可选：覆盖 versionName，留空使用 package.json 版本号'
+        required: false
+        type: string
+        default: ''
+      version_code:
+        description: '可选：覆盖 versionCode（正整数），留空按 package.json 推导'
+        required: false
+        type: string
+        default: ''
   workflow_dispatch:
     inputs:
       build_type:
@@ -54,6 +64,16 @@ on:
           - arm64-v8a
       app_id:
         description: '可选：覆盖安装包包名（仅自用旁路测试，如 com.tencent.qqmusic；留空为正式包名 com.starisle.music）'
+        required: false
+        type: string
+        default: ''
+      version_name:
+        description: '可选：覆盖 versionName（仅自用旁路测试）'
+        required: false
+        type: string
+        default: ''
+      version_code:
+        description: '可选：覆盖 versionCode（正整数，仅自用旁路测试）'
         required: false
         type: string
         default: ''
@@ -112,6 +132,8 @@ jobs:
           build_type: release
           abi: ${{ inputs.abi }}
           app_id: ${{ inputs.app_id }}
+          version_name: ${{ inputs.version_name }}
+          version_code: ${{ inputs.version_code }}
 
       - name: Clean up signing files
         if: always()
@@ -141,3 +163,5 @@ jobs:
           build_type: debug
           abi: ${{ inputs.abi }}
           app_id: ${{ inputs.app_id }}
+          version_name: ${{ inputs.version_name }}
+          version_code: ${{ inputs.version_code }}

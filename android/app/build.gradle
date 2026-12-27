@@ -126,6 +126,23 @@ static def versionCodeOf(String version) {
 def appVersion = getVersion()
 def appVersionCode = versionCodeOf(appVersion)
 
+/**
+ * 可选：覆盖 versionName / versionCode，仅用于自用旁路测试包；默认仍取 package.json。
+ */
+def versionNameOverride = (findProperty('starIsleVersionName') ?: '').toString().trim()
+def versionCodeOverride = (findProperty('starIsleVersionCode') ?: '').toString().trim()
+def effectiveVersionCode = appVersionCode
+if (versionCodeOverride) {
+    try {
+        effectiveVersionCode = Integer.parseInt(versionCodeOverride)
+    } catch (NumberFormatException ignored) {
+        throw new GradleException("starIsleVersionCode 必须是正整数：${versionCodeOverride}")
+    }
+    if (effectiveVersionCode <= 0) {
+        throw new GradleException("starIsleVersionCode 必须是正整数：${versionCodeOverride}")
+    }
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -143,8 +160,8 @@ android {
         applicationId appIdOverride ?: "com.starisle.music"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode appVersionCode
-        versionName appVersion
+        versionCode effectiveVersionCode
+        versionName versionNameOverride ?: appVersion
     }
     signingConfigs {
         debug {

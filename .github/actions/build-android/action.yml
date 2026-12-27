@@ -16,6 +16,14 @@ inputs:
     description: '可选：覆盖安装包包名（applicationId），留空使用正式包名 com.starisle.music'
     required: false
     default: ''
+  version_name:
+    description: '可选：覆盖 versionName，留空使用 package.json 的版本号'
+    required: false
+    default: ''
+  version_code:
+    description: '可选：覆盖 versionCode（正整数），留空按 package.json 自动推导'
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -112,6 +120,8 @@ runs:
         TARGET_ABI: ${{ inputs.abi }}
         NATIVE_ONLY: ${{ inputs.native_only }}
         APP_ID: ${{ inputs.app_id }}
+        VERSION_NAME: ${{ inputs.version_name }}
+        VERSION_CODE: ${{ inputs.version_code }}
       run: |
         set -euo pipefail
         if [ "$NATIVE_ONLY" = "true" ]; then
@@ -130,6 +140,12 @@ runs:
         fi
         if [ -n "${APP_ID:-}" ]; then
           args+=("-PstarIsleAppId=${APP_ID}")
+        fi
+        if [ -n "${VERSION_NAME:-}" ]; then
+          args+=("-PstarIsleVersionName=${VERSION_NAME}")
+        fi
+        if [ -n "${VERSION_CODE:-}" ]; then
+          args+=("-PstarIsleVersionCode=${VERSION_CODE}")
         fi
 
         gradle "${args[@]}"
