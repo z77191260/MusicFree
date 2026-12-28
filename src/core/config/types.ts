@@ -92,6 +92,10 @@ export interface ConfigSchema {
     'lyric.showTranslation': boolean;
     /** 显示音译（歌词画布的原文上方）；由歌词页的「音译」开关写入 */
     'lyric.showRomanization': boolean;
+    /** 歌词普通文字颜色（#RRGGBB / #RRGGBBAA）；空串 = 跟随主题（coverTextSecondary）。播放页与歌词页共用 */
+    'lyric.textColor': string;
+    /** 歌词当前高亮行颜色；空串 = 跟随主题主色（coverAccent）。播放页与歌词页共用 */
+    'lyric.activeColor': string;
 
     // —— 悬浮歌词（Android 悬浮窗）——
     // 两种形态互斥单选：桌面歌词卡（可交互）与状态栏条（纯展示）
@@ -238,6 +242,8 @@ export const configDefaults: Partial<ConfigSchema> = {
     'lyric.fontSize': 'standard',
     'lyric.showTranslation': false,
     'lyric.showRomanization': false,
+    'lyric.textColor': '',
+    'lyric.activeColor': '',
     'floatingLyric.enabled': false,
     'floatingLyric.mode': 'desktop',
     'floatingLyric.textColor': '#FFFFFF',
@@ -347,6 +353,8 @@ export const configRules = {
     'lyric.fontSize': oneOf('small', 'standard', 'large', 'xlarge'),
     'lyric.showTranslation': isBoolean,
     'lyric.showRomanization': isBoolean,
+    'lyric.textColor': stringMatching(/^(#[0-9a-f]{6}([0-9a-f]{2})?)?$/i),
+    'lyric.activeColor': stringMatching(/^(#[0-9a-f]{6}([0-9a-f]{2})?)?$/i),
     'floatingLyric.enabled': isBoolean,
     'floatingLyric.mode': oneOf('desktop', 'statusBar'),
     'floatingLyric.textColor': stringMatching(/^#[0-9a-f]{6}([0-9a-f]{2})?$/i),

@@ -11,10 +11,10 @@ import type { SharedValue } from 'react-native-reanimated';
 
 // 样式与派生值在渲染时同步求一次：足够核对「某一时刻该是什么颜色」
 jest.mock('react-native-reanimated', () => {
-    const { Text } = jest.requireActual('react-native');
+    const { Text, View } = jest.requireActual('react-native');
     return {
         __esModule: true,
-        default: { Text },
+        default: { Text, View },
         useSharedValue: (value: unknown) => ({ value }),
         useDerivedValue: (compute: () => unknown) => ({ value: compute() }),
         useAnimatedStyle: (compute: () => unknown) => compute(),
@@ -303,6 +303,60 @@ describe('ClockedLyricLine', () => {
             />,
         );
         expect(tree.children).toEqual(['星の海']);
+    });
+
+    it('合成逐字片段（segments）：没有 textSegments 也按片段逐字，拼回原文', () => {
+        const plain: LyricLine = { time: 10, end: 14, text: '你好' };
+        const synthetic = [
+            { time: 10, end: 12, text: '你' },
+            { time: 12, end: 14, text: '好' },
+        ];
+        const tree = render(
+            <ClockedLyricLine
+                {...clocked}
+                line={plain}
+                segments={synthetic}
+                clock={clockAt(12)}
+            />,
+        );
+        expect(textOf(tree)).toBe('你好');
+        expect(spansOf(tree)).toEqual([
+            ['你', ACTIVE],
+            ['好', DIM],
+        ]);
+    });
+
+    it('有文字且带间奏：外面包一层 View，行下方多出呼吸点但不改行高', () => {
+        const plain: LyricLine = { time: 10, end: 14, text: '星の海' };
+        const tree = render(
+            <ClockedLyricLine
+                {...clocked}
+                line={plain}
+                karaoke={false}
+                interlude={{ start: 14, end: 20 }}
+                clock={clockAt(15)}
+            />,
+        );
+        expect(textOf(tree)).toBe('星の海');
+        // 根是包裹层 View，第一子节点是文字，第二子节点是绝对定位的呼吸点层
+        expect(tree.children).toHaveLength(2);
+    });
+
+    it('空行间奏：整行高度定死成一行文字，内容为呼吸点而非文字', () => {
+        const blank: LyricLine = { time: 10, text: '' };
+        const tree = render(
+            <ClockedLyricLine
+                {...clocked}
+                line={blank}
+                karaoke={false}
+                liveEnd={16}
+                textEnd={16}
+                interlude={{ start: 10, end: 16 }}
+                clock={clockAt(12)}
+            />,
+        );
+        expect(textOf(tree)).toBe('');
+        expect(JSON.stringify(tree.props.style)).toContain('"height":48');
     });
 
     it('渲染途中抛错：退回整行渲染，不白屏', () => {

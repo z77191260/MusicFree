@@ -1,5 +1,5 @@
 /**
- * 歌词模式工具行：时间偏移、字体大小、搜索歌词、桌面歌词（Android）、更多
+ * 歌词模式工具行：时间偏移、字体大小、歌词颜色、搜索歌词、桌面歌词（Android）、更多
  * 「翻译」「音译」两个开关不在这一行：它们叠在歌词画布右下角（见 LyricToggles）
  * 桌面歌词点按开关（含权限引导）、长按开设置；更多展开溢出菜单（复制歌词、编辑歌词、恢复默认歌词、桌面歌词设置）
  */
@@ -12,6 +12,7 @@ import { layout, space } from '@/design';
 import { useT } from '@/i18n';
 import { os } from '@/infra/device';
 import { showActionSheetPanel } from '@/widgets/overlays/ActionSheetPanel';
+import { showLyricColorPanel } from '@/widgets/overlays/LyricColorPanel';
 import { showLyricFontSizePanel } from '@/widgets/overlays/LyricFontSizePanel';
 import { showLyricOffsetPanel } from '@/widgets/overlays/LyricOffsetPanel';
 import { showLyricSearchPanel } from '@/widgets/overlays/LyricSearchPanel';
@@ -46,6 +47,9 @@ export const LyricTools = memo(function LyricToolsBase() {
     const openFontSize = useCallback(() => {
         showLyricFontSizePanel();
     }, []);
+    const openColor = useCallback(() => {
+        showLyricColorPanel();
+    }, []);
     return (
         <View style={styles.row}>
             <ToolButton
@@ -60,6 +64,12 @@ export const LyricTools = memo(function LyricToolsBase() {
                 label={t('musicDetail.lyricTools.fontSize')}
                 accessibilityLabel={t('musicDetail.lyricTools.fontSize')}
                 onPress={openFontSize}
+            />
+            <ToolButton
+                icon="palette"
+                label={t('musicDetail.lyricTools.color')}
+                accessibilityLabel={t('musicDetail.lyricTools.color')}
+                onPress={openColor}
             />
             <ToolButton
                 icon="search"

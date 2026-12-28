@@ -224,25 +224,82 @@ describe('planClockedWindow', () => {
         expect(plan.from).toBe(99 - WINDOW_BEFORE);
     });
 
-    it('没有片段的结构化歌词：行仍由时钟驱动，但不需要逐帧', () => {
+    it('普通 LRC 行（没有 textSegments）按文字合成逐字；末行没有结束时刻不合成', () => {
         const lines = [
             main(0, { end: 1 }),
             background(0.5, { end: 1 }),
             main(2),
         ];
         const plan = planClockedWindow(lines, 0, false);
-        expect(plan.animated).toBe(false);
+        expect(plan.animated).toBe(true);
         expect(plan.lines.map(line => line?.karaoke)).toEqual([
-            false,
-            false,
+            true,
+            true,
             false,
         ]);
     });
 
     it('音译片段只在显示音译时计入', () => {
-        const lines = [main(0, { romanizationSegments: segments(3) }), main(4)];
+        const lines = [
+            main(0, { text: '', romanizationSegments: segments(3, 0, 0.5) }),
+            main(2),
+        ];
         expect(planClockedWindow(lines, 0, false).animated).toBe(false);
         expect(planClockedWindow(lines, 0, true).lines[0]?.karaoke).toBe(true);
+    });
+
+    it('合成逐字：按文字拆段、拼回原文，扫完时长按可见字数估算', () => {
+        const lines = [main(0, { text: '你好世界' }), main(4)];
+        const plan = planClockedWindow(lines, 0, false);
+        const segs = plan.lines[0]?.segments ?? [];
+        expect(segs.map(seg => seg.text).join('')).toBe('你好世界');
+        expect(segs).toHaveLength(4);
+        expect(segs[0]?.time).toBe(0);
+        expect(segs[3]?.end).toBeCloseTo(0.6 + 0.26 * 4, 3);
+        // 只剩 2.36 秒空档，不够间奏阈值
+        expect(plan.lines[0]?.interlude).toBeUndefined();
+    });
+
+    it('唱完到下一句空得够久：给出 interlude 区间并起平滑时钟', () => {
+        const lines = [main(0, { text: '你好' }), main(10)];
+        const plan = planClockedWindow(lines, 0, false);
+        expect(plan.lines[0]?.interlude).toEqual({
+            start: 0.6 + 0.26 * 2,
+            end: 10,
+        });
+        expect(plan.animated).toBe(true);
+    });
+
+    it('只有时间戳的空行够长时整行算间奏；短空行不算', () => {
+        const long = [main(0), main(1.5, { text: '' }), main(8)];
+        const longPlan = planClockedWindow(long, 1, false);
+        expect(longPlan.lines[1]?.interlude).toEqual({ start: 1.5, end: 8 });
+        expect(longPlan.lines[1]?.karaoke).toBe(false);
+        const short = [main(0, { text: '' }), main(3)];
+        expect(planClockedWindow(short, 0, false).lines[0]?.interlude).toBe(
+            undefined,
+        );
+    });
+
+    it('真实逐字片段唱完后的长空档也生成间奏；行自带结束时刻时合成只扫到结束时刻', () => {
+        const real = [
+            main(0, {
+                end: 2,
+                textSegments: [
+                    { time: 0, end: 1, text: '主' },
+                    { time: 1, end: 2, text: '0' },
+                ],
+            }),
+            main(9),
+        ];
+        expect(planClockedWindow(real, 0, false).lines[0]?.interlude).toEqual({
+            start: 2,
+            end: 9,
+        });
+        const own = [main(0, { end: 2, text: '你好' }), main(9)];
+        const plan = planClockedWindow(own, 0, false);
+        expect(plan.lines[0]?.segments?.at(-1)?.end).toBe(2);
+        expect(plan.lines[0]?.interlude).toEqual({ start: 2, end: 9 });
     });
 
     it('片段预算：先当前行、再后面的行、最后前面的行；超出的行不逐字', () => {

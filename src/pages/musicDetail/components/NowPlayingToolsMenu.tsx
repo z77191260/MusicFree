@@ -24,6 +24,7 @@ import { useAudioEffectSummary } from '@/widgets/hooks/useAudioEffectSummary';
 import { useOpenAudioEffect } from '@/widgets/hooks/useOpenAudioEffect';
 import { showActionSheetPanel } from '@/widgets/overlays/ActionSheetPanel';
 import { showCastDevicePanel } from '@/widgets/overlays/CastDevicePanel';
+import { showLyricColorPanel } from '@/widgets/overlays/LyricColorPanel';
 import { showLyricFontSizePanel } from '@/widgets/overlays/LyricFontSizePanel';
 import { showLyricOffsetPanel } from '@/widgets/overlays/LyricOffsetPanel';
 import { showLyricSearchPanel } from '@/widgets/overlays/LyricSearchPanel';
@@ -159,6 +160,11 @@ function useToolsMenu(extraItems?: readonly ActionSheetItem[]) {
                 icon: 'a-large-small',
                 label: t('musicDetail.lyricTools.fontSize'),
                 onPress: () => showLyricFontSizePanel(),
+            },
+            {
+                icon: 'palette',
+                label: t('musicDetail.lyricTools.color'),
+                onPress: () => showLyricColorPanel(),
             },
             {
                 icon: 'search',

@@ -9,7 +9,7 @@ import type {
     ParseLyricOptions,
     ParseLyricResult,
 } from './types';
-import type { LyricLine, ParsedLyric } from '@/types';
+import type { LyricLine, LyricSegment, ParsedLyric } from '@/types';
 
 /** 时间标签 [mm:ss.xx] / [hh:mm:ss.xx]（限 2~3 段，用于给单个标签分类） */
 const TIME_TAG = /^\[\d+:\d+(?::\d+)?(?:\.\d+)?\]$/;
@@ -162,10 +162,19 @@ export function decodeLyric(raw: string): DecodedLyric {
         if (pendingTimes.length === 0) {
             return;
         }
-        const text = pendingTexts.join('\n');
+        // 增强 LRC（行内带 <mm:ss.xx> 逐字时间）在这里拆成逐字片段；普通 LRC 原样通过
+        const parsed = parseWordTimings(
+            pendingTexts.join('\n'),
+            pendingTimes[0] ?? 0,
+        );
+        const text = parsed.text;
         const current = text.length > 0 ? ordinal++ : -1;
         for (const time of pendingTimes) {
-            timedLines.push({ line: { time, text }, ordinal: current });
+            const line: LyricLine = { time, text };
+            if (parsed.segments) {
+                line.textSegments = parsed.segments;
+            }
+            timedLines.push({ line, ordinal: current });
         }
         pendingTimes = [];
         pendingTexts = [];
@@ -217,6 +226,75 @@ export function decodeLyric(raw: string): DecodedLyric {
         };
     }
     return { lines: [], ordinals: [], meta, timed: false, sourceLines: 0 };
+}
+
+/** 增强 LRC 的行内逐字时间标签：<mm:ss.xx> / <mm:ss> */
+const WORD_TIME_TAG = /<(\d+):(\d+(?:\.\d+)?)>/g;
+
+/**
+ * 拆一行增强 LRC 的逐字时间标签：`<00:12.00>你<00:13.20>好` → 文字「你好」与两段带时间的片段
+ * - 标签是绝对时刻（与行首时间标签同一时间轴）；不带任何标签、或标签后没有文字时原样返回纯文字
+ * - 第一个标签之前的文字归到行首时刻（fallbackStart）
+ * - 每个片段的结束时刻先填下一段的开始时刻（没有下一段就留给行级结束时刻补齐）
+ * - 片段拼起来恒等于返回的文字（含空白），否则放弃片段只留纯文字，不让错位文字上屏
+ */
+function parseWordTimings(
+    raw: string,
+    fallbackStart: number,
+): { text: string; segments?: LyricSegment[] } {
+    if (!raw.includes('<')) {
+        return { text: raw };
+    }
+    const marks: { time: number; start: number; bodyStart: number }[] = [];
+    const tag = new RegExp(WORD_TIME_TAG.source, WORD_TIME_TAG.flags);
+    let match: RegExpExecArray | null = tag.exec(raw);
+    while (match !== null) {
+        const time = Number(match[1]) * 60 + Number(match[2]);
+        if (!Number.isFinite(time)) {
+            return { text: raw };
+        }
+        marks.push({
+            time,
+            start: match.index,
+            bodyStart: match.index + match[0].length,
+        });
+        match = tag.exec(raw);
+    }
+    if (marks.length === 0) {
+        return { text: raw };
+    }
+    const segments: LyricSegment[] = [];
+    let text = '';
+    const first = marks[0];
+    if (first && first.start > 0) {
+        const leading = raw.slice(0, first.start);
+        text += leading;
+        segments.push({ time: fallbackStart, text: leading });
+    }
+    marks.forEach((mark, i) => {
+        const end = marks[i + 1]?.start ?? raw.length;
+        const part = raw.slice(mark.bodyStart, end);
+        if (part.length === 0) {
+            return;
+        }
+        text += part;
+        segments.push({ time: mark.time, text: part });
+    });
+    if (segments.length === 0 || segments.map(s => s.text).join('') !== text) {
+        return { text };
+    }
+    segments.forEach((segment, i) => {
+        const next = segments[i + 1];
+        if (
+            next &&
+            Number.isFinite(next.time) &&
+            Number.isFinite(segment.time) &&
+            next.time > segment.time
+        ) {
+            segment.end = next.time;
+        }
+    });
+    return { text, segments };
 }
 
 /**

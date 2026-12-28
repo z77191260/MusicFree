@@ -11,7 +11,12 @@
  * 三者的排版相同（同一段文字拆不拆成片段、挂不挂动画，折行结果一样），所以一行在几种渲染之间切换时高度不变
  */
 import { Component, memo, useEffect, useMemo, type ReactNode } from 'react';
-import { StyleSheet, Text, type LayoutChangeEvent } from 'react-native';
+import {
+    StyleSheet,
+    Text,
+    View,
+    type LayoutChangeEvent,
+} from 'react-native';
 import Animated, {
     interpolate,
     interpolateColor,
@@ -33,6 +38,9 @@ import {
 } from '../lib/lyricTiming';
 import { mixRgba, toRgba, type Rgba } from '../lib/rgba';
 
+import { BreathingDots } from './BreathingDots';
+
+import type { InterludeSpan } from '../lib/karaoke';
 import type { LyricTextSize } from '../lib/lyricFontSize';
 import type { LyricLine, LyricSegment } from '@/types';
 
@@ -76,6 +84,10 @@ interface ClockedLyricLineProps extends LyricLineProps {
     textEnd: number | undefined;
     /** 是否逐字渲染 */
     karaoke: boolean;
+    /** 合成的逐字片段（普通 LRC 行没有 textSegments 时由歌词时间轴规划给出） */
+    segments?: LyricSegment[];
+    /** 这句之后（或空行本身）的间奏区间：时钟走到区间内时下方画呼吸点 */
+    interlude?: InterludeSpan;
 }
 
 /**
@@ -330,6 +342,8 @@ const ClockedLyricLineBase = memo(function ClockedLyricLineInner({
     liveEnd,
     textEnd,
     karaoke,
+    segments: syntheticSegments,
+    interlude,
 }: ClockedLyricLineProps) {
     const focus = useFocusProgress(active);
     const fontStyle = fontStyleOf(fontFamily);
@@ -339,10 +353,14 @@ const ClockedLyricLineBase = memo(function ClockedLyricLineInner({
     const text = asText(line.text);
     const translation = showTranslation ? asText(line.translation) : '';
     const romanization = showRomanization ? asText(line.romanization) : '';
-    // 片段不合用（缺字段、拼不回整行）就按整行文字渲染
+    // 片段不合用（缺字段、拼不回整行）就按整行文字渲染；合成片段直接采用（规划时已保证拼得回原文）
     const textSegments = useMemo(
-        () => (karaoke ? usableSegments(line.textSegments, text) : null),
-        [karaoke, line.textSegments, text],
+        () =>
+            karaoke
+                ? (syntheticSegments ??
+                  usableSegments(line.textSegments, text))
+                : null,
+        [karaoke, syntheticSegments, line.textSegments, text],
     );
     const romanizationSegments = useMemo(
         () =>
@@ -385,22 +403,44 @@ const ClockedLyricLineBase = memo(function ClockedLyricLineInner({
             { scale: interpolate(focus.value, [0, 1], [1, ACTIVE_LINE_SCALE]) },
         ],
     }));
+    const focusScaleStyle = useAnimatedStyle(() => ({
+        transform: [
+            { scale: interpolate(focus.value, [0, 1], [1, ACTIVE_LINE_SCALE]) },
+        ],
+    }));
     const handleLayout = (e: LayoutChangeEvent) => {
         const { y, height } = e.nativeEvent.layout;
         onLayout(index, y, height);
     };
-    return (
-        <Animated.Text
-            allowFontScaling={false}
-            onLayout={handleLayout}
-            style={[
-                styles.line,
-                attached && styles.attached,
-                textSize,
-                fontStyle,
-                animStyle,
-            ]}
-        >
+    const blank = text.trim().length === 0;
+    /*
+     * 只有时间戳的空行且够长（间奏行）：行本身用呼吸点代替文字。
+     * 高度按一行文字定死（上下内距 + 行高），进出间奏时布局不跳
+     */
+    if (blank && interlude) {
+        return (
+            <Animated.View
+                onLayout={handleLayout}
+                style={[
+                    styles.line,
+                    styles.interludeLine,
+                    attached && styles.attached,
+                    focusScaleStyle,
+                    { height: textSize.lineHeight + 2 * space.md },
+                ]}
+            >
+                <BreathingDots
+                    clock={clock}
+                    start={interlude.start}
+                    end={interlude.end}
+                    color={activeColor}
+                    size={textSize.fontSize}
+                />
+            </Animated.View>
+        );
+    }
+    const body = (
+        <>
             {romanization ? (
                 <Text allowFontScaling={false} style={romanizationSize}>
                     {romanizationSegments
@@ -420,6 +460,49 @@ const ClockedLyricLineBase = memo(function ClockedLyricLineInner({
                 ? renderSegments(textSegments, textEnd, lineTime, lit, from, to)
                 : text}
             {translation ? `\n${translation}` : null}
+        </>
+    );
+    /*
+     * 有文字的行唱完、后面还有一段间奏：在行下方绝对定位画呼吸点（不占布局高度，
+     * 不改变行高与滚动坐标）；没有间奏时保持原来的单个 Animated.Text 结构
+     */
+    if (interlude && !blank) {
+        return (
+            <View
+                style={[styles.lineWrap, attached && styles.attached]}
+                onLayout={handleLayout}
+            >
+                <Animated.Text
+                    allowFontScaling={false}
+                    style={[styles.line, textSize, fontStyle, animStyle]}
+                >
+                    {body}
+                </Animated.Text>
+                <View pointerEvents="none" style={styles.dotsBelow}>
+                    <BreathingDots
+                        clock={clock}
+                        start={interlude.start}
+                        end={interlude.end}
+                        color={activeColor}
+                        size={textSize.fontSize}
+                    />
+                </View>
+            </View>
+        );
+    }
+    return (
+        <Animated.Text
+            allowFontScaling={false}
+            onLayout={handleLayout}
+            style={[
+                styles.line,
+                attached && styles.attached,
+                textSize,
+                fontStyle,
+                animStyle,
+            ]}
+        >
+            {body}
         </Animated.Text>
     );
 });
@@ -461,6 +544,22 @@ const styles = StyleSheet.create({
     attached: {
         paddingTop: 0,
         marginTop: -space.sm,
+    },
+    // 间奏空行：内距由 styles.line 给，高度由调用处固定成一行，呼吸点在中间
+    interludeLine: {
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    lineWrap: {
+        alignSelf: 'stretch',
+    },
+    // 呼吸点贴在行下方、不参与布局：落在行下内距与行间距里，不压到下一行文字
+    dotsBelow: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: -space.xs,
+        alignItems: 'center',
     },
 });
 

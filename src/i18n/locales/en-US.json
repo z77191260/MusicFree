@@ -201,6 +201,7 @@
         "lyricTools": {
             "offset": "Offset",
             "fontSize": "Font size",
+            "color": "Lyric color",
             "translate": "Translate",
             "romanization": "Romanization",
             "floatingLyric": "Floating Lyrics",
@@ -217,6 +218,15 @@
             "playbackRate": "Speed: {value}",
             "seekToLine": "Seek to line"
         }
+    },
+    "lyricColorPanel": {
+        "title": "Lyric color",
+        "normal": "Regular lyrics",
+        "active": "Current line",
+        "followTheme": "Follow theme",
+        "restoreDefault": "Restore default",
+        "pickerNormal": "Regular lyric color",
+        "pickerActive": "Highlighted lyric color"
     },
     "lyricFontSizePanel": {
         "title": "Font size",

@@ -59,6 +59,9 @@ jest.mock('@/widgets/hooks/useOpenAudioEffect', () => ({
 jest.mock('@/widgets/overlays/ActionSheetPanel', () => ({
     showActionSheetPanel: (options: unknown) => mockShowActionSheet(options),
 }));
+jest.mock('@/widgets/overlays/LyricColorPanel', () => ({
+    showLyricColorPanel: jest.fn(),
+}));
 jest.mock('@/widgets/overlays/LyricFontSizePanel', () => ({
     showLyricFontSizePanel: jest.fn(),
 }));

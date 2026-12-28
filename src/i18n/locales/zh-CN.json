@@ -200,6 +200,7 @@
         "lyricTools": {
             "offset": "时间偏移",
             "fontSize": "字体大小",
+            "color": "歌词颜色",
             "translate": "翻译",
             "romanization": "音译",
             "floatingLyric": "悬浮歌词",
@@ -216,6 +217,15 @@
             "playbackRate": "倍速：{value}",
             "seekToLine": "跳到此处"
         }
+    },
+    "lyricColorPanel": {
+        "title": "歌词颜色",
+        "normal": "普通歌词",
+        "active": "当前高亮",
+        "followTheme": "跟随主题",
+        "restoreDefault": "恢复默认",
+        "pickerNormal": "普通歌词颜色",
+        "pickerActive": "高亮歌词颜色"
     },
     "lyricFontSizePanel": {
         "title": "字体大小",

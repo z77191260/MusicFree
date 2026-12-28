@@ -53,6 +53,11 @@ export const NowPlayingHead = memo(function NowPlayingHeadBase() {
     const fontSizeLevel = useConfig('lyric.fontSize') ?? 'standard';
     const showTranslation = useConfig('lyric.showTranslation') ?? false;
     const showRomanization = useConfig('lyric.showRomanization') ?? false;
+    // 与歌词画布共用同一组文字颜色设置：自定义了就用，空串跟随主题
+    const customTextColor = useConfig('lyric.textColor') ?? '';
+    const customActiveColor = useConfig('lyric.activeColor') ?? '';
+    const currentColor = customActiveColor || colors.coverText;
+    const secondaryColor = customTextColor || colors.coverTextSecondary;
     const { width: windowWidth, height: windowHeight } = useWindowDimensions();
     // 与歌词页同一套字号与屏幕放大；顶部文字占满内容宽（两侧 gutter），按此宽度封顶
     const scale = lyricFontScaleFor(
@@ -147,7 +152,7 @@ export const NowPlayingHead = memo(function NowPlayingHeadBase() {
                             style={[
                                 styles.line,
                                 subSize,
-                                { color: colors.coverTextSecondary },
+                                { color: secondaryColor },
                                 fontStyle,
                             ]}
                         >
@@ -162,8 +167,8 @@ export const NowPlayingHead = memo(function NowPlayingHeadBase() {
                             mainSize,
                             {
                                 color: block.isNext
-                                    ? colors.coverTextSecondary
-                                    : colors.coverText,
+                                    ? secondaryColor
+                                    : currentColor,
                             },
                             fontStyle,
                         ]}
@@ -177,7 +182,7 @@ export const NowPlayingHead = memo(function NowPlayingHeadBase() {
                             style={[
                                 styles.line,
                                 subSize,
-                                { color: colors.coverTextSecondary },
+                                { color: secondaryColor },
                                 fontStyle,
                             ]}
                         >

@@ -136,6 +136,8 @@ const LyricChunk = memo(function LyricChunkBase({
                             liveEnd={clocked.liveEnd}
                             textEnd={clocked.textEnd}
                             karaoke={clocked.karaoke}
+                            segments={clocked.segments}
+                            interlude={clocked.interlude}
                         />
                     );
                 }

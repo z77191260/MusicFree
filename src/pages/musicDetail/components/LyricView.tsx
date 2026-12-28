@@ -30,7 +30,7 @@ import { showLyricSearchPanel } from '@/widgets/overlays/LyricSearchPanel';
 import { useLineLayouts } from '../hooks/useLineLayouts';
 import { useLyricClock } from '../hooks/useLyricClock';
 import { lyricFontScaleFor, lyricTextSizes } from '../lib/lyricFontSize';
-import { isStructuredLyric, planClockedWindow } from '../lib/lyricTiming';
+import { planClockedWindow } from '../lib/lyricTiming';
 import { rgbaString, toRgba } from '../lib/rgba';
 
 import { LyricLines } from './LyricLines';
@@ -74,33 +74,35 @@ export const LyricView = memo(function LyricViewBase({
     );
     const showTranslation = useConfig('lyric.showTranslation') ?? false;
     const showRomanization = useConfig('lyric.showRomanization') ?? false;
+    /*
+     * 歌词文字颜色：配置空串 = 跟随主题（普通句 coverTextSecondary、高亮句 coverAccent）
+     * 播放页（宽屏歌词卡）与歌词页共用同一个 LyricView 与同一组配置，改一处两处同时生效
+     */
+    const customTextColor = useConfig('lyric.textColor') ?? '';
+    const customActiveColor = useConfig('lyric.activeColor') ?? '';
+    const dimColor = customTextColor || colors.coverTextSecondary;
+    const activeColor = customActiveColor || colors.coverAccent;
     const { status, lines, timed } = useLyric();
     const { index: activeIndex } = useCurrentLyricLine();
-    // 背景人声的两个颜色：由主行的颜色调淡得到
+    // 背景人声的两个颜色：由主行的颜色调淡得到（自定义颜色时跟着自定义色走）
     const backgroundDimColor = useMemo(
-        () =>
-            rgbaString(toRgba(colors.coverTextSecondary, BACKGROUND_DIM_ALPHA)),
-        [colors.coverTextSecondary],
+        () => rgbaString(toRgba(dimColor, BACKGROUND_DIM_ALPHA)),
+        [dimColor],
     );
     const backgroundActiveColor = useMemo(
-        () => rgbaString(toRgba(colors.coverAccent, BACKGROUND_ACTIVE_ALPHA)),
-        [colors.coverAccent],
+        () => rgbaString(toRgba(activeColor, BACKGROUND_ACTIVE_ALPHA)),
+        [activeColor],
     );
     /*
-     * 带结构化信息的歌词：当前行附近的几行交给歌词时钟驱动（按各行自己的起止高亮、有片段就逐字），
-     * 其余的行、以及所有不带结构化信息的歌词，仍是原来的整行渲染（哪些行挂动画见 LyricLines）。
-     * 窗口只随当前行变化重算，大小固定，与全曲行数无关
+     * 当前行附近的几行交给歌词时钟驱动：按各行自己的起止高亮、有逐字片段就逐字
+     * （普通 LRC 行按文字合成逐字，只给行级时间的也逐字扫过），空行或唱完后的长间奏画呼吸点；
+     * 其余的行仍是原来的整行渲染（哪些行挂动画见 LyricLines）。
+     * 窗口只随当前行变化重算，大小固定，与全曲行数无关；纯文本歌词没有时间轴，不起时钟
      */
-    const structured = useMemo(
-        () => timed && isStructuredLyric(lines),
-        [timed, lines],
-    );
     const clockedWindow = useMemo(
         () =>
-            structured
-                ? planClockedWindow(lines, activeIndex, showRomanization)
-                : null,
-        [structured, lines, activeIndex, showRomanization],
+            timed ? planClockedWindow(lines, activeIndex, showRomanization) : null,
+        [timed, lines, activeIndex, showRomanization],
     );
     const clock = useLyricClock(
         clockedWindow === null
@@ -343,8 +345,8 @@ export const LyricView = memo(function LyricViewBase({
                             showTranslation={showTranslation}
                             showRomanization={showRomanization}
                             fontFamily={lyricFontFamily}
-                            dimColor={colors.coverTextSecondary}
-                            activeColor={colors.coverAccent}
+                            dimColor={dimColor}
+                            activeColor={activeColor}
                             backgroundDimColor={backgroundDimColor}
                             backgroundActiveColor={backgroundActiveColor}
                             sizes={sizes}

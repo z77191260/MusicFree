@@ -6,6 +6,13 @@
  *
  * 带 'worklet' 的几个函数会在 UI 线程逐帧调用，只做常数次算术
  */
+import {
+    estimateSungDuration,
+    MIN_INTERLUDE_SECONDS,
+    synthesizeSegments,
+} from './karaoke';
+
+import type { InterludeSpan } from './karaoke';
 import type { LyricLine, LyricSegment } from '@/types';
 
 /** 一行在时间轴上的起止 */
@@ -22,6 +29,10 @@ interface LineSpan {
 interface ClockedLine extends LineSpan {
     /** 逐字渲染（有可显示的片段，且没超出窗口的片段预算） */
     karaoke: boolean;
+    /** 合成的逐字片段（来源没给 textSegments 时按文字合成）；真实片段仍从歌词行上取 */
+    segments?: LyricSegment[];
+    /** 这句之后（或空行本身）的间奏区间，时钟走到区间内时界面画呼吸点 */
+    interlude?: InterludeSpan;
 }
 
 /** 当前行附近、交给时钟驱动的那几行 */
@@ -237,8 +248,85 @@ function planClockedWindow(
     const to = Math.min(lines.length, anchor + 1 + WINDOW_AFTER);
     const planned: (ClockedLine | null)[] = [];
     for (let i = from; i < to; i += 1) {
+        const line = lines[i];
         const span = resolveLineSpan(lines, i);
-        planned.push(span ? { ...span, karaoke: false } : null);
+        if (!line || !span) {
+            planned.push(null);
+            continue;
+        }
+        const plan: ClockedLine = { ...span, karaoke: false };
+        const text = sanitizeText(line.text);
+        const next = nextMainTime(lines, i);
+        /*
+         * 空行（只有时间戳没有文字）：本身就是一段间奏，够长就画呼吸点。
+         * 背景人声行不当间奏，免得和声行把画面清空
+         */
+        if (
+            !line.isBackground &&
+            text.trim() === '' &&
+            next !== undefined &&
+            next - span.start >= MIN_INTERLUDE_SECONDS
+        ) {
+            plan.interlude = { start: span.start, end: next };
+        }
+        /*
+         * 没有 textSegments 的普通 LRC 行：按估算时长合成逐字片段，扫完剩下的时间若够长算间奏。
+         * 来源给了 textSegments（哪怕不合用）就不再合成，保持「给什么用什么，不合用退回整行」
+         */
+        if (text.trim() !== '' && line.textSegments === undefined) {
+            const ownEnd =
+                isTime(line.end) && line.end >= span.start
+                    ? line.end
+                    : undefined;
+            const availableEnd = span.textEnd;
+            if (isTime(availableEnd) && availableEnd > span.start) {
+                const sungEnd =
+                    ownEnd !== undefined
+                        ? Math.min(availableEnd, ownEnd)
+                        : Math.min(
+                              availableEnd,
+                              span.start + estimateSungDuration(text),
+                          );
+                const synthetic = synthesizeSegments(
+                    text,
+                    span.start,
+                    sungEnd,
+                );
+                if (synthetic) {
+                    plan.segments = synthetic;
+                    if (
+                        !line.isBackground &&
+                        next !== undefined &&
+                        next - sungEnd >= MIN_INTERLUDE_SECONDS
+                    ) {
+                        plan.interlude = { start: sungEnd, end: next };
+                    }
+                }
+            }
+        }
+        /*
+         * 真实逐字片段已经唱完、到下一句还空得够久：同样算间奏。
+         * 只看片段能确定的演唱终点（resolveSegmentEnds 的最后一刻），不猜
+         */
+        if (
+            !line.isBackground &&
+            plan.interlude === undefined &&
+            line.textSegments !== undefined &&
+            next !== undefined
+        ) {
+            const usable = usableSegments(line.textSegments, text);
+            if (usable) {
+                const ends = resolveSegmentEnds(usable, span.textEnd);
+                const sungEnd = ends.reduce(
+                    (latest, value) => Math.max(latest, value),
+                    span.start,
+                );
+                if (next - sungEnd >= MIN_INTERLUDE_SECONDS) {
+                    plan.interlude = { start: sungEnd, end: next };
+                }
+            }
+        }
+        planned.push(plan);
     }
     // 当前行 → 之后 → 之前
     const order: number[] = [];
@@ -249,21 +337,30 @@ function planClockedWindow(
         order.push(i);
     }
     let budget = MAX_WINDOW_SEGMENTS;
-    let animated = false;
+    let animated = planned.some(line => line?.interlude !== undefined);
     for (const i of order) {
         const plan = planned[i - from];
         const line = lines[i];
         if (!plan || !line) {
             continue;
         }
-        const count = countSegments(line, showRomanization);
+        // 合成片段也要占预算：逐字渲染的片段多了同样会拖慢每帧
+        const count =
+            countSegments(line, showRomanization) + (plan.segments?.length ?? 0);
         if (count > 0 && count <= budget) {
             budget -= count;
             plan.karaoke = true;
             animated = true;
+        } else {
+            plan.segments = undefined;
         }
     }
     return { from, lines: planned, animated };
+}
+
+/** 歌词正文按不可信输入处理：不是字符串就当空 */
+function sanitizeText(value: unknown): string {
+    return typeof value === 'string' ? value : '';
 }
 
 /** 把时刻钳进 [low, high]：出了区间就停在端点不再变，读它的样式也就不再重算 */

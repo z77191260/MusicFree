@@ -200,6 +200,7 @@
         "lyricTools": {
             "offset": "時間偏移",
             "fontSize": "字體大小",
+            "color": "歌詞顏色",
             "translate": "翻譯",
             "romanization": "音譯",
             "floatingLyric": "懸浮歌詞",
@@ -216,6 +217,15 @@
             "playbackRate": "倍速：{value}",
             "seekToLine": "跳到此處"
         }
+    },
+    "lyricColorPanel": {
+        "title": "歌詞顏色",
+        "normal": "一般歌詞",
+        "active": "目前高亮",
+        "followTheme": "跟隨主題",
+        "restoreDefault": "恢復預設",
+        "pickerNormal": "一般歌詞顏色",
+        "pickerActive": "高亮歌詞顏色"
     },
     "lyricFontSizePanel": {
         "title": "字體大小",
