@@ -1,4 +1,5 @@
 export type * from './album';
+export type * from './appearance';
 export type * from './artist';
 export type * from './floatingLyric';
 export type * from './lyric';

@@ -1,4 +1,5 @@
 import type { IErrorLog } from '@/core/errorLog';
+import type { HomeTemplate } from '@/types';
 
 /** 主题继承的内建配色底表方向 */
 type ThemeColorScheme = 'light' | 'dark';
@@ -106,6 +107,8 @@ interface ThemePack {
     readonly colors: ThemeColorOverrides;
     readonly background: ThemeBackground | null;
     readonly autoContrast: boolean;
+    /** 该主题绑定的首页模板；null = 跟随全局「外观与主题 → 主页模板」 */
+    readonly homeTemplate: HomeTemplate | null;
 }
 
 /** 当前生效的主题：固定一套，或跟随系统在日间 / 夜间两套之间切换 */
@@ -158,6 +161,11 @@ interface ITheme {
     ): void;
     resetPackColors(packId: string): void;
     setPackAutoContrast(packId: string, enabled: boolean): void;
+    /** 绑定 / 解绑该主题的首页模板；null = 跟随全局 */
+    setPackHomeTemplate(
+        packId: string,
+        homeTemplate: HomeTemplate | null,
+    ): void;
 
     /** 发布已烘焙位图并替换该主题的背景；图层参数沿用当前值，失败时保留旧背景 */
     setPackBackground(packId: string, bake: ThemeBackgroundBake): Promise<void>;
@@ -172,6 +180,7 @@ interface ITheme {
 }
 
 export type {
+    HomeTemplate,
     ITheme,
     ThemeDeps,
     ThemeBackground,

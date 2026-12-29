@@ -35,6 +35,7 @@ function makeHarness(enabled: boolean) {
     let currentCb: ((item: MusicItem | null) => void) | undefined;
     let contentCb: ((content: LyricContent) => void) | undefined;
     let lrcCb: ((lrc: string | null) => void) | undefined;
+    let progressCb: ((progress: { position: number }) => void) | undefined;
     const unsubLrc = jest.fn(() => {
         lrcCb = undefined;
     });
@@ -52,6 +53,10 @@ function makeHarness(enabled: boolean) {
         subscribeCurrentMusic: (cb: (item: MusicItem | null) => void) => {
             currentCb = cb;
             cb(current);
+            return () => undefined;
+        },
+        subscribeProgress: (cb: (progress: { position: number }) => void) => {
+            progressCb = cb;
             return () => undefined;
         },
     };
@@ -97,6 +102,9 @@ function makeHarness(enabled: boolean) {
             lrc = next;
             lrcCb?.(next);
         },
+        setPosition(position: number) {
+            progressCb?.({ position });
+        },
     };
 }
 
@@ -135,6 +143,32 @@ describe('SessionLyric', () => {
         h.setContent(line('第二句'));
         expect(native.setLine).toHaveBeenCalledTimes(1);
         expect(native.setLine).toHaveBeenLastCalledWith('demo', '1', '第二句');
+    });
+
+    it('长句按播放进度滑动窗口：开头显示前段，唱到结尾露出后段', () => {
+        const h = makeHarness(true);
+        h.instance.setup();
+        native.setLine.mockClear();
+        const long = '穿过半个城市只想看你一眼然后离开';
+        h.setContent({
+            kind: 'line',
+            line: { time: 0, end: 10, text: long },
+            next: null,
+        });
+        const first = native.setLine.mock.calls.at(-1)?.[2] as string;
+        expect(first).not.toBe(long);
+        expect(first.startsWith('穿过')).toBe(true);
+        expect(first.length).toBeLessThanOrEqual(12);
+
+        h.setPosition(9.9);
+        const tail = native.setLine.mock.calls.at(-1)?.[2] as string;
+        expect(tail).toContain('离开');
+        expect(tail).not.toBe(first);
+
+        // 位置没跨过窗口边界时，文字不变就不重复推
+        native.setLine.mockClear();
+        h.setPosition(9.95);
+        expect(native.setLine).not.toHaveBeenCalled();
     });
 
     it('切歌：旧句作废，新歌以无行起步，内容到来后再推', () => {
@@ -243,7 +277,11 @@ describe('SessionLyric 初始化与桥接失败', () => {
         const h = makeHarness(true);
         h.instance.setup();
         h.switchTo(song('2'));
-        expect(native.setWholeLyric).toHaveBeenLastCalledWith('demo', '2', null);
+        expect(native.setWholeLyric).toHaveBeenLastCalledWith(
+            'demo',
+            '2',
+            null,
+        );
 
         h.setLrc('[00:02.00]新歌');
         h.toggle(false);

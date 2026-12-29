@@ -116,6 +116,7 @@ function storedPack(options?: Record<string, unknown>) {
         colors: {},
         background: null,
         autoContrast: true,
+        homeTemplate: null,
         ...options,
     };
 }
@@ -318,6 +319,7 @@ describe('用户主题', () => {
                 colors: {},
                 background: null,
                 autoContrast: true,
+                homeTemplate: null,
             },
         ]);
     });
@@ -407,7 +409,70 @@ describe('用户主题', () => {
         });
     });
 
-    it('删除主题时回收其背景文件，并把选择回落到同 base 的内置主题', async () => {
+    it('主题可绑定首页模板，缺省跟随全局，副本继承绑定', () => {
+        const theme = new Theme({ errorLog });
+        const id = theme.createPack(BUILTIN_LIGHT_PACK_ID, '主题');
+        expect(theme.getPreferences().packs[0]!.homeTemplate).toBeNull();
+
+        theme.setPackHomeTemplate(id, 'discover');
+        expect(theme.getPreferences().packs[0]!.homeTemplate).toBe('discover');
+        const copy = theme.createPack(id, '副本');
+        expect(
+            theme.getPreferences().packs.find(pack => pack.id === copy)!
+                .homeTemplate,
+        ).toBe('discover');
+
+        theme.setPackHomeTemplate(id, null);
+        expect(theme.getPreferences().packs[0]!.homeTemplate).toBeNull();
+    });
+
+    it('首页模板按值去重，非法值与内置主题写入抛错', () => {
+        const theme = new Theme({ errorLog });
+        const id = theme.createPack(BUILTIN_LIGHT_PACK_ID, '主题');
+        mockSetObject.mockClear();
+
+        theme.setPackHomeTemplate(id, null);
+        expect(mockSetObject).not.toHaveBeenCalled();
+
+        theme.setPackHomeTemplate(id, 'compact');
+        mockSetObject.mockClear();
+        theme.setPackHomeTemplate(id, 'compact');
+        expect(mockSetObject).not.toHaveBeenCalled();
+
+        expect(() => theme.setPackHomeTemplate(id, 'fancy' as never)).toThrow(
+            TypeError,
+        );
+        expect(() =>
+            theme.setPackHomeTemplate(BUILTIN_LIGHT_PACK_ID, 'compact'),
+        ).toThrow(TypeError);
+        expect(() => theme.setPackHomeTemplate('missing', 'compact')).toThrow(
+            TypeError,
+        );
+    });
+
+    it('存储里的非法首页模板回落为跟随全局，合法值原样保留', () => {
+        mockStoreVersion = 2;
+        mockStored = {
+            packs: [
+                storedPack({ id: 'valid', homeTemplate: 'compact' }),
+                storedPack({ id: 'invalid', homeTemplate: 'fancy' }),
+                storedPack({ id: 'legacy' }),
+            ],
+            selection: DEFAULT_SELECTION,
+        };
+        const packs = new Theme({ errorLog }).getPreferences().packs;
+        expect(packs.find(pack => pack.id === 'valid')!.homeTemplate).toBe(
+            'compact',
+        );
+        expect(
+            packs.find(pack => pack.id === 'invalid')!.homeTemplate,
+        ).toBeNull();
+        expect(
+            packs.find(pack => pack.id === 'legacy')!.homeTemplate,
+        ).toBeNull();
+    });
+
+    it('删除主题时回收其背景文件，并把选择回落到同一 base 的内置主题', async () => {
         const theme = new Theme({ errorLog });
         const { id, background } = await createPackWithBackground(theme);
         theme.selectSystemPacks(BUILTIN_LIGHT_PACK_ID, id);
@@ -490,6 +555,7 @@ describe('损坏数据回退', () => {
                         surfaceOpacity: 1,
                     },
                     autoContrast: false,
+                    homeTemplate: null,
                 },
             ],
             selection: DEFAULT_SELECTION,

@@ -1121,6 +1121,16 @@
             "limitReached": "最多只能创建 {count} 个主题",
             "nameRequired": "主题名称不能为空"
         },
+        "homeTemplate": {
+            "section": "主页模板",
+            "classic": "经典",
+            "classicDesc": "三张通栏卡 + 入口网格，保持默认布局",
+            "compact": "紧凑",
+            "compactDesc": "入口收成一排小卡，歌单列表露出更多",
+            "discover": "发现流",
+            "discoverDesc": "每日推荐大卡 + 猜你喜欢 / 最近播放并排",
+            "overriddenByTheme": "当前主题已指定主页模板，此处设置暂不生效；可到「编辑主题 → 主页」改回跟随全局"
+        },
         "mode": {
             "section": "模式",
             "followSystem": "跟随系统",
@@ -1174,7 +1184,12 @@
         },
         "tab": {
             "background": "背景",
-            "color": "配色"
+            "color": "配色",
+            "home": "主页"
+        },
+        "home": {
+            "followGlobal": "跟随全局",
+            "followGlobalDesc": "使用「外观与主题 → 主页模板」里的设置"
         },
         "background": {
             "select": "选择图片",

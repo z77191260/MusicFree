@@ -96,6 +96,7 @@ function makeHarness(
             return () => undefined;
         },
         subscribePlaybackState: () => () => undefined,
+        subscribeProgress: () => () => undefined,
     } as unknown as IPlayer;
     const lyric = {
         subscribeLyricContent: () => () => undefined,
@@ -177,7 +178,8 @@ describe('FloatingLyric 前后台', () => {
     it('桌面歌词卡：show 还没返回时回到前台，最终收起', async () => {
         let resolveShow: () => void = () => undefined;
         native.show.mockImplementationOnce(
-            () => new Promise<undefined>(r => (resolveShow = () => r(undefined))),
+            () =>
+                new Promise<undefined>(r => (resolveShow = () => r(undefined))),
         );
         const h = makeHarness('desktop');
         h.setCurrent(song('t'));

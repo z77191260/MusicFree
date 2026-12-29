@@ -213,6 +213,7 @@ describe('配置值域校验', () => {
             ],
             ['basic.clickMusicInSearch', ['playMusic', 'playMusicAndReplace']],
             ['musicDetail.defaultView', ['cover', 'lyric']],
+            ['appearance.homeTemplate', ['classic', 'compact', 'discover']],
             [
                 'playlist.defaultMusicSortMode',
                 [

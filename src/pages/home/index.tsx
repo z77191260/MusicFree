@@ -25,11 +25,14 @@ import { MusicBar } from '@/widgets/MusicBar';
 import { showTextPromptPanel } from '@/widgets/overlays/TextPromptPanel';
 
 import { HomeBottomInset } from './components/HomeBottomInset';
+import { HomeCompactEntries } from './components/HomeCompactEntries';
+import { HomeDiscoverEntries } from './components/HomeDiscoverEntries';
 import { HomeEntries } from './components/HomeEntries';
 import { HomeWide } from './components/HomeWide';
 import { PlaylistTabs, type PlaylistTab } from './components/PlaylistTabs';
 import { SearchEntry } from './components/SearchEntry';
 import { isWideHomeLayout } from './lib/wideHome';
+import { useHomeTemplate } from './useHomeTemplate';
 
 import type { LocalPlaylist, StarredPlaylist } from '@/core/playlist';
 
@@ -67,15 +70,14 @@ export default function HomeScreen({ library = false }: { library?: boolean }) {
     const local = useLocalPlaylists();
     const starred = useStarredPlaylists();
     const { width, height } = useWindowDimensions();
+    const template = useHomeTemplate();
     // 横屏宽屏（平板横屏 / 车机横屏）：两栏结构，入口区与歌单并列（见 components/HomeWide）
     const wide = isWideHomeLayout(width, height);
     // 只在真的过宽时才包一层：手机上恒等于原来的结构。
     // 矮窗（手机横屏）例外——那里宽度是唯一的余量，限宽换来的留白反而让入口网格多占一行；
     // 宽屏两栏下也不限宽——右栏本就吃满余宽，限宽只会让歌单行缩到中间、和满幅的 Tabs 错位
     const constrain =
-        !wide &&
-        width > layout.listContentMaxWidth &&
-        !isCompactHeight(height);
+        !wide && width > layout.listContentMaxWidth && !isCompactHeight(height);
 
     // 不 memo：行只携带 core 对象与导航回调，文案由行组件各自经 useT 订阅、切语言自行重渲；
     // 本页自身也订阅 useT，故 tab / 歌单 / 语言变化时重渲，就地映射即按需重算
@@ -146,6 +148,15 @@ export default function HomeScreen({ library = false }: { library?: boolean }) {
     const tabs = (
         <PlaylistTabs tab={tab} onTab={setTab} onCreate={createPlaylist} />
     );
+    // 入口区按模板分派：经典（现状）/ 紧凑 / 发现流；竖屏与横屏左栏共用同一组模板组件
+    const entries =
+        template === 'compact' ? (
+            <HomeCompactEntries />
+        ) : template === 'discover' ? (
+            <HomeDiscoverEntries />
+        ) : (
+            <HomeEntries />
+        );
 
     // 宽屏两栏：入口区搬到左栏（HomeWide），右栏 FlashList 的 header 只剩歌单 Tabs
     const list = (
@@ -162,7 +173,7 @@ export default function HomeScreen({ library = false }: { library?: boolean }) {
                     tabs
                 ) : (
                     <View style={styles.header}>
-                        <HomeEntries />
+                        {entries}
                         {constrain ? (
                             <View style={styles.constrained}>{tabs}</View>
                         ) : (
@@ -192,7 +203,9 @@ export default function HomeScreen({ library = false }: { library?: boolean }) {
                               icon: 'menu',
                               label: t('home.a11y.openDrawer'),
                               onPress: () =>
-                                  navigation.dispatch(DrawerActions.openDrawer()),
+                                  navigation.dispatch(
+                                      DrawerActions.openDrawer(),
+                                  ),
                           }
                 }
                 center={
@@ -200,7 +213,9 @@ export default function HomeScreen({ library = false }: { library?: boolean }) {
                     wide ? (
                         <View style={styles.searchWrap}>
                             <SearchEntry
-                                onPress={() => navigation.navigate('SearchPage')}
+                                onPress={() =>
+                                    navigation.navigate('SearchPage')
+                                }
                             />
                         </View>
                     ) : (
@@ -211,7 +226,7 @@ export default function HomeScreen({ library = false }: { library?: boolean }) {
                 }
             />
             {wide ? (
-                <HomeWide>{list}</HomeWide>
+                <HomeWide template={template}>{list}</HomeWide>
             ) : (
                 <View style={styles.list}>{list}</View>
             )}

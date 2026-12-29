@@ -1121,6 +1121,16 @@
             "limitReached": "最多只能建立 {count} 個主題",
             "nameRequired": "主題名稱不能為空"
         },
+        "homeTemplate": {
+            "section": "首頁模板",
+            "classic": "經典",
+            "classicDesc": "三張通欄卡 + 入口網格，維持預設版面",
+            "compact": "緊湊",
+            "compactDesc": "入口收成一排小卡，歌單列表露出更多",
+            "discover": "發現流",
+            "discoverDesc": "每日推薦大卡 + 猜你喜歡 / 最近播放並排",
+            "overriddenByTheme": "目前主題已指定首頁模板，此處設定暫不生效；可到「編輯主題 → 首頁」改回跟隨全域"
+        },
         "mode": {
             "section": "模式",
             "followSystem": "跟隨系統",
@@ -1174,7 +1184,12 @@
         },
         "tab": {
             "background": "背景",
-            "color": "配色"
+            "color": "配色",
+            "home": "首頁"
+        },
+        "home": {
+            "followGlobal": "跟隨全域",
+            "followGlobalDesc": "使用「外觀與主題 → 首頁模板」裡的設定"
         },
         "background": {
             "select": "選擇圖片",

@@ -45,6 +45,7 @@ function useEditedThemePack(packId: string): ThemePack | undefined {
                   }
                 : null,
             autoContrast: pack.autoContrast,
+            homeTemplate: pack.homeTemplate,
         });
     }, [pack]);
     useEffect(() => () => setThemePreview(undefined), []);

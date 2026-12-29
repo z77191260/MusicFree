@@ -345,9 +345,34 @@ class FloatingLyricCardView(
 
     override fun setLine(original: String, translation: String?) {
         currentTranslation = translation
-        // 交叉淡化换字，卡片不跳
-        crossFade(originalView, original)
+        // 长句滑动窗口更新（前后两段重叠明显）：直接换字，不播放交叉淡化，避免滑动时反复闪字
+        if (looksLikeSlide(originalView.text?.toString().orEmpty(), original)) {
+            originalView.animate().cancel()
+            originalView.text = original
+            originalView.alpha = 1f
+        } else {
+            // 交叉淡化换句，卡片不跳
+            crossFade(originalView, original)
+        }
         renderLines()
+    }
+
+    /** 判断这次换字是不是同一句的滑动窗口平移：前后两段有至少 3 个字符的重叠 */
+    private fun looksLikeSlide(previous: String, next: String): Boolean {
+        if (previous.isEmpty() || next.isEmpty() || previous == next) {
+            return false
+        }
+        val shorter = minOf(previous.length, next.length)
+        if (shorter < 2) {
+            return false
+        }
+        val need = minOf(3, shorter)
+        for (i in 0..next.length - need) {
+            if (previous.contains(next.substring(i, i + need))) {
+                return true
+            }
+        }
+        return false
     }
 
     override fun setPlaying(playing: Boolean) {

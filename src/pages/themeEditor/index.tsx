@@ -20,6 +20,7 @@ import { useT } from '@/i18n';
 import { BackgroundControls } from './components/BackgroundControls';
 import { BackgroundStage } from './components/BackgroundStage';
 import { ColorControls } from './components/ColorControls';
+import { HomeTemplateControls } from './components/HomeTemplateControls';
 import { ThemePreviewSample } from './components/ThemePreviewSample';
 import { useBackgroundEditor } from './hooks/useBackgroundEditor';
 import {
@@ -34,7 +35,7 @@ interface ThemeEditorParams {
     packId: string;
 }
 
-type EditorTab = 'background' | 'color';
+type EditorTab = 'background' | 'color' | 'home';
 
 /**
  * 面板高度占屏比：定高而非随内容伸缩
@@ -179,6 +180,10 @@ function ThemeEditorScreen() {
                             key: 'color' as const,
                             label: t('themeEditor.tab.color'),
                         },
+                        {
+                            key: 'home' as const,
+                            label: t('themeEditor.tab.home'),
+                        },
                     ]}
                     value={tab}
                     onChange={setTab}
@@ -200,8 +205,10 @@ function ThemeEditorScreen() {
                             onReshape={reshape}
                             onLayers={editor.setLayers}
                         />
-                    ) : (
+                    ) : tab === 'color' ? (
                         <ColorControls pack={pack} />
+                    ) : (
+                        <HomeTemplateControls pack={pack} />
                     )}
                 </ScrollView>
             </View>

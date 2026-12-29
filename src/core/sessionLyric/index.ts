@@ -5,6 +5,7 @@
  */
 import { os } from '@/infra/device';
 import { sessionLyric as nativeSessionLyric } from '@/native/sessionLyric';
+import { lineProgressAt, windowText } from '@/utils/lyricWindow';
 import { isSameMediaRef } from '@/utils/media';
 
 import type { ConfigKey, IConfig } from '@/core/config';
@@ -16,6 +17,12 @@ const SESSION_LYRIC_KEYS = [
     'sessionLyric.enabled',
 ] as const satisfies readonly ConfigKey[];
 
+/**
+ * 系统媒体卡片标题一行大约能放下的汉字宽单位数（偏保守留余量，避免不同机型字号下仍被截）
+ * 整句放不下时按演唱进度滑动窗口，后面的字依次滑出来
+ */
+export const SYSTEM_CARD_WINDOW_UNITS = 12;
+
 /** 内容里可显示的那一句；空白行（间奏占位）按无行处理，原生回退为歌名 */
 export function lineTextOf(content: LyricContent): string | null {
     if (content.kind !== 'line') {
@@ -23,6 +30,37 @@ export function lineTextOf(content: LyricContent): string | null {
     }
     const text = content.line.text.trim();
     return text.length > 0 ? text : null;
+}
+
+/**
+ * 当前时刻要显示给系统卡片的标题文字：长句按演唱进度取可见窗口
+ * 无时间轴或未给 position 时退回整句
+ */
+export function displayLineText(
+    content: LyricContent,
+    position: number | undefined,
+    maxUnits = SYSTEM_CARD_WINDOW_UNITS,
+): string | null {
+    const full = lineTextOf(content);
+    if (full === null || content.kind !== 'line' || position === undefined) {
+        return full;
+    }
+    const line = content.line;
+    if (!Number.isFinite(line.time)) {
+        return full;
+    }
+    const progress = lineProgressAt(
+        {
+            time: line.time,
+            end: line.end,
+            text: full,
+            textSegments: line.textSegments,
+        },
+        content.next?.time,
+        position,
+    );
+    const windowed = windowText(full, progress, maxUnits);
+    return windowed.trim().length > 0 ? windowed : full;
 }
 
 export interface ISessionLyric {
@@ -56,6 +94,8 @@ export class SessionLyric implements ISessionLyric {
     #sent: { ref: MediaRef; text: string | null } | null = null;
     /** 最近一次推给原生的（曲目, 整首歌词）；同上 */
     #sentLrc: { ref: MediaRef; lrc: string | null } | null = null;
+    /** 最近一次播放位置（秒）：驱动长句可见窗口随时间滑动 */
+    #position = 0;
 
     constructor(deps: SessionLyricDeps) {
         this.#config = deps.config;
@@ -85,6 +125,15 @@ export class SessionLyric implements ISessionLyric {
             this.#unsubs.push(
                 this.#lyric.subscribeLyricContent(content => {
                     this.#content = content;
+                    this.#guard(() => this.#pushLine());
+                }),
+            );
+            this.#unsubs.push(
+                this.#player.subscribeProgress(progress => {
+                    if (!Number.isFinite(progress.position)) {
+                        return;
+                    }
+                    this.#position = progress.position;
                     this.#guard(() => this.#pushLine());
                 }),
             );
@@ -149,7 +198,7 @@ export class SessionLyric implements ISessionLyric {
         if (!this.#enabled || !current) {
             return;
         }
-        const text = lineTextOf(this.#content);
+        const text = displayLineText(this.#content, this.#position);
         const sent = this.#sent;
         if (sent && sent.text === text && isSameMediaRef(sent.ref, current)) {
             return;

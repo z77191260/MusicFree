@@ -1153,6 +1153,16 @@
             "limitReached": "You can create at most {count} themes",
             "nameRequired": "Theme name cannot be empty"
         },
+        "homeTemplate": {
+            "section": "Home layout",
+            "classic": "Classic",
+            "classicDesc": "Three banner cards + entry grid (default)",
+            "compact": "Compact",
+            "compactDesc": "Entries in one compact row; more playlist rows visible",
+            "discover": "Discover",
+            "discoverDesc": "Large daily card + side-by-side picks and history",
+            "overriddenByTheme": "The active theme sets its own home layout, so this setting is ignored. Switch it back to Follow global in Edit theme → Home."
+        },
         "mode": {
             "section": "Mode",
             "followSystem": "Follow system",
@@ -1206,7 +1216,12 @@
         },
         "tab": {
             "background": "Background",
-            "color": "Colors"
+            "color": "Colors",
+            "home": "Home"
+        },
+        "home": {
+            "followGlobal": "Follow global",
+            "followGlobalDesc": "Use the setting in Appearance → Home layout"
         },
         "background": {
             "select": "Choose image",

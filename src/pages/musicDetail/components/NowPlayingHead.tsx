@@ -13,7 +13,11 @@ import { useCurrentLyricLine, useLyric } from '@/core/lyric';
 import { useLyricFontFamily } from '@/core/lyricFont';
 import { layout, space, useColors } from '@/design';
 
+import { useLyricClock } from '../hooks/useLyricClock';
 import { lyricFontScaleFor, lyricTextSizes } from '../lib/lyricFontSize';
+import { planClockedWindow, usableSegments } from '../lib/lyricTiming';
+
+import { HeadKaraokeLine } from './HeadKaraokeLine';
 
 import type { LyricLine, ParsedLyric } from '@/types';
 
@@ -48,7 +52,7 @@ interface HeadBlock {
 export const NowPlayingHead = memo(function NowPlayingHeadBase() {
     const colors = useColors();
     const fontFamily = useLyricFontFamily();
-    const { status, lines } = useLyric();
+    const { status, lines, timed } = useLyric();
     const active = useCurrentLyricLine();
     const fontSizeLevel = useConfig('lyric.fontSize') ?? 'standard';
     const showTranslation = useConfig('lyric.showTranslation') ?? false;
@@ -78,6 +82,7 @@ export const NowPlayingHead = memo(function NowPlayingHeadBase() {
         if (active.line) {
             return {
                 current: active.line,
+                currentIndex: active.index,
                 next: nextReadableLine(lines, active.index),
             };
         }
@@ -89,9 +94,39 @@ export const NowPlayingHead = memo(function NowPlayingHeadBase() {
         }
         const first = lines[firstIndex];
         return first
-            ? { current: first, next: nextReadableLine(lines, firstIndex) }
+            ? {
+                  current: first,
+                  currentIndex: firstIndex,
+                  next: nextReadableLine(lines, firstIndex),
+              }
             : null;
     }, [active.index, active.line, lines, status]);
+
+    // 当前句（仅定时歌词的当前行）交给歌词时钟逐字驱动；前奏预览与纯文本不跑时钟
+    const plannedLine = useMemo(() => {
+        if (!timed || status !== 'loaded' || !peek || !active.line) {
+            return null;
+        }
+        const window = planClockedWindow(
+            lines,
+            peek.currentIndex,
+            showRomanization,
+        );
+        const plan = window.lines[peek.currentIndex - window.from];
+        return plan?.karaoke ? plan : null;
+    }, [timed, status, peek, active.line, lines, showRomanization]);
+    const clock = useLyricClock(plannedLine ? 'smooth' : 'off', true);
+    const karaokeSegments = useMemo(() => {
+        if (!plannedLine || !peek) {
+            return null;
+        }
+        const raw =
+            typeof peek.current.text === 'string' ? peek.current.text : '';
+        return (
+            plannedLine.segments ??
+            usableSegments(peek.current.textSegments, raw)
+        );
+    }, [plannedLine, peek]);
 
     const blocks = useMemo<readonly HeadBlock[]>(() => {
         if (!peek) {
@@ -159,22 +194,35 @@ export const NowPlayingHead = memo(function NowPlayingHeadBase() {
                             {block.romanization}
                         </Text>
                     ) : null}
-                    <Text
-                        allowFontScaling={false}
-                        numberOfLines={1}
-                        style={[
-                            styles.line,
-                            mainSize,
-                            {
-                                color: block.isNext
-                                    ? secondaryColor
-                                    : currentColor,
-                            },
-                            fontStyle,
-                        ]}
-                    >
-                        {block.text}
-                    </Text>
+                    {!block.isNext && karaokeSegments && plannedLine ? (
+                        <HeadKaraokeLine
+                            segments={karaokeSegments}
+                            start={plannedLine.start}
+                            liveEnd={plannedLine.liveEnd}
+                            textEnd={plannedLine.textEnd}
+                            clock={clock}
+                            dimColor={secondaryColor}
+                            activeColor={currentColor}
+                            textStyle={[styles.line, mainSize, fontStyle]}
+                        />
+                    ) : (
+                        <Text
+                            allowFontScaling={false}
+                            numberOfLines={1}
+                            style={[
+                                styles.line,
+                                mainSize,
+                                {
+                                    color: block.isNext
+                                        ? secondaryColor
+                                        : currentColor,
+                                },
+                                fontStyle,
+                            ]}
+                        >
+                            {block.text}
+                        </Text>
+                    )}
                     {block.translation ? (
                         <Text
                             allowFontScaling={false}

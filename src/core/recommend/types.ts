@@ -46,6 +46,11 @@ export interface CandidateSource {
     tags?: string[];
     /** 来源标题（歌单名 / 榜单名），仅作展示与弱语境 */
     title?: string;
+    /**
+     * 聚合插件内部的子平台 / 分组标识（榜单或推荐分类的 group 标题，缺省为 group-序号）
+     * 单平台插件通常只有一组；聚合多平台插件靠它识别「同一插件下不同平台」做均衡
+     */
+    group?: string;
 }
 
 /** 历史「歌曲→标签」字典查询：由推荐单例注入，算法层保持纯函数（无字典时传 undefined） */
@@ -65,6 +70,8 @@ export interface Candidate {
     rank?: number;
     /** 在多少个来源中重复出现（热度代理） */
     occurrences: number;
+    /** 所属子平台 / 分组（来自来源分组；本地条目缺省） */
+    group?: string;
 }
 
 /** 单曲在用户画像中的权重 */
@@ -200,7 +207,10 @@ export interface PluginPort {
         } | null>;
         getRecommendPlaylistTags(): Promise<{
             pinned?: { id: string; title?: string }[];
-            data?: { data?: { id: string; title?: string }[] }[];
+            data?: {
+                title?: string;
+                data?: { id: string; title?: string }[];
+            }[];
         }>;
         getRecommendPlaylistsByTag(
             tag: { id: string; title?: string },

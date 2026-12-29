@@ -35,6 +35,16 @@ import type { MusicItem } from '@/types';
 const DIVERSITY_LAMBDA = 0.32;
 /** 默认输出条数 */
 const DEFAULT_LIMIT = 40;
+/** 同一子平台 / 分组满这么多首后开始加子平台均衡惩罚 */
+const GROUP_SOFT_CAP = 6;
+/** 子平台均衡惩罚的基准值与超出后的递增值（封顶 6 档） */
+const GROUP_PENALTY_BASE = 0.12;
+const GROUP_PENALTY_STEP = 0.05;
+
+/** 候选所属子平台 / 分组：聚合插件按来源分组，本地及无分组条目退回条目自身的 platform */
+function groupOf(candidate: Candidate): string {
+    return candidate.group ?? candidate.item.platform ?? '';
+}
 
 export { selectSeeds } from './scoring';
 export type { ExploreOptions } from './explore';
@@ -237,7 +247,7 @@ function* rankCandidatesSteps(
     const picked: Recommendation[] = [];
     const pickedFamilies = new Set<string>();
     const artistCounts = new Map<string, number>();
-    const platformCounts = new Map<string, number>();
+    const groupCounts = new Map<string, number>();
     const remaining = [...scored];
 
     while (picked.length < limit && remaining.length > 0) {
@@ -267,8 +277,7 @@ function* rankCandidatesSteps(
             const artistUsed = cand.artist
                 ? artistCounts.get(cand.artist) ?? 0
                 : 0;
-            const platformUsed =
-                platformCounts.get(cand.candidate.item.platform) ?? 0;
+            const groupUsed = groupCounts.get(groupOf(cand.candidate)) ?? 0;
             let diversityPenalty = DIVERSITY_LAMBDA * cand.maxSim;
             if (artistUsed >= MAX_PER_ARTIST) {
                 diversityPenalty += 0.3;
@@ -279,8 +288,12 @@ function* rankCandidatesSteps(
             ) {
                 diversityPenalty += 0.15;
             }
-            if (platformUsed >= 6) {
-                diversityPenalty += 0.12;
+            // 子平台软上限：超出的越多罚得越重，聚合插件内部各平台轮流上桌
+            if (groupUsed >= GROUP_SOFT_CAP) {
+                diversityPenalty +=
+                    GROUP_PENALTY_BASE +
+                    GROUP_PENALTY_STEP *
+                        Math.min(6, groupUsed - GROUP_SOFT_CAP);
             }
             const value = cand.base - diversityPenalty;
             if (value > bestValue) {
@@ -302,10 +315,8 @@ function* rankCandidatesSteps(
         if (chosen.family) {
             pickedFamilies.add(chosen.family);
         }
-        platformCounts.set(
-            chosen.candidate.item.platform,
-            (platformCounts.get(chosen.candidate.item.platform) ?? 0) + 1,
-        );
+        const chosenGroup = groupOf(chosen.candidate);
+        groupCounts.set(chosenGroup, (groupCounts.get(chosenGroup) ?? 0) + 1);
         // 新入选项只和剩余候选各比一次，更新各自的最高相似度（MMR 相似度项只取 max）
         const chosenVec = vectors.get(chosen.key) ?? new Map();
         let sinceTick = 0;

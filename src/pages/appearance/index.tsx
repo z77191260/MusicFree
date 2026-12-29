@@ -10,6 +10,7 @@ import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { useT } from '@/i18n';
 
+import { HomeTemplateSection } from './components/HomeTemplateSection';
 import { LyricFontEntry } from './components/LyricFontEntry';
 import { SystemModeSection } from './components/SystemModeSection';
 import { ThemePackGrid } from './components/ThemePackGrid';
@@ -54,6 +55,9 @@ function AppearanceScreen() {
                             onToggleFollowSystem={actions.toggleFollowSystem}
                             onPickSlot={actions.pickSlot}
                         />
+                    </Section>
+                    <Section title={t('appearance.homeTemplate.section')}>
+                        <HomeTemplateSection />
                     </Section>
                     <Section title={t('appearance.lyricFont.section')}>
                         <LyricFontEntry />

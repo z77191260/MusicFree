@@ -39,6 +39,7 @@ function pack(
         colors: {},
         background: null,
         autoContrast: true,
+        homeTemplate: null,
         ...overrides,
     };
 }

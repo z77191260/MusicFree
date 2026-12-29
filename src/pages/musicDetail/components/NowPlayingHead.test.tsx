@@ -13,15 +13,32 @@ const mockConfig: Record<string, unknown> = {};
 const mockLyricState: {
     status: 'loaded' | 'loading';
     lines: LyricLine[];
+    timed?: boolean;
 } = {
     status: 'loaded',
     lines: [],
+    timed: false,
 };
+const mockClock = { value: 0 };
 const mockActive: { index: number; line: LyricLine | undefined } = {
     index: 0,
     line: undefined,
 };
 let mockFontFamily: string | undefined;
+
+jest.mock('react-native-reanimated', () => {
+    const RN = jest.requireActual('react-native') as typeof import('react-native');
+    return {
+        __esModule: true,
+        default: { Text: RN.Text, View: RN.View },
+        useSharedValue: (value: unknown) => ({ value }),
+        useDerivedValue: (compute: () => unknown) => ({ value: compute() }),
+        useAnimatedStyle: (compute: () => unknown) => compute(),
+    };
+});
+jest.mock('../hooks/useLyricClock', () => ({
+    useLyricClock: () => mockClock,
+}));
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
     __esModule: true,
@@ -102,6 +119,8 @@ beforeEach(() => {
     mockFontFamily = undefined;
     mockLyricState.status = 'loaded';
     mockLyricState.lines = LINES;
+    mockLyricState.timed = false;
+    mockClock.value = 0;
     mockActive.index = 0;
     mockActive.line = LINES[0];
 });
@@ -188,6 +207,24 @@ describe('NowPlayingHead', () => {
         mockLyricState.status = 'loading';
         render();
         expect(lines()).toEqual([]);
+    });
+
+    it('定时歌词的当前行逐字渲染：按片段拆开、随时间变色，长句滑动不截断', () => {
+        mockLyricState.timed = true;
+        mockClock.value = 2;
+        render();
+        const shown = lines();
+        // 当前句被拆成逐字片段（星/海/之/间），下一句仍是整句
+        expect(
+            shown
+                .slice(0, 4)
+                .map(line => line.text)
+                .join(''),
+        ).toBe('星海之间');
+        expect(shown[4]?.text).toBe('听见你的歌');
+        // 片段带颜色且首个片段已亮起（不是未唱的次文字色）
+        expect(typeof shown[0]?.style.color).toBe('string');
+        expect(shown[0]?.style.color).not.toBe('rgba(255,255,255,0.78)');
     });
 
     it('自定义歌词字体应用到所有行，并压平字重避免合成粗体', () => {

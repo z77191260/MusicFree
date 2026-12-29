@@ -79,7 +79,7 @@ export function insertExplores(input: {
         }
     }
 
-    const explorePool = candidates
+    const sortedPool = candidates
         .filter(candidate => {
             if (
                 candidate.origin !== 'topList' &&
@@ -130,6 +130,32 @@ export function insertExplores(input: {
                 b.occurrences - a.occurrences ||
                 (a.rank ?? 99) - (b.rank ?? 99),
         );
+
+    // 按子平台 / 分组交错：探索位轮流给不同平台，避免榜单多的平台独占
+    const buckets = new Map<string, Candidate[]>();
+    for (const candidate of sortedPool) {
+        const key = candidate.group ?? candidate.item.platform ?? '';
+        let list = buckets.get(key);
+        if (!list) {
+            list = [];
+            buckets.set(key, list);
+        }
+        list.push(candidate);
+    }
+    const groups = [...buckets.values()];
+    const explorePool: Candidate[] = [];
+    const longest = groups.reduce(
+        (most, list) => Math.max(most, list.length),
+        0,
+    );
+    for (let round = 0; round < longest; round += 1) {
+        for (const list of groups) {
+            const candidate = list[round];
+            if (candidate) {
+                explorePool.push(candidate);
+            }
+        }
+    }
 
     if (explorePool.length === 0) {
         return picked;

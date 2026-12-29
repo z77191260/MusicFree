@@ -17,23 +17,26 @@ import {
 
 import { space } from '@/design';
 
-import {
-    HOME_WIDE_TILE_GAP,
-    homeWideMetricsFor,
-} from '../lib/wideHome';
+import { HOME_WIDE_TILE_GAP, homeWideMetricsFor } from '../lib/wideHome';
 
 import { DailyRecommendEntryCard } from './DailyRecommendEntryCard';
 import { EntryTile } from './EntryTile';
 import { GuessYouLikeEntryCard } from './GuessYouLikeEntryCard';
 import { HistoryEntryCard } from './HistoryEntryCard';
+import { HomeCompactEntries } from './HomeCompactEntries';
+import { HomeDiscoverEntries } from './HomeDiscoverEntries';
 import { useHomeEntryItems } from './HomeEntries';
+
+import type { HomeTemplate } from '@/types';
 
 interface HomeWideProps {
     /** 右栏：歌单区（PlaylistTabs + 歌单列表），整块由调用方组装 */
     children: ReactNode;
+    /** 首页模板：决定左栏入口区的排布（经典 = 现状） */
+    template: HomeTemplate;
 }
 
-export function HomeWide({ children }: HomeWideProps) {
+export function HomeWide({ children, template }: HomeWideProps) {
     const { width } = useWindowDimensions();
     const metrics = homeWideMetricsFor(width);
     const items = useHomeEntryItems();
@@ -52,20 +55,28 @@ export function HomeWide({ children }: HomeWideProps) {
                 contentContainerStyle={styles.leadContent}
                 showsVerticalScrollIndicator={false}
             >
-                <View style={styles.featured}>
-                    <DailyRecommendEntryCard />
-                    <GuessYouLikeEntryCard />
-                    <HistoryEntryCard />
-                </View>
-                <View style={styles.tiles}>
-                    {items.map(item => (
-                        <EntryTile
-                            key={item.key}
-                            item={item}
-                            width={metrics.tileWidth}
-                        />
-                    ))}
-                </View>
+                {template === 'compact' ? (
+                    <HomeCompactEntries flush />
+                ) : template === 'discover' ? (
+                    <HomeDiscoverEntries flush />
+                ) : (
+                    <>
+                        <View style={styles.featured}>
+                            <DailyRecommendEntryCard />
+                            <GuessYouLikeEntryCard />
+                            <HistoryEntryCard />
+                        </View>
+                        <View style={styles.tiles}>
+                            {items.map(item => (
+                                <EntryTile
+                                    key={item.key}
+                                    item={item}
+                                    width={metrics.tileWidth}
+                                />
+                            ))}
+                        </View>
+                    </>
+                )}
             </ScrollView>
             <View style={styles.playlists}>{children}</View>
         </View>

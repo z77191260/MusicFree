@@ -9,6 +9,8 @@ import { resolveThemeColors } from './resolveThemeColors';
 import { palette } from './tokens/palette';
 
 import type { ColorScheme, Colors, ThemeColorOverride } from './tokens/colors';
+import type { HomeTemplate } from '@/types';
+
 
 /** 当前主题的背景图层参数 */
 interface ThemeBackgroundLayer {
@@ -29,6 +31,7 @@ interface ThemePackRuntime {
     readonly colors: ThemeColorOverride;
     readonly background: ThemeBackgroundLayer | null;
     readonly autoContrast: boolean;
+    readonly homeTemplate: HomeTemplate | null;
 }
 
 type ThemeSelectionRuntime =
@@ -126,6 +129,7 @@ const activePackAtom = atom<ThemePackRuntime>(get => {
             colors: EMPTY_COLOR_OVERRIDE,
             background: null,
             autoContrast: true,
+            homeTemplate: null,
         }
     );
 });
@@ -262,6 +266,7 @@ function samePack(current: ThemePackRuntime, next: ThemePackRuntime): boolean {
         current.id === next.id &&
         current.scheme === next.scheme &&
         current.autoContrast === next.autoContrast &&
+        current.homeTemplate === next.homeTemplate &&
         sameColors(current.colors, next.colors) &&
         sameBackground(current.background, next.background)
     );

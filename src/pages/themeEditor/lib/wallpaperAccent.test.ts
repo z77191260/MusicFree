@@ -34,6 +34,7 @@ function pack(options?: Partial<ThemePack>): ThemePack {
         colors: {},
         background: null,
         autoContrast: true,
+        homeTemplate: null,
         ...options,
     };
 }

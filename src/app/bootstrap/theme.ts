@@ -43,6 +43,7 @@ function toRuntimePack(pack: ThemePack): ThemePackRuntime {
                   }
                 : null,
         autoContrast: pack.autoContrast,
+        homeTemplate: pack.homeTemplate,
     };
 }
 

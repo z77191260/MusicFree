@@ -19,6 +19,7 @@ import {
 } from './backgroundStore';
 
 import type {
+    HomeTemplate,
     ITheme,
     ThemeBackground,
     ThemeBackgroundBake,
@@ -50,6 +51,7 @@ interface StoredThemePackV2 {
     readonly colors: Record<string, string>;
     readonly background: StoredThemeBackgroundV2 | null;
     readonly autoContrast: boolean;
+    readonly homeTemplate: HomeTemplate | null;
 }
 
 interface StoredThemePreferencesV2 {
@@ -141,6 +143,7 @@ const BUILTIN_THEME_PACKS: readonly ThemePack[] = Object.freeze([
         colors: Object.freeze({}),
         background: null,
         autoContrast: true,
+        homeTemplate: null,
     }),
     Object.freeze({
         id: BUILTIN_DARK_PACK_ID,
@@ -149,6 +152,7 @@ const BUILTIN_THEME_PACKS: readonly ThemePack[] = Object.freeze([
         colors: Object.freeze({}),
         background: null,
         autoContrast: true,
+        homeTemplate: null,
     }),
     // —— 内置精选主题：固定色板常量，只读；主色一改覆盖，派生色（onPrimary / 音效强调色等）自动跟上 ——
     Object.freeze({
@@ -167,6 +171,7 @@ const BUILTIN_THEME_PACKS: readonly ThemePack[] = Object.freeze([
         }),
         background: null,
         autoContrast: true,
+        homeTemplate: 'discover' as const,
     }),
     Object.freeze({
         id: BUILTIN_LAVENDER_PACK_ID,
@@ -184,6 +189,7 @@ const BUILTIN_THEME_PACKS: readonly ThemePack[] = Object.freeze([
         }),
         background: null,
         autoContrast: true,
+        homeTemplate: 'discover' as const,
     }),
     Object.freeze({
         id: BUILTIN_FOREST_PACK_ID,
@@ -201,6 +207,7 @@ const BUILTIN_THEME_PACKS: readonly ThemePack[] = Object.freeze([
         }),
         background: null,
         autoContrast: true,
+        homeTemplate: 'classic' as const,
     }),
     Object.freeze({
         id: BUILTIN_SUNSET_PACK_ID,
@@ -218,6 +225,7 @@ const BUILTIN_THEME_PACKS: readonly ThemePack[] = Object.freeze([
         }),
         background: null,
         autoContrast: true,
+        homeTemplate: 'discover' as const,
     }),
     Object.freeze({
         id: BUILTIN_SAKURA_PACK_ID,
@@ -235,6 +243,7 @@ const BUILTIN_THEME_PACKS: readonly ThemePack[] = Object.freeze([
         }),
         background: null,
         autoContrast: true,
+        homeTemplate: 'classic' as const,
     }),
     Object.freeze({
         id: BUILTIN_PAPER_PACK_ID,
@@ -252,6 +261,7 @@ const BUILTIN_THEME_PACKS: readonly ThemePack[] = Object.freeze([
         }),
         background: null,
         autoContrast: true,
+        homeTemplate: 'classic' as const,
     }),
     Object.freeze({
         id: BUILTIN_MINT_PACK_ID,
@@ -269,6 +279,7 @@ const BUILTIN_THEME_PACKS: readonly ThemePack[] = Object.freeze([
         }),
         background: null,
         autoContrast: true,
+        homeTemplate: 'compact' as const,
     }),
     Object.freeze({
         id: BUILTIN_INK_PACK_ID,
@@ -286,6 +297,7 @@ const BUILTIN_THEME_PACKS: readonly ThemePack[] = Object.freeze([
         }),
         background: null,
         autoContrast: true,
+        homeTemplate: 'compact' as const,
     }),
 ]);
 
@@ -410,6 +422,7 @@ class Theme implements ITheme {
             colors: source.colors,
             background: null,
             autoContrast: source.autoContrast,
+            homeTemplate: source.homeTemplate,
         };
         this.#commit({
             ...preferences,
@@ -490,6 +503,20 @@ class Theme implements ITheme {
             pack.autoContrast === enabled
                 ? pack
                 : { ...pack, autoContrast: enabled },
+        );
+    }
+
+    setPackHomeTemplate(
+        packId: string,
+        homeTemplate: HomeTemplate | null,
+    ): void {
+        if (homeTemplate !== null && !isHomeTemplate(homeTemplate)) {
+            throw new TypeError(`无效首页模板：${String(homeTemplate)}`);
+        }
+        this.#updatePack(packId, pack =>
+            pack.homeTemplate === homeTemplate
+                ? pack
+                : { ...pack, homeTemplate },
         );
     }
 
@@ -725,6 +752,7 @@ class Theme implements ITheme {
                 colors: { ...pack.colors } as Record<string, string>,
                 background: pack.background ? { ...pack.background } : null,
                 autoContrast: pack.autoContrast,
+                homeTemplate: pack.homeTemplate,
             })),
             selection: { ...snapshot.selection },
         };
@@ -956,6 +984,7 @@ function normalizeStoredPack(value: unknown): ThemePack | null {
         colors: normalizeStoredColors(value.colors),
         background: normalizeStoredBackground(value.background),
         autoContrast: value.autoContrast !== false,
+        homeTemplate: normalizeHomeTemplate(value.homeTemplate),
     };
 }
 
@@ -964,6 +993,24 @@ function normalizeStoredName(value: unknown): string {
         return '';
     }
     return [...value.trim()].slice(0, THEME_PACK_NAME_MAX_LENGTH).join('');
+}
+
+const HOME_TEMPLATE_IDS: readonly HomeTemplate[] = [
+    'classic',
+    'compact',
+    'discover',
+];
+
+function isHomeTemplate(value: unknown): value is HomeTemplate {
+    return (
+        typeof value === 'string' &&
+        (HOME_TEMPLATE_IDS as readonly string[]).includes(value)
+    );
+}
+
+/** 老数据缺该字段 / 非法值一律视为跟随全局 */
+function normalizeHomeTemplate(value: unknown): HomeTemplate | null {
+    return isHomeTemplate(value) ? value : null;
 }
 
 function normalizeStoredColors(value: unknown): ThemeColorOverrides {

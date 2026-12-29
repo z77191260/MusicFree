@@ -12,6 +12,7 @@ import { os } from '@/infra/device';
 import systemGates from '@/infra/systemGates';
 import { isPlaybackActive } from '@/native/audioEngine';
 import { floatingLyric as nativeFloatingLyric } from '@/native/floatingLyric';
+import { lineProgressAt, windowText } from '@/utils/lyricWindow';
 
 import type { ConfigKey, IConfig } from '@/core/config';
 import type { ILyric, LyricContent } from '@/core/lyric';
@@ -47,6 +48,11 @@ export const DESKTOP_FONT_SIZE_STEPS = [14, 16, 18, 21, 24, 28, 32] as const;
 
 /** 状态栏条字号档位（dp，严格递增）：单行且贴顶，整体比卡片小一档 */
 export const STATUS_BAR_FONT_SIZE_STEPS = [12, 13, 14, 16, 18] as const;
+
+/** 悬浮歌词长句可见窗口（汉字宽单位）：桌面卡片原文两行、状态栏条单行、译文单行 */
+export const DESKTOP_LYRIC_WINDOW_UNITS = 24;
+export const STATUS_BAR_LYRIC_WINDOW_UNITS = 12;
+export const DESKTOP_TRANSLATION_WINDOW_UNITS = 12;
 
 /**
  * 把配置里的字号解析成实际生效的档位
@@ -144,6 +150,9 @@ export class FloatingLyric implements IFloatingLyric {
     #currentMusic: MusicItem | null = null;
     /** 播放态镜像：只用于浮层播放键的图标（是否画成暂停），命令裁决交给 player */
     #playing = false;
+    /** 最近一次播放位置（秒）与推给原生的文字（去重：窗口没变不重推，避免浮层反复闪字） */
+    #position = 0;
+    #lastLine: { original: string; translation: string } | null = null;
     #labels: FloatingLyricLabels = EMPTY_LABELS;
     #unsubs: Array<() => void> = [];
     /** UI 订阅：设置请求 / 权限请求 / 回正在播放页请求（app 启动订阅，随进程存活） */
@@ -187,6 +196,15 @@ export class FloatingLyric implements IFloatingLyric {
                 this.#player.subscribePlaybackState(state => {
                     this.#playing = isPlaybackActive(state);
                     this.#pushPlaying();
+                }),
+            );
+            this.#unsubs.push(
+                this.#player.subscribeProgress(progress => {
+                    if (!Number.isFinite(progress.position)) {
+                        return;
+                    }
+                    this.#position = progress.position;
+                    this.#pushContent();
                 }),
             );
             this.#unsubs.push(
@@ -429,6 +447,7 @@ export class FloatingLyric implements IFloatingLyric {
             await nativeFloatingLyric.show(this.#buildConfig());
             // show 成功即置已显示：先标记再据 disposed/shouldShow 决定收起，否则 dispose/关闭竞态会漏窗
             this.#isShown = true;
+            this.#lastLine = null;
             if (this.#disposed || !this.#shouldShow()) {
                 await this.#ensureHidden();
                 return;
@@ -445,6 +464,7 @@ export class FloatingLyric implements IFloatingLyric {
             return;
         }
         this.#isShown = false;
+        this.#lastLine = null;
         await nativeFloatingLyric.hide().catch(() => {});
     }
 
@@ -509,12 +529,44 @@ export class FloatingLyric implements IFloatingLyric {
         if (!this.#isShown) {
             return;
         }
+        let original: string;
+        let translation: string | null = null;
         if (this.#content.kind === 'line') {
-            const { line } = this.#content;
-            nativeFloatingLyric.setLine(line.text, line.translation ?? null);
+            const { line, next } = this.#content;
+            const mode = this.#config.get('floatingLyric.mode') ?? 'desktop';
+            const statusBar = mode === 'statusBar';
+            const timed = Number.isFinite(line.time);
+            const progress = timed
+                ? lineProgressAt(line, next?.time, this.#position)
+                : 0;
+            const maxUnits = statusBar
+                ? STATUS_BAR_LYRIC_WINDOW_UNITS
+                : DESKTOP_LYRIC_WINDOW_UNITS;
+            original = timed
+                ? windowText(line.text, progress, maxUnits)
+                : line.text;
+            if (line.translation) {
+                translation = timed
+                    ? windowText(
+                          line.translation,
+                          progress,
+                          DESKTOP_TRANSLATION_WINDOW_UNITS,
+                      )
+                    : line.translation;
+            }
         } else {
-            nativeFloatingLyric.setLine(this.#fallbackText(), null);
+            original = this.#fallbackText();
         }
+        const last = this.#lastLine;
+        if (
+            last &&
+            last.original === original &&
+            last.translation === (translation ?? '')
+        ) {
+            return;
+        }
+        this.#lastLine = { original, translation: translation ?? '' };
+        nativeFloatingLyric.setLine(original, translation);
     }
 
     /** 把播放态推给浮层（未显示则无窗口可推、跳过） */
