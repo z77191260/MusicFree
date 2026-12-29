@@ -64,8 +64,8 @@ export interface ConfigSchema {
     'basic.musicDetailAwake': boolean;
     /** 正在播放页：每次进入时先显示哪一屏 */
     'musicDetail.defaultView': 'cover' | 'lyric';
-    /** 界面：首页模板（入口区与推荐卡片排布）；主题包单独指定了模板时以主题为准 */
-    'appearance.homeTemplate': HomeTemplate;
+    /** 界面：首页模板（入口区与推荐卡片排布）；空串 = 未手动指定，跟随当前主题绑定的模板 */
+    'appearance.homeTemplate': HomeTemplate | '';
 
     // —— 下载 ——
     /** 下载：最大并发下载数（1–5） */
@@ -234,7 +234,7 @@ export const configDefaults: Partial<ConfigSchema> = {
     'basic.clickMusicInSearch': 'playMusic',
     'basic.musicDetailAwake': false,
     'musicDetail.defaultView': 'cover',
-    'appearance.homeTemplate': 'classic',
+    'appearance.homeTemplate': '',
     'basic.maxDownload': 3,
     'basic.downloadInterval': 0,
     'basic.defaultDownloadQuality': 'standard',
@@ -343,7 +343,7 @@ export const configRules = {
     'basic.clickMusicInSearch': oneOf('playMusic', 'playMusicAndReplace'),
     'basic.musicDetailAwake': isBoolean,
     'musicDetail.defaultView': oneOf('cover', 'lyric'),
-    'appearance.homeTemplate': oneOf('classic', 'compact', 'discover'),
+    'appearance.homeTemplate': oneOf('', 'classic', 'compact', 'discover'),
     'basic.maxDownload': integerInRange(1, 5),
     'basic.downloadInterval': integerInRange(0, 60_000),
     'basic.defaultDownloadQuality': isQualityKey,

@@ -1162,7 +1162,9 @@
             "compactDesc": "Entries in one compact row; more playlist rows visible",
             "discover": "Discover",
             "discoverDesc": "Large daily card + side-by-side picks and history",
-            "overriddenByTheme": "The active theme sets its own home layout, so this setting is ignored. Switch it back to Follow global in Edit theme → Home."
+            "followTheme": "Follow active theme",
+            "followThemeDesc": "Use the active theme's own home layout (current: {template})",
+            "followHint": "Pick any layout to pin it; it will no longer change with themes"
         },
         "mode": {
             "section": "Mode",

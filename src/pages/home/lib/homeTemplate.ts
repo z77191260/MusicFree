@@ -8,14 +8,15 @@ const HOME_TEMPLATE_IDS: readonly HomeTemplate[] = [
 ];
 
 /**
- * 生效的首页模板：主题包绑定优先，其次全局设置，最后回退经典（现状）
- * 主题包里 null 表示不指定、跟随全局
+ * 生效的首页模板：外观页手动选定优先（全局设置），其次主题包绑定，最后回退经典
+ * 全局为空串（未手动指定）时跟随当前主题自带的模板，主题包里也 null 则回退经典
+ * ——这样用户点选模板永远立即生效，不会被当前主题的绑定“吃掉”
  */
 function resolveHomeTemplate(
     packTemplate: HomeTemplate | null | undefined,
-    globalTemplate: HomeTemplate | null | undefined,
+    globalTemplate: HomeTemplate | '' | null | undefined,
 ): HomeTemplate {
-    return packTemplate ?? globalTemplate ?? 'classic';
+    return globalTemplate || packTemplate || 'classic';
 }
 
 export { HOME_TEMPLATE_IDS, resolveHomeTemplate };

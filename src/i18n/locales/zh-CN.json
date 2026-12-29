@@ -1130,7 +1130,9 @@
             "compactDesc": "入口收成一排小卡，歌单列表露出更多",
             "discover": "发现流",
             "discoverDesc": "每日推荐大卡 + 猜你喜欢 / 最近播放并排",
-            "overriddenByTheme": "当前主题已指定主页模板，此处设置暂不生效；可到「编辑主题 → 主页」改回跟随全局"
+            "followTheme": "跟随当前主题",
+            "followThemeDesc": "使用当前主题自带的主页模板（当前：{template}）",
+            "followHint": "点选任意模板即固定使用该模板，不再跟随主题切换"
         },
         "mode": {
             "section": "模式",

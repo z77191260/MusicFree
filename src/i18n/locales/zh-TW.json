@@ -1130,7 +1130,9 @@
             "compactDesc": "入口收成一排小卡，歌單列表露出更多",
             "discover": "發現流",
             "discoverDesc": "每日推薦大卡 + 猜你喜歡 / 最近播放並排",
-            "overriddenByTheme": "目前主題已指定首頁模板，此處設定暫不生效；可到「編輯主題 → 首頁」改回跟隨全域"
+            "followTheme": "跟隨目前主題",
+            "followThemeDesc": "使用目前主題自帶的首頁模板（目前：{template}）",
+            "followHint": "點選任意模板即固定使用該模板，不再跟隨主題切換"
         },
         "mode": {
             "section": "模式",
