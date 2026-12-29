@@ -2085,5 +2085,59 @@
         "refresh": "Refresh",
         "reasonTitle": "Today’s picks",
         "a11yOpen": "Open daily mix"
+    },
+    "playStats": {
+        "title": "Listening report",
+        "tabs": {
+            "week": "This week",
+            "month": "This month",
+            "all": "All time"
+        },
+        "stats": {
+            "plays": "Plays",
+            "time": "Listening time",
+            "activeDays": "Days listened",
+            "streak": "Day streak",
+            "dayValue": {
+                "one": "{count} day",
+                "other": "{count} days"
+            },
+            "topHourLine": "Most played hour: {range}"
+        },
+        "chart": {
+            "title": "Daily listening",
+            "recent": "Last {count} days",
+            "dateRange": "{from} – {to}"
+        },
+        "topTracks": "Most played tracks",
+        "topArtists": "Most played artists",
+        "playsCount": "{count}×",
+        "rangeEmpty": "No plays in this period yet",
+        "unknownArtist": "Unknown artist",
+        "empty": {
+            "title": "No listening report yet",
+            "description": "Play a few songs and your listening time, most played tracks and artists will show up here."
+        },
+        "clear": "Clear stats",
+        "clearConfirm": {
+            "title": "Clear stats",
+            "message": "All listening stats and reports will be deleted. Play history is not affected. Clearing stats also erases the long-term listening preferences used by recommendations, so suggestions may change. This cannot be undone."
+        },
+        "duration": {
+            "hour": {
+                "one": "{count} hour",
+                "other": "{count} hours"
+            },
+            "minute": {
+                "one": "{count} minute",
+                "other": "{count} minutes"
+            },
+            "second": {
+                "one": "{count} second",
+                "other": "{count} seconds"
+            },
+            "hourMinute": "{hours} h {minutes} min",
+            "minuteSecond": "{minutes} min {seconds} s"
+        }
     }
 }

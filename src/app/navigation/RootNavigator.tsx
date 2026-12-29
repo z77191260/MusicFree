@@ -32,6 +32,7 @@ import MusicDetailScreen from '@/pages/musicDetail';
 import MusicSelectionScreen from '@/pages/musicSelection';
 import PlaylistDetailScreen from '@/pages/playlistDetail';
 import PlaylistEditorScreen from '@/pages/playlistEditor';
+import PlayStatsScreen from '@/pages/playStats';
 import PluginAlbumDetailScreen from '@/pages/pluginAlbumDetail';
 import PluginManagerScreen from '@/pages/pluginManager';
 import PluginPlaylistDetailScreen from '@/pages/pluginPlaylistDetail';
@@ -77,6 +78,7 @@ export function RootNavigator() {
             <Stack.Screen name="Library" component={LibraryScreen} />
             <Stack.Screen name="SearchPage" component={SearchPageScreen} />
             <Stack.Screen name="History" component={HistoryScreen} />
+            <Stack.Screen name="PlayStats" component={PlayStatsScreen} />
             <Stack.Screen name="LocalMusic" component={LocalMusicScreen} />
             <Stack.Screen
                 name="LocalCollectionDetail"
@@ -140,10 +142,7 @@ export function RootNavigator() {
                 name="RecommendPlaylists"
                 component={RecommendPlaylistsScreen}
             />
-            <Stack.Screen
-                name="RecommendForYou"
-                component={RecommendScreen}
-            />
+            <Stack.Screen name="RecommendForYou" component={RecommendScreen} />
             <Stack.Screen
                 name="DailyRecommend"
                 component={DailyRecommendScreen}

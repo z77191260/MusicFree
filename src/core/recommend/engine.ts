@@ -24,6 +24,7 @@ import type {
     Candidate,
     CandidateSource,
     FeedbackEvent,
+    PlayStatTrack,
     Recommendation,
     StoredTagLookup,
     UserProfile,
@@ -309,7 +310,10 @@ function* rankCandidatesSteps(
         const chosenVec = vectors.get(chosen.key) ?? new Map();
         let sinceTick = 0;
         for (const cand of remaining) {
-            if ((sinceTick += 1) % 64 === 0 && Date.now() - sliceAt >= SLICE_BUDGET_MS) {
+            if (
+                (sinceTick += 1) % 64 === 0 &&
+                Date.now() - sliceAt >= SLICE_BUDGET_MS
+            ) {
                 yield;
                 sliceAt = Date.now();
             }
@@ -334,11 +338,7 @@ function* rankCandidatesSteps(
                 if (a.artist && a.artist === b.artist) {
                     bonus += 0.35;
                 }
-                if (
-                    a.album &&
-                    a.album === b.album &&
-                    a.title !== b.title
-                ) {
+                if (a.album && a.album === b.album && a.title !== b.title) {
                     bonus += 0.12;
                 }
                 if (a.platform === b.platform) {
@@ -484,17 +484,16 @@ export async function generateRankingsAsync(
     input: GenerateRankingsInput,
 ): Promise<Recommendation[]> {
     await new Promise<void>(resolve => setTimeout(resolve, 0));
-    return rankCandidatesAsync(
-        rankingInput(input, buildRankingGraphs(input)),
-    );
+    return rankCandidatesAsync(rankingInput(input, buildRankingGraphs(input)));
 }
 
-/** 从历史 / 收藏 / 自建歌单 / 反馈直接构造画像的便捷入口 */
+/** 从历史 / 收藏 / 自建歌单 / 反馈 / 听歌统计直接构造画像的便捷入口 */
 export function profileFrom(input: {
     history: readonly MusicItem[];
     favorite: readonly MusicItem[];
     playlists?: readonly (readonly MusicItem[])[];
     feedback: readonly FeedbackEvent[];
+    trackStats?: readonly PlayStatTrack[];
     now: number;
 }): UserProfile {
     return buildProfile(input);

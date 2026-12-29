@@ -17,6 +17,7 @@ import { mediaLibrary } from '@/core/mediaLibrary';
 import { mediaMeta } from '@/core/mediaMeta';
 import { player } from '@/core/player';
 import { playlist } from '@/core/playlist';
+import { playStats } from '@/core/playStats';
 import { pluginManager } from '@/core/plugin';
 import { recommend } from '@/core/recommend';
 import { sessionLyric } from '@/core/sessionLyric';
@@ -69,7 +70,9 @@ function isStringMap(value: unknown): value is Record<string, string> {
 }
 
 /** 从 getMediaSource 返回头取封面可复用的鉴权头（Range 等媒体请求专用头除外） */
-function artworkHeadersOfSource(source: unknown): Record<string, string> | undefined {
+function artworkHeadersOfSource(
+    source: unknown,
+): Record<string, string> | undefined {
     if (typeof source !== 'object' || source === null) {
         return undefined;
     }
@@ -222,6 +225,8 @@ export async function bootstrap(): Promise<void> {
     lyric.setup();
     // 算法推荐：挂播放反馈采集并后台预热（延迟 4 秒，不阻塞首屏）
     recommend.start();
+    // 听歌统计：挂播放事件采集（切歌 / 停止 / 出错时结算本次收听时长）
+    playStats.start();
     // 每日推荐：检查当天歌单，挂零点自动更新与回前台日期检查；不 await，不阻塞首屏
     dailyRecommend.setup();
     try {

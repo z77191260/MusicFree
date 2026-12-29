@@ -2014,5 +2014,55 @@
         "refresh": "刷新",
         "reasonTitle": "今日推荐",
         "a11yOpen": "打开每日推荐"
+    },
+    "playStats": {
+        "title": "听歌报告",
+        "tabs": {
+            "week": "本周",
+            "month": "本月",
+            "all": "全部"
+        },
+        "stats": {
+            "plays": "播放次数",
+            "time": "收听时长",
+            "activeDays": "听歌天数",
+            "streak": "连续听歌",
+            "dayValue": {
+                "other": "{count} 天"
+            },
+            "topHourLine": "最常收听时段：{range}"
+        },
+        "chart": {
+            "title": "每日收听",
+            "recent": "近 {count} 天",
+            "dateRange": "{from} – {to}"
+        },
+        "topTracks": "最常听的歌",
+        "topArtists": "最常听的歌手",
+        "playsCount": "{count} 次",
+        "rangeEmpty": "这段时间还没有播放记录",
+        "unknownArtist": "未知歌手",
+        "empty": {
+            "title": "还没有听歌报告",
+            "description": "播放几首歌之后，这里会统计你的收听时长、最常听的歌和歌手。"
+        },
+        "clear": "清空统计数据",
+        "clearConfirm": {
+            "title": "清空统计数据",
+            "message": "将删除全部听歌统计与报告，播放历史不受影响。清空后，推荐算法也会忘记你的长期收听偏好，推荐结果可能发生变化。此操作不可撤销。"
+        },
+        "duration": {
+            "hour": {
+                "other": "{count} 小时"
+            },
+            "minute": {
+                "other": "{count} 分钟"
+            },
+            "second": {
+                "other": "{count} 秒"
+            },
+            "hourMinute": "{hours} 小时 {minutes} 分",
+            "minuteSecond": "{minutes} 分 {seconds} 秒"
+        }
     }
 }

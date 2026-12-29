@@ -2,7 +2,12 @@ import { mediaKey } from '@/utils/media';
 
 import { normField } from './text';
 
-import type { FeedbackEvent, ProfileEntry, UserProfile } from './types';
+import type {
+    FeedbackEvent,
+    PlayStatTrack,
+    ProfileEntry,
+    UserProfile,
+} from './types';
 import type { MusicItem } from '@/types';
 
 /** 听歌会话间隔上限：相邻两次播放超过 30 分钟视为新会话 */
@@ -29,12 +34,48 @@ export const FIRST_LISTEN_DISCOUNT = 0.6;
 /** 低于此秒数视为加载 / 误触，不参与完成度打分 */
 export const MIN_FEEDBACK_SECONDS = 8;
 
+/** 长期重听加成：至少累计播放这么多次、且累计收听至少这么多秒，才认可为「反复在听」 */
+export const REPLAY_MIN_PLAYS = 3;
+export const REPLAY_MIN_SECONDS = 120;
+/** 重听加成：播放次数每翻一倍加 0.25 权重 */
+const REPLAY_BOOST_PER_DOUBLING = 0.25;
+/** 单曲重听加成上限：低于一次完整收听的 +1.0，高于泛泛听过的历史权重 */
+export const REPLAY_BOOST_CAP = 0.6;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** 指数时间衰减：age 越久权重越低，下限 0.05 */
 export function decay(ageMs: number, halfLifeDays: number): number {
     const ageDays = Math.max(0, ageMs) / DAY_MS;
     return Math.max(0.05, Math.pow(0.5, ageDays / halfLifeDays));
+}
+
+/**
+ * 单曲重听加成：min(上限, 0.25 × log2(播放次数)) × 时间衰减
+ *
+ * 与「最近一次完成度」互补：这里看跨会话累计播放了多少遍，给反复在听的老歌
+ * 一份长期偏好；累计不足门槛（<3 次或 <120 秒）返回 0
+ */
+export function replayBoost(
+    plays: number,
+    seconds: number,
+    lastAt: number,
+    now: number,
+): number {
+    if (
+        !Number.isFinite(plays) ||
+        !Number.isFinite(seconds) ||
+        plays < REPLAY_MIN_PLAYS ||
+        seconds < REPLAY_MIN_SECONDS
+    ) {
+        return 0;
+    }
+    const raw = Math.min(
+        REPLAY_BOOST_CAP,
+        REPLAY_BOOST_PER_DOUBLING * Math.log2(plays),
+    );
+    const age = Number.isFinite(lastAt) ? now - lastAt : 0;
+    return raw * decay(age, HALF_LIFE_DAYS);
 }
 
 /**
@@ -198,9 +239,18 @@ export function buildProfile(input: {
     favorite: readonly MusicItem[];
     playlists?: readonly (readonly MusicItem[])[];
     feedback: readonly FeedbackEvent[];
+    /** 听歌统计的曲目累计（可选；用于补长期重听偏好） */
+    trackStats?: readonly PlayStatTrack[];
     now: number;
 }): UserProfile {
-    const { history, favorite, playlists = [], feedback, now } = input;
+    const {
+        history,
+        favorite,
+        playlists = [],
+        feedback,
+        trackStats,
+        now,
+    } = input;
     const positive = new Map<string, ProfileEntry>();
     const byKey = new Map<string, MusicItem>();
     const heardKeys = new Set<string>();
@@ -245,6 +295,8 @@ export function buildProfile(input: {
     // 播放反馈：按完成度打分（每首歌只取最近一次，避免循环累加；首听打折）
     const { latest, counts } = latestFeedback(feedback);
     const dislikedKeys = new Set<string>();
+    /** 每首歌由反馈贡献的正权重（用于与统计的重听加成取较大值，避免重复计分） */
+    const feedbackWeight = new Map<string, number>();
     for (const [key, event] of latest) {
         let score = completionScore(event);
         if (score === 0) {
@@ -257,6 +309,7 @@ export function buildProfile(input: {
         if (score > 0) {
             if (item) {
                 addPositive(item, score, event.at);
+                feedbackWeight.set(key, score);
             }
             continue;
         }
@@ -270,6 +323,36 @@ export function buildProfile(input: {
             now - event.at <= NEGATIVE_WINDOW_DAYS * DAY_MS
         ) {
             dislikedKeys.add(key);
+        }
+    }
+
+    // 长期重听加成：统计的保留期比反馈事件长，补上「反复在听的老歌」
+    // 去重：反馈已给出正权重的曲目只取两者较大；最近一次明确负分的不再抬权重
+    if (trackStats && trackStats.length > 0) {
+        for (const stat of trackStats) {
+            const key = mediaKey(stat.item);
+            heardKeys.add(key);
+            if (!byKey.has(key)) {
+                byKey.set(key, stat.item);
+            }
+            const last = latest.get(key);
+            if (last && completionScore(last) < 0) {
+                continue;
+            }
+            const boost = replayBoost(
+                stat.plays,
+                stat.seconds,
+                stat.lastAt,
+                now,
+            );
+            if (boost <= 0) {
+                continue;
+            }
+            const covered = last ? feedbackWeight.get(key) ?? 0 : 0;
+            const delta = boost - covered;
+            if (delta > 0) {
+                addPositive(stat.item, delta, stat.lastAt);
+            }
         }
     }
 

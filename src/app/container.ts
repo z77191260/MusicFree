@@ -9,10 +9,7 @@ import { AudioEffect, provideAudioEffect } from '@/core/audioEffect';
 import { Backup, provideBackup } from '@/core/backup';
 import { Cast, provideCast } from '@/core/cast';
 import { Config, provideConfig } from '@/core/config';
-import {
-    DailyRecommend,
-    provideDailyRecommend,
-} from '@/core/dailyRecommend';
+import { DailyRecommend, provideDailyRecommend } from '@/core/dailyRecommend';
 import { Download, provideDownload } from '@/core/download';
 import { ErrorLog, provideErrorLog } from '@/core/errorLog';
 import { FloatingLyric, provideFloatingLyric } from '@/core/floatingLyric';
@@ -23,12 +20,9 @@ import { MediaLibrary, provideMediaLibrary } from '@/core/mediaLibrary';
 import { MediaMeta, provideMediaMeta } from '@/core/mediaMeta';
 import { PlaybackState, Player, providePlayer } from '@/core/player';
 import { Playlist, providePlaylist } from '@/core/playlist';
+import { PlayStats, providePlayStats } from '@/core/playStats';
 import { PluginManager, providePluginManager } from '@/core/plugin';
-import {
-    Recommend,
-    provideRecommend,
-    recommend,
-} from '@/core/recommend';
+import { Recommend, provideRecommend, recommend } from '@/core/recommend';
 import { provideSessionLyric, SessionLyric } from '@/core/sessionLyric';
 import { SleepTimer, provideSleepTimer } from '@/core/sleepTimer';
 import { provideTheme, Theme } from '@/core/theme';
@@ -80,6 +74,17 @@ export function assembleContainer(): void {
     // —— history：仅依赖 config ——
     const history = new History({ config });
     provideHistory(history);
+
+    // —— 听歌统计：订阅 player 播放事件（start() 在 bootstrap 挂接，与 recommend 追踪器同序）——
+    const playStats = new PlayStats({
+        subscribePlaybackStarted: player.subscribePlaybackStarted.bind(player),
+        subscribeCurrentMusic: player.subscribeCurrentMusic.bind(player),
+        subscribePlaybackState: player.subscribePlaybackState.bind(player),
+        subscribeProgress: cb =>
+            player.subscribeProgress(p => cb(p.position, p.duration)),
+        now: Date.now,
+    });
+    providePlayStats(playStats);
 
     // —— playlist：依赖 config + errorLog（迁移 / 水合降级只留痕不提示）；setup() 由 bootstrap 调、跑迁移阶梯 ——
     const playlist = new Playlist({ config, errorLog });
@@ -171,6 +176,22 @@ export function assembleContainer(): void {
             subscribePlaybackState: player.subscribePlaybackState.bind(player),
             subscribeProgress: cb =>
                 player.subscribeProgress(p => cb(p.position, p.duration)),
+            // 听歌统计的长期累计（只读适配）：推荐据此给反复在听的曲目补长期偏好
+            getPlayStats: () =>
+                Object.values(playStats.getStats().tracks).map(track => ({
+                    item: {
+                        platform: track.platform,
+                        id: track.id,
+                        title: track.title,
+                        artist: track.artist,
+                        album: track.album,
+                        artwork: track.artwork,
+                        duration: 0,
+                    },
+                    plays: track.plays,
+                    seconds: track.seconds,
+                    lastAt: track.lastAt,
+                })),
             now: Date.now,
         }),
     );

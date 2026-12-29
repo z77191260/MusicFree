@@ -2014,5 +2014,55 @@
         "refresh": "重新整理",
         "reasonTitle": "今日推薦",
         "a11yOpen": "開啟每日推薦"
+    },
+    "playStats": {
+        "title": "聽歌報告",
+        "tabs": {
+            "week": "本週",
+            "month": "本月",
+            "all": "全部"
+        },
+        "stats": {
+            "plays": "播放次數",
+            "time": "收聽時長",
+            "activeDays": "聽歌天數",
+            "streak": "連續聽歌",
+            "dayValue": {
+                "other": "{count} 天"
+            },
+            "topHourLine": "最常收聽時段：{range}"
+        },
+        "chart": {
+            "title": "每日收聽",
+            "recent": "近 {count} 天",
+            "dateRange": "{from} – {to}"
+        },
+        "topTracks": "最常聽的歌",
+        "topArtists": "最常聽的歌手",
+        "playsCount": "{count} 次",
+        "rangeEmpty": "這段時間還沒有播放記錄",
+        "unknownArtist": "未知歌手",
+        "empty": {
+            "title": "還沒有聽歌報告",
+            "description": "播放幾首歌之後，這裡會統計你的收聽時長、最常聽的歌和歌手。"
+        },
+        "clear": "清空統計資料",
+        "clearConfirm": {
+            "title": "清空統計資料",
+            "message": "將刪除全部聽歌統計與報告，播放歷史不受影響。清空後，推薦演算法也會忘記你的長期收聽偏好，推薦結果可能發生變化。此操作不可撤銷。"
+        },
+        "duration": {
+            "hour": {
+                "other": "{count} 小時"
+            },
+            "minute": {
+                "other": "{count} 分鐘"
+            },
+            "second": {
+                "other": "{count} 秒"
+            },
+            "hourMinute": "{hours} 小時 {minutes} 分",
+            "minuteSecond": "{minutes} 分 {seconds} 秒"
+        }
     }
 }

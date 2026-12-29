@@ -43,6 +43,7 @@ import type { NavigationProp } from '@react-navigation/native';
 type DrawerRoute =
     | 'Library'
     | 'SearchPage'
+    | 'PlayStats'
     | 'PluginManager'
     | 'BackupRestore'
     | 'Appearance'
@@ -263,6 +264,11 @@ export function DrawerContent(props: DrawerContentComponentProps) {
                         icon="search"
                         label={t('common.search')}
                         onPress={() => go('SearchPage')}
+                    />
+                    <DrawerRow
+                        icon="chart-column"
+                        label={t('playStats.title')}
+                        onPress={() => go('PlayStats')}
                     />
 
                     <View style={styles.gap} />

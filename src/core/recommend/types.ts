@@ -17,6 +17,17 @@ export interface FeedbackEvent {
     completed?: boolean;
 }
 
+/** 听歌统计里与长期偏好相关的曲目累计（由 app/container 从 core/playStats 适配，推荐侧不直接依赖统计模块） */
+export interface PlayStatTrack {
+    item: MusicItem;
+    /** 保留期内累计播放次数 */
+    plays: number;
+    /** 保留期内累计收听秒数 */
+    seconds: number;
+    /** 最近一次播放时间（毫秒时间戳） */
+    lastAt: number;
+}
+
 /** 候选曲目的来源标签 */
 export type CandidateOrigin =
     | 'history'
@@ -170,6 +181,8 @@ export interface RecommendDeps {
     subscribeProgress(
         cb: (position: number, duration: number) => void,
     ): () => void;
+    /** 听歌统计的曲目累计（可选：未接统计时推荐只吃历史 / 收藏 / 反馈） */
+    getPlayStats?(): readonly PlayStatTrack[];
     now(): number;
 }
 

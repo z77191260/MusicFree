@@ -85,16 +85,34 @@ export class Recommend {
     #detachTracker: (() => void) | null = null;
     #dirty = false;
     #lastFeedbackCount = 0;
+    /** 上次构建画像时读到的听歌统计特征（清空统计 / 新统计写入后据此标记过期） */
+    #statsSig = '';
 
     constructor(deps: RecommendDeps) {
         this.#deps = deps;
         this.#lastFeedbackCount = this.#store.getFeedback().length;
+        this.#statsSig = this.#statsSignature();
         this.#store.subscribe(() => {
             if (this.#store.getFeedback().length !== this.#lastFeedbackCount) {
                 this.#lastFeedbackCount = this.#store.getFeedback().length;
                 this.#dirty = true;
             }
         });
+    }
+
+    /** 统计快照的廉价指纹：曲目数 + 累计次数 + 累计秒数，变即过期 */
+    #statsSignature(): string {
+        const tracks = this.#deps.getPlayStats?.() ?? [];
+        if (tracks.length === 0) {
+            return '0:0:0';
+        }
+        let plays = 0;
+        let seconds = 0;
+        for (const track of tracks) {
+            plays += track.plays;
+            seconds += track.seconds;
+        }
+        return `${tracks.length}:${plays}:${Math.round(seconds)}`;
     }
 
     /** 挂载播放反馈采集；幂等 */
@@ -161,6 +179,12 @@ export class Recommend {
             return this.#inflight;
         }
         const now = this.#deps.now();
+        const statsSig = this.#statsSignature();
+        if (statsSig !== this.#statsSig) {
+            // 统计有变（含清空统计）：旧快照里的长期偏好已过期
+            this.#statsSig = statsSig;
+            this.#dirty = true;
+        }
         const cached = this.#store.getSnapshot();
         if (
             !force &&
@@ -265,12 +289,13 @@ export class Recommend {
             sourceCount: 0,
             pluginCount: 0,
         };
-        // 画像只吃本人的数据：历史 / 收藏 / 自建歌单 / 播放反馈（platform 榜单不进画像）
+        // 画像只吃本人的数据：历史 / 收藏 / 自建歌单 / 播放反馈 / 听歌统计的长期重听
         const profile = profileFrom({
             history,
             favorite,
             playlists: effectivePool.playlists,
             feedback,
+            trackStats: this.#deps.getPlayStats?.(),
             now,
         });
         // 探索位：排除近 7 天探索过的歌；连续 2 首探索歌被快速切走则降频但不归零
@@ -338,6 +363,7 @@ export class Recommend {
             history: this.#deps.getHistory(),
             favorite: this.#deps.getFavorite(),
             feedback: this.#store.getFeedback(),
+            trackStats: this.#deps.getPlayStats?.(),
             now,
         });
         return {
