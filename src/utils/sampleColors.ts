@@ -15,6 +15,15 @@ interface SampledColors {
     readonly dominantColor: string | null;
 }
 
+/** 背景渐变用的扩展取色：在平均色与主色之外再给出「第二主色」 */
+interface PaletteColors extends SampledColors {
+    /**
+     * 第二主色（`#RRGGBB`）：与主色色相相隔至少 SECONDARY_MIN_BIN_GAP 档的最强色相档；
+     * 整图只有一种色相 / 无彩色时为 null，调用方按主色派生近似色
+     */
+    readonly secondaryColor: string | null;
+}
+
 const AVERAGE_COLOR_FALLBACK = '#808080';
 /**
  * 主色调的入选门槛：饱和度太低是灰 / 近白，明度太低是近黑——都不算「一个颜色」
@@ -31,6 +40,8 @@ const HUE_BINS = 12;
 const HUE_BIN_WIDTH = 360 / HUE_BINS;
 /** 有彩色的像素合计占比低于此值就当整图没颜色：几乎全灰的图里几个彩色噪点不该决定强调色 */
 const ACCENT_MIN_COVERAGE = 0.04;
+/** 第二主色与主色至少隔两档（60°）：再近就只是同一片色相的边缘，做渐变拉不开层次 */
+const SECONDARY_MIN_BIN_GAP = 2;
 
 interface HueBin {
     weight: number;
@@ -40,7 +51,7 @@ interface HueBin {
     blue: number;
 }
 
-function sampleColors(pixels: Float32Array | Uint8Array): SampledColors {
+function samplePalette(pixels: Float32Array | Uint8Array): PaletteColors {
     const scale = pixels instanceof Float32Array ? 255 : 1;
     let red = 0;
     let green = 0;
@@ -80,26 +91,59 @@ function sampleColors(pixels: Float32Array | Uint8Array): SampledColors {
         bin.blue += b * saturation;
     }
     if (count === 0) {
-        return { averageColor: AVERAGE_COLOR_FALLBACK, dominantColor: null };
+        return {
+            averageColor: AVERAGE_COLOR_FALLBACK,
+            dominantColor: null,
+            secondaryColor: null,
+        };
     }
     const averageColor = toHex(red / count, green / count, blue / count);
     let dominant = bins[0]!;
-    for (const bin of bins) {
+    let dominantIndex = 0;
+    for (let i = 0; i < bins.length; i += 1) {
+        const bin = bins[i]!;
         if (bin.weight > dominant.weight) {
             dominant = bin;
+            dominantIndex = i;
         }
     }
     if (dominant.count === 0 || qualified / count < ACCENT_MIN_COVERAGE) {
-        return { averageColor, dominantColor: null };
+        return { averageColor, dominantColor: null, secondaryColor: null };
+    }
+    // 第二主色：与主色色相相隔至少 SECONDARY_MIN_BIN_GAP 档的最强一档（环形距离）
+    let secondary: HueBin | null = null;
+    for (let i = 0; i < bins.length; i += 1) {
+        const distance = Math.abs(i - dominantIndex);
+        const ringDistance = Math.min(distance, HUE_BINS - distance);
+        if (ringDistance < SECONDARY_MIN_BIN_GAP) {
+            continue;
+        }
+        const bin = bins[i]!;
+        if (
+            bin.count > 0 &&
+            (secondary === null || bin.weight > secondary.weight)
+        ) {
+            secondary = bin;
+        }
     }
     return {
         averageColor,
-        dominantColor: toHex(
-            dominant.red / dominant.weight,
-            dominant.green / dominant.weight,
-            dominant.blue / dominant.weight,
-        ),
+        dominantColor: binColor(dominant),
+        secondaryColor: secondary ? binColor(secondary) : null,
     };
+}
+
+function binColor(bin: HueBin): string {
+    return toHex(
+        bin.red / bin.weight,
+        bin.green / bin.weight,
+        bin.blue / bin.weight,
+    );
+}
+
+function sampleColors(pixels: Float32Array | Uint8Array): SampledColors {
+    const { averageColor, dominantColor } = samplePalette(pixels);
+    return { averageColor, dominantColor };
 }
 
 /** 色相（0–360）落到哪一档（缝在半档处）；max === min 的灰在调用前已被饱和度门槛挡掉 */
@@ -135,5 +179,5 @@ function toHexByte(value: number): string {
         .padStart(2, '0');
 }
 
-export { AVERAGE_COLOR_FALLBACK, sampleColors };
-export type { SampledColors };
+export { AVERAGE_COLOR_FALLBACK, sampleColors, samplePalette };
+export type { PaletteColors, SampledColors };

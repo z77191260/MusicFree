@@ -1,5 +1,5 @@
 import { colord } from './color';
-import { sampleColors } from './sampleColors';
+import { sampleColors, samplePalette } from './sampleColors';
 
 /** 按 RGB 列表拼一块 RGBA_8888 像素缓冲 */
 function pixels(colors: readonly (readonly [number, number, number])[]) {
@@ -134,5 +134,49 @@ describe('主色调', () => {
                 ]),
             ).dominantColor,
         ).toBe('#dc0000');
+    });
+});
+
+describe('第二主色（氛围底渐变用）', () => {
+    it('与主色相隔足够远的次强色相档成为 second 染色；sampleColors 不多带字段', () => {
+        const buffer = pixels([
+            ...repeat([30, 120, 220] as const, 60),
+            ...repeat([220, 60, 50] as const, 30),
+        ]);
+        const palette = samplePalette(buffer);
+        expect(palette.dominantColor).not.toBeNull();
+        expect(palette.secondaryColor).not.toBeNull();
+        expect(colord(palette.dominantColor!).toHsl().h).toBeGreaterThan(190);
+        expect(colord(palette.dominantColor!).toHsl().h).toBeLessThan(230);
+        const secondaryHue = colord(palette.secondaryColor!).toHsl().h;
+        expect(Math.min(secondaryHue, 360 - secondaryHue)).toBeLessThan(20);
+        // 旧接口形状不变（只有平均色 + 主色）
+        expect(Object.keys(sampleColors(buffer)).sort()).toEqual([
+            'averageColor',
+            'dominantColor',
+        ]);
+    });
+
+    it('相邻色相档不算第二主色（相差不到两档 60°）', () => {
+        const palette = samplePalette(
+            pixels([
+                ...repeat([220, 60, 50] as const, 50), // 红 ~350°
+                ...repeat([220, 100, 50] as const, 40), // 橙 ~12°
+            ]),
+        );
+        expect(palette.dominantColor).not.toBeNull();
+        expect(palette.secondaryColor).toBeNull();
+    });
+
+    it('整图单一色相 / 全灰时没有第二主色', () => {
+        expect(
+            samplePalette(pixels(repeat([30, 120, 220] as const, 20)))
+                .secondaryColor,
+        ).toBeNull();
+        const gray = samplePalette(
+            pixels(repeat([128, 128, 128] as const, 20)),
+        );
+        expect(gray.dominantColor).toBeNull();
+        expect(gray.secondaryColor).toBeNull();
     });
 });

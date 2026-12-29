@@ -37,6 +37,14 @@ export {
     type Colors,
     type ThemeColorOverride,
 } from './tokens/colors';
+export {
+    BACKDROP_BASE_VECTOR,
+    BACKDROP_PRIMARY_VECTOR,
+    BACKDROP_SECONDARY_VECTOR,
+    buildCoverGradient,
+    NEUTRAL_BACKDROP_GRADIENT,
+    type BackdropGradient,
+} from './coverGradient';
 export { space } from './tokens/space';
 export { radius } from './tokens/radius';
 export { borderWidth } from './tokens/borderWidth';
