@@ -52,6 +52,7 @@ import GaugeIcon from '@/assets/icons/gauge.svg';
 import GripVerticalIcon from '@/assets/icons/grip-vertical.svg';
 import HeartIcon from '@/assets/icons/heart.svg';
 import HeartFilledIcon from '@/assets/icons/heart-filled.svg';
+import HeartOffIcon from '@/assets/icons/heart-off.svg';
 import HistoryIcon from '@/assets/icons/history.svg';
 import HouseIcon from '@/assets/icons/house.svg';
 import IdCardIcon from '@/assets/icons/id-card.svg';
@@ -164,6 +165,7 @@ export type IconName =
     | 'grip-vertical'
     | 'heart'
     | 'heart-filled'
+    | 'heart-off'
     | 'history'
     | 'house'
     | 'id-card'
@@ -276,6 +278,7 @@ export const iconMap: Record<IconName, FC<SvgProps>> = {
     'grip-vertical': GripVerticalIcon,
     'heart': HeartIcon,
     'heart-filled': HeartFilledIcon,
+    'heart-off': HeartOffIcon,
     'history': HistoryIcon,
     'house': HouseIcon,
     'id-card': IdCardIcon,

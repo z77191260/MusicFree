@@ -1,6 +1,6 @@
 /**
  * 播放页底部信息区：歌名/歌手/音质 → 功能图标行 → 细进度条 → 底部三键（音乐库 / 播放暂停 / 歌词）
- * 动作判据沿用 useNowPlayingSongTools 与既有面板（评论 / 分享 / 队列 / 更多），不复制业务逻辑
+ * 动作判据沿用 useNowPlayingSongTools 与既有面板（评论 / 下载 / 队列 / 更多），不复制业务逻辑
  */
 import { useNavigation } from '@react-navigation/native';
 import { memo, useCallback } from 'react';
@@ -16,9 +16,7 @@ import { layout, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
 import { colord } from '@/utils/color';
-import { firstNonBlank } from '@/utils/text';
 import { showPlayQueuePanel } from '@/widgets/overlays/PlayQueuePanel';
-import { showSharePosterPanel } from '@/widgets/overlays/SharePosterPanel';
 import { Progress } from '@/widgets/player/Progress';
 
 import { useNowPlayingSongTools } from '../hooks/useNowPlayingSongTools';
@@ -64,8 +62,13 @@ export const PlayerDock = memo(function PlayerDockBase({
         currentMusic,
         isFavorited,
         toggleFavorite,
+        isDisliked,
+        toggleDislike,
         quality,
         supportsComment,
+        downloaded,
+        canDownload,
+        requestDownload,
     } = useNowPlayingSongTools();
 
     const inPlayback =
@@ -82,18 +85,6 @@ export const PlayerDock = memo(function PlayerDockBase({
         }
         navigation.navigate('MusicComments', { ticket: stash(live) });
     }, [navigation]);
-
-    const openShare = useCallback(() => {
-        const live = player.getCurrentMusic();
-        if (!live) {
-            return;
-        }
-        showSharePosterPanel({
-            title: firstNonBlank(live.title) ?? t('media.unknownTitle'),
-            artist: firstNonBlank(live.artist),
-            artwork: live.artwork,
-        });
-    }, [t]);
 
     const openLibrary = useCallback(() => {
         navigation.navigate('Library');
@@ -148,7 +139,7 @@ export const PlayerDock = memo(function PlayerDockBase({
                 </View>
             </View>
 
-            {/* 功能图标行：收藏 / 评论 / 分享 —— 队列 / 更多 */}
+            {/* 功能图标行：收藏 / 不喜欢 / 评论 / 下载 —— 队列 / 更多 */}
             <View style={styles.actions}>
                 <View style={styles.actionGroup}>
                     <IconButton
@@ -160,6 +151,14 @@ export const PlayerDock = memo(function PlayerDockBase({
                         onPress={toggleFavorite}
                     />
                     <IconButton
+                        icon="heart-off"
+                        size="lg"
+                        tone={isDisliked ? 'coverAccent' : 'coverText'}
+                        checked={isDisliked}
+                        accessibilityLabel={t('musicDetail.tools.dislike')}
+                        onPress={toggleDislike}
+                    />
+                    <IconButton
                         icon="message-circle"
                         size="lg"
                         tone="coverText"
@@ -168,11 +167,20 @@ export const PlayerDock = memo(function PlayerDockBase({
                         onPress={openComments}
                     />
                     <IconButton
-                        icon="share-2"
+                        icon={downloaded ? 'circle-check' : 'cloud-download'}
                         size="lg"
                         tone="coverText"
-                        accessibilityLabel={t('common.share')}
-                        onPress={openShare}
+                        disabled={!canDownload}
+                        accessibilityLabel={
+                            downloaded
+                                ? t('musicDetail.tools.downloaded')
+                                : t('common.download')
+                        }
+                        onPress={() => {
+                            if (currentMusic) {
+                                requestDownload(currentMusic);
+                            }
+                        }}
                     />
                 </View>
                 <View style={styles.actionGroup}>

@@ -1,5 +1,6 @@
 import { mediaKey } from '@/utils/media';
 
+import { dislikeIdOf } from './dislike';
 import { normField } from './text';
 
 import type {
@@ -241,6 +242,8 @@ export function buildProfile(input: {
     feedback: readonly FeedbackEvent[];
     /** 听歌统计的曲目累计（可选；用于补长期重听偏好） */
     trackStats?: readonly PlayStatTrack[];
+    /** 用户手动标记「不喜欢」的曲目 id（跨平台同曲身份）：不算进口味，也不作为正反馈 */
+    disliked?: ReadonlySet<string>;
     now: number;
 }): UserProfile {
     const {
@@ -249,11 +252,18 @@ export function buildProfile(input: {
         playlists = [],
         feedback,
         trackStats,
+        disliked = new Set<string>(),
         now,
     } = input;
     const positive = new Map<string, ProfileEntry>();
     const byKey = new Map<string, MusicItem>();
     const heardKeys = new Set<string>();
+    /**「不喜欢」判定：同一首歌换平台出现也命中 */
+    const blocked = (item: MusicItem): boolean =>
+        disliked.size > 0 &&
+        (disliked.has(mediaKey(item)) || disliked.has(dislikeIdOf(item)));
+    // 不喜欢的历史不算进会话、最近收听与画像
+    const tasteHistory = history.filter(item => !blocked(item));
 
     const addPositive = (item: MusicItem, weight: number, at: number) => {
         const key = mediaKey(item);
@@ -268,14 +278,16 @@ export function buildProfile(input: {
         }
     };
 
-    // 历史：主信号，越近权重越高
-    for (const item of history) {
+    // 历史：主信号，越近权重越高（不喜欢的不算进口味）
+    for (const item of tasteHistory) {
         const at = typeof item.playedAt === 'number' ? item.playedAt : now;
         addPositive(item, 1.0 * decay(now - at, HALF_LIFE_DAYS), at);
     }
-    // 收藏：最强的显式偏好，不衰减
+    // 收藏：最强的显式偏好，不衰减（不喜欢的不算）
     for (const item of favorite) {
-        addPositive(item, FAVORITE_WEIGHT, now);
+        if (!blocked(item)) {
+            addPositive(item, FAVORITE_WEIGHT, now);
+        }
     }
     // 自建歌单：你亲手收进去的歌 = 明确的喜欢（不衰减；只取前 MAX_PLAYLIST_TRACKS 首，按歌单顺序）
     let playlistTracks = 0;
@@ -283,6 +295,9 @@ export function buildProfile(input: {
         for (const item of playlist) {
             if (playlistTracks >= MAX_PLAYLIST_TRACKS) {
                 break;
+            }
+            if (blocked(item)) {
+                continue;
             }
             addPositive(item, PLAYLIST_TRACK_WEIGHT, now);
             playlistTracks++;
@@ -307,7 +322,7 @@ export function buildProfile(input: {
         }
         const item = byKey.get(key);
         if (score > 0) {
-            if (item) {
+            if (item && !blocked(item)) {
                 addPositive(item, score, event.at);
                 feedbackWeight.set(key, score);
             }
@@ -330,6 +345,9 @@ export function buildProfile(input: {
     // 去重：反馈已给出正权重的曲目只取两者较大；最近一次明确负分的不再抬权重
     if (trackStats && trackStats.length > 0) {
         for (const stat of trackStats) {
+            if (blocked(stat.item)) {
+                continue;
+            }
             const key = mediaKey(stat.item);
             heardKeys.add(key);
             if (!byKey.has(key)) {
@@ -383,17 +401,18 @@ export function buildProfile(input: {
         artistWeights.set(artist, Math.max(0, cur - level * 1.2));
     }
 
-    const sessions = splitSessions(history, now);
+    const sessions = splitSessions(tasteHistory, now);
 
     return {
         positive,
         artistWeights,
         albumWeights,
         sessions,
-        recent: history.slice(0, 12),
+        recent: tasteHistory.slice(0, 12),
         skipCounts,
         skippedArtists,
         dislikedKeys,
+        dislikedIds: new Set(disliked),
         heardKeys,
         feedbackCount: feedback.length,
     };

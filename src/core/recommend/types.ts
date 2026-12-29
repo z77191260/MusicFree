@@ -100,6 +100,8 @@ export interface UserProfile {
     skippedArtists: Map<string, number>;
     /** 近期低比例跳过的曲目 key（用于类型级负反馈统计） */
     dislikedKeys: Set<string>;
+    /** 用户手动标记「不喜欢」的曲目（跨平台同曲身份；不参与口味计算且推荐直接排除） */
+    dislikedIds: Set<string>;
     /** 已听过的曲目 key（推荐结果默认排除，冷启动候选不足时再放宽） */
     heardKeys: Set<string>;
     /** 反馈事件总数 */

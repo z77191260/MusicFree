@@ -193,6 +193,7 @@
         "restoreDefaultLyricSuccess": "已恢复默认歌词",
         "tools": {
             "favorite": "收藏",
+            "dislike": "不喜欢",
             "downloaded": "已下载",
             "comment": "评论",
             "audioEffect": "音效"

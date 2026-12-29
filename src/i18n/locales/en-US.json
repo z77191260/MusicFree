@@ -194,6 +194,7 @@
         "restoreDefaultLyricSuccess": "Default lyrics restored",
         "tools": {
             "favorite": "Favorite",
+            "dislike": "Dislike",
             "downloaded": "Downloaded",
             "comment": "Comment",
             "audioEffect": "Effects"

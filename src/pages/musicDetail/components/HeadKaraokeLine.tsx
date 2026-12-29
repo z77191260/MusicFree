@@ -4,7 +4,7 @@
  * 单行不折行（保持顶部高度稳定）；整句放得下就居中，放不下时以当前唱到的位置为锚点平滑滑动，
  * 唱到后面时后面的字从右侧滑出来，句尾停在最右显示完整
  */
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useMemo, useRef } from 'react';
 import {
     StyleSheet,
     View,
@@ -128,12 +128,6 @@ export const HeadKaraokeLine = memo(function HeadKaraokeLineBase({
     const contentWidth = useSharedValue(0);
     const viewportWidth = useSharedValue(0);
 
-    useEffect(() => {
-        boxesRef.current = [];
-        boxes.value = [];
-        contentWidth.value = 0;
-    }, [segments, boxes, contentWidth]);
-
     const onViewportLayout = (event: LayoutChangeEvent) => {
         viewportWidth.value = event.nativeEvent.layout.width;
     };
@@ -203,7 +197,9 @@ export const HeadKaraokeLine = memo(function HeadKaraokeLineBase({
             <Animated.View style={[styles.row, slideStyle]}>
                 {segments.map((segment, i) => (
                     <SegmentText
-                        key={i}
+                        // 带行起点做 key：换行时强制重建片段，保证每段都重新上报布局
+                        // （否则等宽的单字片段布局没变不会触发 onLayout，宽度视为未测量而退回左对齐）
+                        key={`${start}-${i}`}
                         text={segment.text}
                         start={segment.time}
                         end={ends[i] ?? segment.time}

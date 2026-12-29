@@ -2,7 +2,7 @@
  * 正在播放页 · 横屏宽屏（平板横屏 / 车机横屏）
  *
  * 参考主流音乐 App 的大屏排版（Apple Music 平板横屏、QQ 音乐 HD / 网易云 HD 车机版）：
- * - 左栏：大封面 + 歌名/歌手/音质 + 收藏评论分享更多 + 进度条时间 + 完整走带控件（循环/上一首/播放/下一首/队列）
+ * - 左栏：大封面 + 歌名/歌手/音质 + 收藏不喜欢评论下载更多 + 进度条时间 + 完整走带控件（循环/上一首/播放/下一首/队列）
  * - 右栏：一整张半透明玻璃歌词卡，歌词常驻、无需竖起翻页切换；工具行与翻译音译开关保持原入口
  * - 竖屏仍走 PlayerPage 的翻页版，本组件只由 PlayerPage 在宽屏分支渲染
  */
@@ -23,8 +23,6 @@ import { layout, radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
 import { colord } from '@/utils/color';
-import { firstNonBlank } from '@/utils/text';
-import { showSharePosterPanel } from '@/widgets/overlays/SharePosterPanel';
 import { PlayControls } from '@/widgets/player/PlayControls';
 import { PlayerCoverArt } from '@/widgets/player/PlayerCoverArt';
 import { Progress } from '@/widgets/player/Progress';
@@ -80,8 +78,13 @@ export const PlayerWide = memo(function PlayerWideBase({
         currentMusic,
         isFavorited,
         toggleFavorite,
+        isDisliked,
+        toggleDislike,
         quality,
         supportsComment,
+        downloaded,
+        canDownload,
+        requestDownload,
     } = useNowPlayingSongTools();
 
     // 封面取左栏剩余空间里的最大正方形：artArea 是 flex:1，随窗口高度自适应
@@ -105,18 +108,6 @@ export const PlayerWide = memo(function PlayerWideBase({
         }
         navigation.navigate('MusicComments', { ticket: stash(live) });
     }, [navigation]);
-
-    const openShare = useCallback(() => {
-        const live = player.getCurrentMusic();
-        if (!live) {
-            return;
-        }
-        showSharePosterPanel({
-            title: firstNonBlank(live.title) ?? t('media.unknownTitle'),
-            artist: firstNonBlank(live.artist),
-            artwork: live.artwork,
-        });
-    }, [t]);
 
     const cardBg = colord(colors.coverText).alpha(0.06).toRgbString();
 
@@ -194,6 +185,18 @@ export const PlayerWide = memo(function PlayerWideBase({
                                 onPress={toggleFavorite}
                             />
                             <IconButton
+                                icon="heart-off"
+                                size="lg"
+                                tone={
+                                    isDisliked ? 'coverAccent' : 'coverText'
+                                }
+                                checked={isDisliked}
+                                accessibilityLabel={t(
+                                    'musicDetail.tools.dislike',
+                                )}
+                                onPress={toggleDislike}
+                            />
+                            <IconButton
                                 icon="message-circle"
                                 size="lg"
                                 tone="coverText"
@@ -204,11 +207,24 @@ export const PlayerWide = memo(function PlayerWideBase({
                                 onPress={openComments}
                             />
                             <IconButton
-                                icon="share-2"
+                                icon={
+                                    downloaded
+                                        ? 'circle-check'
+                                        : 'cloud-download'
+                                }
                                 size="lg"
                                 tone="coverText"
-                                accessibilityLabel={t('common.share')}
-                                onPress={openShare}
+                                disabled={!canDownload}
+                                accessibilityLabel={
+                                    downloaded
+                                        ? t('musicDetail.tools.downloaded')
+                                        : t('common.download')
+                                }
+                                onPress={() => {
+                                    if (currentMusic) {
+                                        requestDownload(currentMusic);
+                                    }
+                                }}
                             />
                         </View>
                         <NowPlayingMoreButton

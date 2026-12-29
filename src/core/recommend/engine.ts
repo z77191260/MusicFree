@@ -1,5 +1,6 @@
 import { mediaKey } from '@/utils/media';
 
+import { dislikeIdOf } from './dislike';
 import { insertExplores, MAX_PER_ARTIST, type ExploreOptions } from './explore';
 import { versionFamily } from './features';
 import {
@@ -181,9 +182,13 @@ function* rankCandidatesSteps(
     const maxArtistWeight = Math.max(1, ...profile.artistWeights.values());
     const maxAlbumWeight = Math.max(1, ...profile.albumWeights.values());
 
-    // 明确不喜欢（近 30 天内低比例跳过 ≥ 2 且最后状态仍是负分）直接排除
+    // 明确不喜欢（近 30 天内低比例跳过 ≥ 2 且最后状态仍是负分）与手动标记「不喜欢」直接排除
+    const dislikedIds = profile.dislikedIds ?? new Set<string>();
     let pool = candidates.filter(
-        c => (profile.skipCounts.get(mediaKey(c.item)) ?? 0) < 2,
+        c =>
+            (profile.skipCounts.get(mediaKey(c.item)) ?? 0) < 2 &&
+            !dislikedIds.has(mediaKey(c.item)) &&
+            !dislikedIds.has(dislikeIdOf(c.item)),
     );
     // 已听过的默认不重复推；不足 limit 时再放宽（降权）
     let allowHeard = false;
@@ -505,6 +510,8 @@ export function profileFrom(input: {
     playlists?: readonly (readonly MusicItem[])[];
     feedback: readonly FeedbackEvent[];
     trackStats?: readonly PlayStatTrack[];
+    /** 手动标记「不喜欢」的曲目 id（跨平台同曲身份） */
+    disliked?: ReadonlySet<string>;
     now: number;
 }): UserProfile {
     return buildProfile(input);

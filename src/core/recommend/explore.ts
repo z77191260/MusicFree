@@ -1,5 +1,6 @@
 import { mediaKey } from '@/utils/media';
 
+import { dislikeIdOf } from './dislike';
 import { versionFamily, versionOf } from './features';
 import { zeroBreakdown } from './scoring';
 import { normField } from './text';
@@ -99,7 +100,9 @@ export function insertExplores(input: {
             }
             if (
                 (profile.skipCounts.get(key) ?? 0) > 0 ||
-                profile.dislikedKeys.has(key)
+                profile.dislikedKeys.has(key) ||
+                profile.dislikedIds?.has(key) ||
+                profile.dislikedIds?.has(dislikeIdOf(candidate.item))
             ) {
                 return false;
             }

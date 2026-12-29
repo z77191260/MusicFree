@@ -1,4 +1,9 @@
-import { useEffect, useCallback, useState } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useState,
+    useSyncExternalStore,
+} from 'react';
 
 import { createUiNotifier } from '@/infra/uiMirror';
 import { mediaKey } from '@/utils/media';
@@ -9,6 +14,7 @@ import {
     type CandidatePool,
     type StoredCandidate,
 } from './candidates';
+import { dislikeIdOf } from './dislike';
 import {
     generateRankingsAsync,
     profileFrom,
@@ -164,6 +170,29 @@ export class Recommend {
         this.#store.clearCache();
     }
 
+    /** 某首歌是否被用户标记「不喜欢」（跨平台同曲身份） */
+    isDislikedId(id: string): boolean {
+        return this.#store.isDislikedId(id);
+    }
+
+    /** 当前曲目是否被标记「不喜欢」 */
+    isDisliked(item: MusicItem): boolean {
+        return this.#store.isDislikedId(dislikeIdOf(item));
+    }
+
+    /**
+     * 切换「不喜欢」：持久化后立即后台重排（用现有候选池，不发网络请求）
+     * 返回切换后的状态
+     */
+    toggleDislike(item: MusicItem): boolean {
+        const id = dislikeIdOf(item);
+        const next = !this.#store.isDislikedId(id);
+        this.#store.setDisliked(id, next, this.#deps.now());
+        this.#dirty = true;
+        this.refresh().catch(() => {});
+        return next;
+    }
+
     /**
      * 生成 / 刷新推荐（异步、可并发复用同一在途请求）
      * - force = true：跳过缓存并重新抓候选池（会发网络请求）
@@ -236,9 +265,17 @@ export class Recommend {
             return [];
         }
         const out: MusicItem[] = [];
+        const disliked = this.#store.getDislikedIds();
         for (const candidate of pool.candidates) {
             const key = mediaKey(candidate.item);
             if (excludeKeys.has(key)) {
+                continue;
+            }
+            if (
+                disliked.size > 0 &&
+                (disliked.has(key) ||
+                    disliked.has(dislikeIdOf(candidate.item)))
+            ) {
                 continue;
             }
             out.push(candidate.item);
@@ -296,6 +333,7 @@ export class Recommend {
             playlists: effectivePool.playlists,
             feedback,
             trackStats: this.#deps.getPlayStats?.(),
+            disliked: this.#store.getDislikedIds(),
             now,
         });
         // 探索位：排除近 7 天探索过的歌；连续 2 首探索歌被快速切走则降频但不归零
@@ -364,6 +402,7 @@ export class Recommend {
             favorite: this.#deps.getFavorite(),
             feedback: this.#store.getFeedback(),
             trackStats: this.#deps.getPlayStats?.(),
+            disliked: this.#store.getDislikedIds(),
             now,
         });
         return {
@@ -446,6 +485,25 @@ export function useRecommendations(options?: { autoRefresh?: boolean }): {
     return { snapshot, loading, refresh };
 }
 
+/**
+ * 当前曲目是否被标记「不喜欢」
+ * 订阅推荐 store：切换后所有用到的按钮即时刷新；按跨平台同曲身份判定
+ */
+export function useIsDisliked(item: MusicItem | null): boolean {
+    const id = item ? dislikeIdOf(item) : '';
+    const subscribe = useCallback((cb: () => void) => {
+        if (!recommend) {
+            return () => undefined;
+        }
+        return recommend.subscribe(cb);
+    }, []);
+    const getSnapshot = useCallback(
+        () => (id && recommend ? recommend.isDislikedId(id) : false),
+        [id],
+    );
+    return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
 export {
     addRecommendationQueueKeys,
     clearRecommendationQueue,
@@ -456,6 +514,7 @@ export {
     RECOMMEND_FEED_SIZE,
     RECOMMEND_FEED_TAIL,
 } from './feedQueue';
+export { dislikeIdOf } from './dislike';
 export { buildCoplayGraph, buildArtistGraph } from './graph';
 export {
     buildProfile,

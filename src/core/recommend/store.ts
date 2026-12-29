@@ -14,11 +14,19 @@ const FEEDBACK_KEY = 'feedback.v1';
 const POOL_KEY = 'pool.v3';
 const SNAPSHOT_KEY = 'snapshot.v3';
 const EXPLORE_KEY = 'explore.v1';
+const DISLIKED_KEY = 'disliked.v1';
 /** 探索位的疲劳窗口：同一首歌 7 天内不再重复作为「发现新歌」推送 */
 const EXPLORE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** 「不喜欢」列表上限（显式负反馈，长期保留） */
+const MAX_DISLIKED = 800;
 
 interface ExploredEntry {
     key: string;
+    at: number;
+}
+
+interface DislikedEntry {
+    id: string;
     at: number;
 }
 
@@ -33,6 +41,12 @@ export interface RecommendStore {
     getExplored(now: number): Set<string>;
     /** 记录本批探索曲目 */
     addExplored(keys: readonly string[], now: number): void;
+    /** 手动「不喜欢」的曲目 id 集合（跨平台同曲身份） */
+    getDislikedIds(): Set<string>;
+    /** 某首歌是否被标记「不喜欢」 */
+    isDislikedId(id: string): boolean;
+    /** 设置「不喜欢」状态，返回设置后的状态 */
+    setDisliked(id: string, on: boolean, now: number): boolean;
     clearCache(): void;
     subscribe(cb: () => void): () => void;
 }
@@ -58,6 +72,7 @@ export function createRecommendStore(): RecommendStore {
     let pool: CandidatePool | null = null;
     let snapshot: RecommendSnapshot | null = null;
     let explored: ExploredEntry[] = [];
+    let disliked: DislikedEntry[] = [];
 
     try {
         const raw = getObject<unknown>(mmkv, FEEDBACK_KEY);
@@ -74,6 +89,15 @@ export function createRecommendStore(): RecommendStore {
                     entry !== null &&
                     typeof (entry as ExploredEntry).key === 'string' &&
                     typeof (entry as ExploredEntry).at === 'number',
+            );
+        }
+        const rawDisliked = getObject<unknown>(mmkv, DISLIKED_KEY);
+        if (Array.isArray(rawDisliked)) {
+            disliked = rawDisliked.filter(
+                (entry): entry is DislikedEntry =>
+                    typeof entry === 'object' &&
+                    entry !== null &&
+                    typeof (entry as DislikedEntry).id === 'string',
             );
         }
     } catch {
@@ -149,6 +173,34 @@ export function createRecommendStore(): RecommendStore {
             } catch {
                 // 仅内存
             }
+        },
+        getDislikedIds() {
+            return new Set(disliked.map(entry => entry.id));
+        },
+        isDislikedId(id) {
+            return disliked.some(entry => entry.id === id);
+        },
+        setDisliked(id, on, now) {
+            if (!id) {
+                return false;
+            }
+            const exists = disliked.some(entry => entry.id === id);
+            if (exists === on) {
+                return exists;
+            }
+            disliked = on
+                ? [
+                      ...disliked.filter(entry => entry.id !== id),
+                      { id, at: now },
+                  ].slice(-MAX_DISLIKED)
+                : disliked.filter(entry => entry.id !== id);
+            try {
+                setObject(mmkv, DISLIKED_KEY, disliked);
+            } catch {
+                // 仅内存
+            }
+            notify();
+            return on;
         },
         clearCache() {
             pool = null;

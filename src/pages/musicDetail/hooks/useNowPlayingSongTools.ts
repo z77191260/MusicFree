@@ -18,6 +18,7 @@ import {
 } from '@/core/player';
 import { playlist, useIsFavorite } from '@/core/playlist';
 import { usePlugin } from '@/core/plugin';
+import { recommend, useIsDisliked } from '@/core/recommend';
 import { useT } from '@/i18n';
 import { isLocalPlatform } from '@/utils/media';
 import { useRequestDownload } from '@/widgets/hooks/useRequestDownload';
@@ -32,6 +33,9 @@ export interface NowPlayingSongTools {
     isFavorited: boolean;
     /** 当前态由 core 在串行队列内读取，连点不会丢掉一次翻转 */
     toggleFavorite: () => void;
+    /** 已标记「不喜欢」（不算进口味、不参与推荐） */
+    isDisliked: boolean;
+    toggleDislike: () => void;
     quality: QualityKey;
     rate: number;
     /** 音效可用时倍速让位给它（倍速改由「更多」面板给出） */
@@ -49,6 +53,7 @@ export function useNowPlayingSongTools(): NowPlayingSongTools {
     const t = useT();
     const currentMusic = useCurrentMusic();
     const isFavorited = useIsFavorite(currentMusic ?? NO_REF);
+    const isDisliked = useIsDisliked(currentMusic);
     const quality = usePreferredQuality();
     const rate = usePlaybackRate();
     const eqAvailable = useAudioEffectAvailable();
@@ -76,10 +81,29 @@ export function useNowPlayingSongTools(): NowPlayingSongTools {
             );
     }, [currentMusic, t]);
 
+    const toggleDislike = useCallback(() => {
+        if (!currentMusic) {
+            return;
+        }
+        const next = recommend.toggleDislike(currentMusic);
+        // 标记不喜欢时若还收藏着，顺手取消收藏，避免「喜欢 + 不喜欢」同时亮
+        if (next && isFavorited) {
+            playlist
+                .toggleFavorite(currentMusic)
+                .catch(() =>
+                    showToast(t('feedback.operationFailed'), {
+                        type: 'error',
+                    }),
+                );
+        }
+    }, [currentMusic, isFavorited, t]);
+
     return {
         currentMusic,
         isFavorited,
         toggleFavorite,
+        isDisliked,
+        toggleDislike,
         quality,
         rate,
         eqAvailable,
