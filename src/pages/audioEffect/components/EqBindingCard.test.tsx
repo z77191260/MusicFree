@@ -68,8 +68,12 @@ function render() {
     });
 }
 
-function buttons(): Array<{ props: Record<string, unknown> }> {
-    return renderer.root.findAllByType('Button' as never);
+interface TestButton {
+    props: { children?: unknown; onPress?: () => void };
+}
+
+function buttons(): TestButton[] {
+    return renderer.root.findAllByType('Button' as never) as unknown as TestButton[];
 }
 
 function buttonWithLabel(prefix: string) {
@@ -120,7 +124,7 @@ it('点「存为输出预设」：作用域是标准化后的输出类别，labe
     mockState.device = { kind: 'speaker', name: '' };
     render();
     act(() => {
-        buttonWithLabel('audioEffect.equalizer.binding.saveOutput')!.props.onPress();
+        buttonWithLabel('audioEffect.equalizer.binding.saveOutput')!.props.onPress!();
     });
     expect(mockFx.saveBinding).toHaveBeenCalledWith(
         { type: 'output', output: 'speaker' },
@@ -135,7 +139,7 @@ it('有设备名：按具体设备保存，设备名归一后作为作用域、�
     expect(texts().join('\n')).toContain('WH-1000XM4');
     expect(buttonWithLabel('audioEffect.equalizer.binding.saveDevice')).toBeDefined();
     act(() => {
-        buttonWithLabel('audioEffect.equalizer.binding.saveDevice')!.props.onPress();
+        buttonWithLabel('audioEffect.equalizer.binding.saveDevice')!.props.onPress!();
     });
     expect(mockFx.saveBinding).toHaveBeenCalledWith(
         { type: 'device', device: 'wh-1000xm4' },
@@ -148,7 +152,7 @@ it('点「存为当前歌曲预设」：歌曲键由歌名 + 歌手归一生成�
     mockTrack.current = { title: '问道', artist: '某歌手' };
     render();
     act(() => {
-        buttonWithLabel('audioEffect.equalizer.binding.saveTrack')!.props.onPress();
+        buttonWithLabel('audioEffect.equalizer.binding.saveTrack')!.props.onPress!();
     });
     expect(mockFx.saveBinding).toHaveBeenCalledWith(
         { type: 'track', track: '问道|某歌手' },
@@ -177,7 +181,7 @@ it('生效中的设备绑定：显示已应用与恢复全局；当前设备已�
         'audioEffect.equalizer.binding.restoreGlobal',
     )!;
     act(() => {
-        restore.props.onPress();
+        restore.props.onPress!();
     });
     expect(mockFx.useGlobalEq).toHaveBeenCalledTimes(1);
 });
