@@ -8,7 +8,9 @@ import { currentEffectOf } from './catalog';
 import { curveDb } from './curve';
 import { eqSlotNodes, isEffectActive, knobValueOf } from './spec/compose';
 import {
+    activeBindingKeyAtom,
     availableAtom,
+    bindingsAtom,
     catalogAtom,
     chainAtom,
     currentEffectIdAtom,
@@ -17,15 +19,18 @@ import {
     eqBandGainAtoms,
     eqPresetIdAtom,
     eqStateAtom,
+    outputDeviceAtom,
     pendingImportAtom,
     volumeBoostAtom,
 } from './store';
 
+import type { EqBinding } from './bindings';
 import type {
     CurrentEffect,
     CurrentEffectPreset,
     EngineStatus,
     InstalledPackSummary,
+    OutputDeviceSnapshot,
     PendingImport,
     PresetSummary,
 } from './types';
@@ -78,6 +83,21 @@ function useEqBandGain(index: number): number {
 /** 可选的均衡预设（内置在前，音效包在后） */
 function useEqPresets(): readonly PresetSummary[] {
     return useAtomValue(catalogAtom).eqPresets;
+}
+
+/** 已保存的设备 / 歌曲均衡绑定 */
+function useEqBindings(): readonly EqBinding[] {
+    return useAtomValue(bindingsAtom);
+}
+
+/** 当前生效的绑定键（scopeKey）；null = 正在用全局默认 */
+function useActiveEqBindingKey(): string | null {
+    return useAtomValue(activeBindingKeyAtom);
+}
+
+/** 当前音频输出设备（最近一次原生上报） */
+function useOutputDevice(): OutputDeviceSnapshot {
+    return useAtomValue(outputDeviceAtom);
 }
 
 /** 可选的音效（内置在前，音效包在后） */
@@ -213,6 +233,7 @@ function useEqCurve(freqs: readonly number[]): number[] {
 }
 
 export {
+    useActiveEqBindingKey,
     useAudioEffectActive,
     useAudioEffectAvailable,
     useCurrentEffect,
@@ -221,6 +242,7 @@ export {
     useEffectPresets,
     useEngineStatus,
     useEqBandGain,
+    useEqBindings,
     useEqCurve,
     useEqGains,
     useEqPresetCurve,
@@ -228,6 +250,7 @@ export {
     useEqPresets,
     useInstalledPacks,
     useKnobValue,
+    useOutputDevice,
     usePendingImport,
     useVolumeBoost,
 };

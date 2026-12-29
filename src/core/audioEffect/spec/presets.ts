@@ -1,6 +1,7 @@
 /**
- * 内置均衡预设（设计 §4.3）：12 条 10 段曲线
- * id 形如 `builtin/pop`；name 是 i18n 短 id（各端按短 id 查文案）
+ * 内置均衡预设（设计 §4.3）：12 条 10 段风格曲线 + 12 条 AutoEq 耳机曲线（见 autoEq.ts）
+ * 风格预设 id 形如 `builtin/pop`、name 是 i18n 短 id（各端按短 id 查文案）；
+ * AutoEq 预设 id 形如 `builtin/autoeq-<id>`、name 是型号原文（不翻译）
  * 内置**音效**（演唱会、KTV 等）随闭源引擎分发，清单经引擎接口取得，见 builtins.ts（契约 §11）
  *
  * 取值原则：曲线参照 AOSP 系统预设的走向（迁移时同名对应），但正增益普遍收在 +6 dB 以内、
@@ -9,11 +10,14 @@
  * 移动端 src/core/audioEffect/spec 与桌面端 src/common/audioEffect 按桌面端 Prettier 配置格式化后内容一致。
  * 本目录只允许纯 TS、零外部 import（只能 import 目录内文件），不依赖 RN / Node / DOM。
  */
+import { AUTOEQ_PRESETS } from './autoEq';
 import { graphicEqNode } from './compose';
 
+import type { AutoEqCurve } from './autoEq';
 import type { EffectPreset } from './types';
 
 const BUILTIN_PREFIX = 'builtin/';
+const AUTOEQ_PREFIX = 'autoeq-';
 
 /** 10 段图形均衡曲线（31 Hz … 16 kHz，dB） */
 type GraphicCurve = readonly [
@@ -69,12 +73,34 @@ function eqPreset(shortId: BuiltinEqId): EffectPreset {
     };
 }
 
+/** 12 条内置风格预设：id 是 `builtin/<i18n 短 id>`，name 即短 id */
 const BUILTIN_EQ_PRESETS: readonly EffectPreset[] = (
     Object.keys(EQ_CURVES) as BuiltinEqId[]
 ).map(eqPreset);
 
+/** 内置 AutoEq 耳机预设：id 是 `builtin/autoeq-<id>`，name 是型号原文（不参与 i18n，也不是包预设合法 id） */
+const AUTOEQ_EQ_PRESETS: readonly EffectPreset[] = AUTOEQ_PRESETS.map(
+    (preset): EffectPreset => ({
+        id: BUILTIN_PREFIX + AUTOEQ_PREFIX + preset.id,
+        name: preset.name,
+        kind: 'eq',
+        nodes: [graphicEqNode(preset.curve, 'graphic')],
+        knobs: [],
+    }),
+);
+
+/** 目录里对用户可见的全部内置均衡预设：风格 12 条 + AutoEq 12 条 */
+const ALL_BUILTIN_EQ_PRESETS: readonly EffectPreset[] = [
+    ...BUILTIN_EQ_PRESETS,
+    ...AUTOEQ_EQ_PRESETS,
+];
+
+const AUTOEQ_BY_ID = new Map<string, AutoEqCurve>(
+    AUTOEQ_PRESETS.map(preset => [preset.id, preset.curve]),
+);
+
 const BUILTIN_PRESETS = new Map<string, EffectPreset>(
-    BUILTIN_EQ_PRESETS.map(p => [p.id, p]),
+    ALL_BUILTIN_EQ_PRESETS.map(p => [p.id, p]),
 );
 
 function isBuiltinPresetId(id: string): boolean {
@@ -85,18 +111,24 @@ function builtinEqPreset(id: string): EffectPreset | undefined {
     return BUILTIN_PRESETS.get(id);
 }
 
-/** 内置均衡预设的 10 段曲线（迁移 / UI 显示曲线用） */
+/** 内置均衡预设的 10 段曲线（迁移 / UI 显示曲线用）；含内置风格与 AutoEq 耳机预设 */
 function builtinEqCurve(id: string): readonly number[] | undefined {
     if (!isBuiltinPresetId(id)) {
         return undefined;
     }
     const shortId = id.slice(BUILTIN_PREFIX.length);
-    return Object.prototype.hasOwnProperty.call(EQ_CURVES, shortId)
-        ? EQ_CURVES[shortId as BuiltinEqId]
-        : undefined;
+    if (Object.prototype.hasOwnProperty.call(EQ_CURVES, shortId)) {
+        return EQ_CURVES[shortId as BuiltinEqId];
+    }
+    if (shortId.startsWith(AUTOEQ_PREFIX)) {
+        return AUTOEQ_BY_ID.get(shortId.slice(AUTOEQ_PREFIX.length));
+    }
+    return undefined;
 }
 
 export {
+    ALL_BUILTIN_EQ_PRESETS,
+    AUTOEQ_EQ_PRESETS,
     BUILTIN_EQ_PRESETS,
     BUILTIN_PREFIX,
     builtinEqCurve,

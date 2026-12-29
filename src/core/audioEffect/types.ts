@@ -6,6 +6,15 @@ import type {
 } from './spec/types';
 import type { IConfig } from '@/core/config';
 
+/** 输出设备类别（与 native/audioOutput 的 AudioOutputKind 同值） */
+type OutputKind = 'speaker' | 'wired' | 'bluetooth' | 'usb' | 'other';
+
+/** 均衡绑定的作用域（按设备自动切 EQ）：输出类别 / 具体设备名 / 单曲 */
+type BindingScope =
+    | { type: 'output'; output: OutputKind }
+    | { type: 'device'; device: string }
+    | { type: 'track'; track: string };
+
 /** 均衡器槽的用户选择（持久化 audioEffect.eq 的校验后形态） */
 interface EqState {
     /** 10 段图形均衡增益（dB，31 Hz … 16 kHz） */
@@ -215,6 +224,16 @@ interface IAudioEffect {
     /** 切回自定义：恢复切到预设前的曲线快照 */
     selectEqCustom(): void;
 
+    /**
+     * 把当前生效的均衡保存为绑定（输出类型 / 具体设备 / 单曲）并立即生效
+     * 绑定命中时后续调整均衡会写回该绑定；没命中时调整写回全局默认
+     */
+    saveBinding(scope: BindingScope, label?: string): void;
+    /** 删除一条绑定（scopeKey）；若删的是当前生效绑定，立刻按优先级回退到下一个命中项或全局默认 */
+    removeBinding(key: string): void;
+    /** 恢复全局默认：有生效绑定则删除它；没有则把当前均衡记为全局默认 */
+    useGlobalEq(): void;
+
     /** 选音效（完整 id，kind 必须是 effect）；null = 无 */
     selectEffect(presetId: string | null): void;
     /** 拖动当前音效的旋钮（0..1）：实时生效、不落库 */
@@ -272,11 +291,28 @@ interface AudioEffectDeps {
     config: IConfig;
     /** 播放状态是否为 Playing；其他状态下拖动走整链，避免参数积压（见 EngineSync） */
     isPlaying: () => boolean;
+    /** 启动时取一次当前输出设备（缺省 / 失败 = 内置输出） */
+    getOutput?: () => Promise<OutputDeviceSnapshot | undefined>;
+    /** 订阅输出设备变化；返回退订 */
+    subscribeOutput?: (cb: (device: OutputDeviceSnapshot) => void) => () => void;
+    /** 当前歌曲键（歌名 + 歌手归一）；无当前曲 = undefined */
+    getTrack?: () => string | undefined;
+    /** 订阅当前歌曲变化 */
+    subscribeTrack?: (cb: (track: string | undefined) => void) => () => void;
+    /** 当前时间（ms）；测试注入用，缺省 Date.now */
+    now?: () => number;
+}
+
+/** 输出设备快照（与 native/audioOutput 的 AudioOutputDevice 同形，core 不直接依赖原生类型） */
+interface OutputDeviceSnapshot {
+    kind: OutputKind;
+    name: string;
 }
 
 export type {
     AudioEffectDeps,
     AudioEffectStats,
+    BindingScope,
     ConfirmImportResult,
     CurrentEffect,
     CurrentEffectPreset,
@@ -289,6 +325,8 @@ export type {
     InstalledPack,
     InstalledPackSummary,
     KnobView,
+    OutputDeviceSnapshot,
+    OutputKind,
     PackSource,
     PendingImport,
     PrepareImportResult,

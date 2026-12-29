@@ -12,6 +12,7 @@ import { VolumeBoostRow } from '@/widgets/audioEffect/VolumeBoostRow';
 import { showEqPresetPanel } from '@/widgets/overlays/EqPresetPanel';
 
 import { EqBandSliders } from './EqBandSliders';
+import { EqBindingCard } from './EqBindingCard';
 import { EqCurve } from './EqCurve';
 import { EqLockedCard } from './EqLockedCard';
 import { EqPresetStrip } from './EqPresetStrip';
@@ -51,6 +52,7 @@ function EqualizerSection() {
                 onOpenAll={() => showEqPresetPanel({ mixerOnScreen: true })}
             />
             <View style={styles.body}>
+                <EqBindingCard />
                 <EqCurve activeBand={activeBand} />
                 {locked ? (
                     <EqLockedCard

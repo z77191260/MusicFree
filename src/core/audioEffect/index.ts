@@ -9,14 +9,14 @@
 import { os } from '@/infra/device';
 import { atomStore } from '@/utils/atomStore';
 
+import {
+    cloneEq, eqStateEqual, isOutputKind, normalizeScope,
+    removeBinding as removeBindingFrom, resolveBinding, scopeKey, upsertBinding,
+} from './bindings';
 import { EngineLink } from './engine';
 import { ImportFlow } from './importFlow';
 import { migrateLegacyEq } from './legacyEq';
-import {
-    eqExportSource,
-    exportPreset as writeExport,
-    withCurrentKnobs,
-} from './pack/exporter';
+import { eqExportSource, exportPreset as writeExport, withCurrentKnobs } from './pack/exporter';
 import { PackImporter } from './pack/importer';
 import { PackStore } from './pack/packStore';
 import { customEq, reconcileSelection, SelectionStore } from './selection';
@@ -24,25 +24,16 @@ import { flatChain, normalizeVolumeBoost } from './spec/compose';
 import { GRAPHIC_EQ } from './spec/limits';
 import { builtinEqCurve } from './spec/presets';
 import {
-    availableAtom,
-    builtinEffectsAtom,
-    catalogAtom,
-    chainAtom,
-    effectStateAtom,
-    engineStatusAtom,
-    eqStateAtom,
-    installedPacksAtom,
-    volumeBoostAtom,
+    activeBindingKeyAtom, availableAtom, bindingsAtom, builtinEffectsAtom,
+    catalogAtom, chainAtom, defaultEqAtom, effectStateAtom, engineStatusAtom,
+    eqStateAtom, installedPacksAtom, outputDeviceAtom, volumeBoostAtom,
 } from './store';
 
+import type { BindingScope, OutputKind } from './bindings';
 import type { EffectChain, EffectPreset } from './spec/types';
 import type {
-    AudioEffectDeps,
-    AudioEffectStats,
-    ConfirmImportResult,
-    EqState,
-    IAudioEffect,
-    PrepareImportResult,
+    AudioEffectDeps, AudioEffectStats, ConfirmImportResult, EqState,
+    IAudioEffect, OutputDeviceSnapshot, PrepareImportResult,
 } from './types';
 import type { IConfig } from '@/core/config';
 
@@ -52,21 +43,24 @@ function clamp(value: number, min: number, max: number): number {
 
 class AudioEffect implements IAudioEffect {
     readonly #config: IConfig;
+    readonly #deps: AudioEffectDeps;
     readonly #packs: PackStore;
     readonly #importer: PackImporter;
     readonly #selection: SelectionStore;
     readonly #imports: ImportFlow;
     readonly #engine: EngineLink;
     #setupPromise: Promise<void> | null = null;
-    /** 包列表是完整读回的：之前包里的预设查不到才算失效 */
-    #packsKnown = false;
-    /** setup 的异步部分做完了（之后清单补取成功要自己复核目录、重发链） */
-    #settled = false;
-    /** 均衡器手势开始前的选择（beginEqGesture 记下，cancel 时恢复） */
-    #eqGesture: EqState | undefined;
+    #packsKnown = false; // 包列表完整读回后，预设查不到才算失效
+    #settled = false; // setup 异步部分完成（清单补取成功后要复核并重发链）
+    #eqGesture: EqState | undefined; // 均衡手势开始前的选择
+    #output: OutputDeviceSnapshot = { kind: 'speaker', name: '' }; // 当前输出设备
+    #outputFromEvent = false; // 启动取设备返回前已收到设备事件
+    #track: string | undefined; // 当前歌曲键（单曲绑定）
+    #activeKey: string | null = null; // 当前生效绑定；null = 全局默认
 
     constructor(deps: AudioEffectDeps) {
         this.#config = deps.config;
+        this.#deps = deps;
         this.#engine = new EngineLink(deps.isPlaying, status =>
             atomStore.set(engineStatusAtom, status),
         );
@@ -107,9 +101,16 @@ class AudioEffect implements IAudioEffect {
         }
         atomStore.set(availableAtom, true);
         this.#selection.subscribe(() => this.#onExternalChange());
+        // 当前歌曲与输出设备的订阅：设备插拔 / 切歌时按绑定自动切换均衡
+        this.#track = this.#deps.getTrack?.();
+        this.#subscribeContext();
         // 先推不含均衡、音效的链（共用余量 −3 dB，加上音量提升），免得自动续播开头一段音量不对；开着音效的随后由完整链接替
         this.#engine.push(flatChain(atomStore.get(volumeBoostAtom)));
-        // 异步部分：包索引与引擎探测并行；重建索引（少见）时才等引擎能力
+        // 异步部分：包索引与引擎探测并行；重建索引（少见）时才等引擎能力；设备取一次（失败按内置输出）
+        const outputPromise: Promise<OutputDeviceSnapshot | undefined> = this
+            .#deps.getOutput
+            ? this.#deps.getOutput().catch(() => undefined)
+            : Promise.resolve(undefined);
         const builtins = this.#loadBuiltins();
         const packs = this.#packs
             .load(() => builtins.then(() => this.#engine.support))
@@ -122,8 +123,12 @@ class AudioEffect implements IAudioEffect {
                     // 索引读不回也不挡音效：没有包可用而已，选择不回落
                 },
             );
-        await Promise.all([builtins, packs]);
+        const [output] = await Promise.all([outputPromise, builtins, packs]);
+        if (output && !this.#outputFromEvent) {
+            this.#setOutput(output, false);
+        }
         reconcileSelection(id => this.#preset(id), this.#packsKnown);
+        this.#applyContext(false);
         this.#selection.persist();
         this.#push();
         this.#settled = true;
@@ -185,6 +190,54 @@ class AudioEffect implements IAudioEffect {
             customEq(eq.customGains ?? eq.gains, eq.customGains),
         );
         this.#commit(true);
+    }
+
+    // —— 设备 / 歌曲均衡绑定 ——
+
+    saveBinding(scope: BindingScope, label?: string): void {
+        const normalized = normalizeScope(scope);
+        if (!this.#available() || !normalized) {
+            return;
+        }
+        atomStore.set(
+            bindingsAtom,
+            upsertBinding(
+                atomStore.get(bindingsAtom),
+                normalized,
+                atomStore.get(eqStateAtom),
+                this.#now(),
+                label,
+            ),
+        );
+        this.#applyContext(true);
+    }
+
+    removeBinding(key: string): void {
+        if (!this.#available()) {
+            return;
+        }
+        atomStore.set(
+            bindingsAtom,
+            removeBindingFrom(atomStore.get(bindingsAtom), key),
+        );
+        this.#applyContext(true);
+    }
+
+    useGlobalEq(): void {
+        if (!this.#available()) {
+            return;
+        }
+        const key = this.#activeKey;
+        if (key) {
+            this.removeBinding(key);
+            return;
+        }
+        // 没有生效绑定：把当前均衡记为全局默认（一般已相同，只在被外部改动时兜底）
+        const eq = atomStore.get(eqStateAtom);
+        if (!eqStateEqual(atomStore.get(defaultEqAtom), eq)) {
+            atomStore.set(defaultEqAtom, cloneEq(eq));
+            this.#selection.persist();
+        }
     }
 
     #editEqBand(index: number, db: number, commit: boolean): void {
@@ -386,6 +439,7 @@ class AudioEffect implements IAudioEffect {
 
     /** 落库 + 整链同步；eqExplicit = 用户显式提交了均衡器（eq 一定写） */
     #commit(eqExplicit = false): void {
+        this.#rememberEq();
         this.#selection.persist(eqExplicit);
         this.#push();
     }
@@ -403,7 +457,75 @@ class AudioEffect implements IAudioEffect {
     #onExternalChange(): void {
         this.#selection.read();
         reconcileSelection(id => this.#preset(id), this.#packsKnown);
-        this.#commit();
+        this.#applyContext(false);
+        this.#push();
+    }
+
+    #now(): number {
+        return this.#deps.now?.() ?? Date.now();
+    }
+
+    /** 订阅输出设备与当前歌曲变化（setup 时调一次） */
+    #subscribeContext(): void {
+        this.#deps.subscribeOutput?.(device => {
+            this.#outputFromEvent = true;
+            this.#setOutput(device, true);
+        });
+        this.#deps.subscribeTrack?.(track => {
+            const next = track?.trim() || undefined;
+            if (next !== this.#track) {
+                this.#track = next;
+                this.#applyContext(true);
+            }
+        });
+    }
+
+    /** 更新当前输出设备；变了且 apply 时重算上下文并同步 */
+    #setOutput(device: OutputDeviceSnapshot, apply: boolean): void {
+        const kind: OutputKind = isOutputKind(device.kind) ? device.kind : 'speaker';
+        const next: OutputDeviceSnapshot = { kind, name: device.name ?? '' };
+        const same = next.kind === this.#output.kind && next.name === this.#output.name;
+        this.#output = next;
+        atomStore.set(outputDeviceAtom, next);
+        if (!same && apply) {
+            this.#applyContext(true);
+        }
+    }
+
+    /** 按当前输出 / 歌曲解析绑定并应用均衡；persist=true 时同步落库并推链 */
+    #applyContext(persist: boolean): void {
+        const binding = resolveBinding(atomStore.get(bindingsAtom), {
+            output: this.#output.kind, device: this.#output.name, track: this.#track,
+        });
+        const key = binding ? scopeKey(binding.scope) : null;
+        this.#activeKey = key;
+        atomStore.set(activeBindingKeyAtom, key);
+        const target = binding ? binding.eq : atomStore.get(defaultEqAtom);
+        if (!eqStateEqual(atomStore.get(eqStateAtom), target)) {
+            atomStore.set(eqStateAtom, cloneEq(target));
+            reconcileSelection(id => this.#preset(id), this.#packsKnown);
+        }
+        if (persist) {
+            this.#selection.persist();
+            this.#push();
+        }
+    }
+
+    /** 用户提交了均衡器变更：绑定态写回该绑定，否则更新全局默认 */
+    #rememberEq(): void {
+        const eq = atomStore.get(eqStateAtom);
+        const key = this.#activeKey;
+        if (key) {
+            const bindings = atomStore.get(bindingsAtom);
+            const hit = bindings.find(b => scopeKey(b.scope) === key);
+            if (hit && !eqStateEqual(hit.eq, eq)) {
+                atomStore.set(bindingsAtom, upsertBinding(bindings, hit.scope, eq, this.#now(), hit.label));
+            }
+            return;
+        }
+        if (!eqStateEqual(atomStore.get(defaultEqAtom), eq)) {
+            atomStore.set(defaultEqAtom, cloneEq(eq));
+        }
     }
 
     #afterPacksChanged(): void {
@@ -425,29 +547,19 @@ function provideAudioEffect(instance: IAudioEffect): void {
 
 export { AudioEffect, audioEffect, provideAudioEffect };
 export {
-    useAudioEffectActive,
-    useAudioEffectAvailable,
-    useCurrentEffect,
-    useCurrentEffectId,
-    useCurrentEffectPreset,
-    useEffectPresets,
-    useEqBandGain,
-    useEqCurve,
-    useEqGains,
-    useEqPresetCurve,
-    useEqPresetId,
-    useEngineStatus,
-    useEqPresets,
-    useInstalledPacks,
-    useKnobValue,
-    usePendingImport,
-    useVolumeBoost,
+    useActiveEqBindingKey, useAudioEffectActive, useAudioEffectAvailable, useCurrentEffect,
+    useCurrentEffectId, useCurrentEffectPreset, useEffectPresets, useEqBandGain, useEqBindings,
+    useEqCurve, useEqGains, useEqPresetCurve, useEqPresetId, useEqPresets, useEngineStatus,
+    useInstalledPacks, useKnobValue, useOutputDevice, usePendingImport, useVolumeBoost,
 } from './hooks';
+export { isOutputKind, normalizeDeviceName, scopeKey, trackKeyOf, trackLabelOf } from './bindings';
 export { FLAT_EQ_PRESET_ID } from './catalog';
 export { GRAPHIC_EQ, VOLUME_BOOST } from './spec/limits';
 export { frequencyGrid } from './spec/response';
+export type { EqBinding } from './bindings';
 export type {
     AudioEffectStats,
+    BindingScope,
     ConfirmImportResult,
     CurrentEffect,
     CurrentEffectPreset,
@@ -457,6 +569,8 @@ export type {
     ImportPreview,
     InstalledPackSummary,
     KnobView,
+    OutputDeviceSnapshot,
+    OutputKind,
     PackSource,
     PendingImport,
     PrepareImportResult,

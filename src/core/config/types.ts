@@ -154,6 +154,14 @@ export interface ConfigSchema {
         presetId?: string;
         knobs?: Record<string, Record<string, number>>;
     };
+    /** 全局默认均衡：没有命中设备 / 歌曲绑定时使用；形状同 audioEffect.eq */
+    'audioEffect.defaultEq': {
+        gains: number[];
+        presetId?: string;
+        customGains?: number[];
+    };
+    /** 按输出设备 / 歌曲绑定的均衡（形状见 core/audioEffect 的 EqBinding）；不进备份 */
+    'audioEffect.bindings': unknown[];
     /** 音量提升（dB，0 = 关闭）；不进备份：合适的值取决于设备和耳机，恢复到别的设备上可能突然变响 */
     'audioEffect.boost': number;
     /**
@@ -294,6 +302,20 @@ function isGraphicGains(value: unknown): value is number[] {
     );
 }
 
+/** audioEffect.eq / defaultEq 的落库形态：10 段曲线 + 可选预设 id 与自定义快照 */
+function isEqStateLike(value: unknown): value is {
+    gains: number[];
+    presetId?: string;
+    customGains?: number[];
+} {
+    return (
+        isRecord(value) &&
+        isGraphicGains(value.gains) &&
+        (value.presetId === undefined || isNonEmptyString(value.presetId)) &&
+        (value.customGains === undefined || isGraphicGains(value.customGains))
+    );
+}
+
 /** 0–1 比例的归一化坐标 */
 const isUnitInterval = numberInRange(0, 1);
 
@@ -385,11 +407,13 @@ export const configRules = {
         Array.isArray(value) && value.every(isFiniteNumber),
     'audioEffect.eq': (
         value: unknown,
-    ): value is ConfigSchema['audioEffect.eq'] =>
-        isRecord(value) &&
-        isGraphicGains(value.gains) &&
-        (value.presetId === undefined || isNonEmptyString(value.presetId)) &&
-        (value.customGains === undefined || isGraphicGains(value.customGains)),
+    ): value is ConfigSchema['audioEffect.eq'] => isEqStateLike(value),
+    'audioEffect.defaultEq': (
+        value: unknown,
+    ): value is ConfigSchema['audioEffect.defaultEq'] => isEqStateLike(value),
+    'audioEffect.bindings': (
+        value: unknown,
+    ): value is ConfigSchema['audioEffect.bindings'] => Array.isArray(value),
     'audioEffect.effect': (
         value: unknown,
     ): value is ConfigSchema['audioEffect.effect'] =>

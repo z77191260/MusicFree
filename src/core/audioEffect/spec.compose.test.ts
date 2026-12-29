@@ -16,6 +16,8 @@ import { MAX_CHAIN_NODES } from './spec/limits';
 import { estimateLoudnessDeltaDb } from './spec/loudness';
 import { parseManifestObject } from './spec/manifest';
 import {
+    ALL_BUILTIN_EQ_PRESETS,
+    AUTOEQ_EQ_PRESETS,
     BUILTIN_EQ_PRESETS,
     builtinEqCurve,
     builtinEqPreset,
@@ -36,7 +38,7 @@ const CUT: number[] = FLAT.map((_, i) => (i === 0 ? -3 : 0));
 const BUILTINS =
     parseBuiltinList(BUILTIN_LIST_JSON)!.effects.map(builtinEffectPreset);
 const PRESETS = new Map<string, EffectPreset>(
-    [...BUILTIN_EQ_PRESETS, ...BUILTINS, PACK_EFFECT, PACK_WITH_BUILTIN].map(
+    [...ALL_BUILTIN_EQ_PRESETS, ...BUILTINS, PACK_EFFECT, PACK_WITH_BUILTIN].map(
         p => [p.id, p],
     ),
 );
@@ -367,7 +369,7 @@ describe('内置均衡预设', () => {
     });
 
     it('任意均衡预设 + 任意音效编排后不超过 16 个节点', () => {
-        for (const eq of BUILTIN_EQ_PRESETS) {
+        for (const eq of ALL_BUILTIN_EQ_PRESETS) {
             for (const fx of [...BUILTINS, PACK_EFFECT, PACK_WITH_BUILTIN]) {
                 const chain = composeChain(
                     state({
@@ -391,5 +393,47 @@ describe('内置均衡预设', () => {
         expect(builtinEqCurve('builtin/concert')).toBeUndefined();
         expect(builtinEqCurve('builtin/toString')).toBeUndefined();
         expect(builtinEqPreset('builtin/fx.concert')).toBeUndefined();
+    });
+});
+
+describe('内置 AutoEq 耳机预设', () => {
+    it('12 条；id 形如 builtin/autoeq-<id>；name 是型号原文且不与内置 id 冲突', () => {
+        expect(AUTOEQ_EQ_PRESETS).toHaveLength(12);
+        expect(new Set(AUTOEQ_EQ_PRESETS.map(p => p.id)).size).toBe(12);
+        expect(ALL_BUILTIN_EQ_PRESETS).toHaveLength(
+            BUILTIN_EQ_PRESETS.length + AUTOEQ_EQ_PRESETS.length,
+        );
+        expect(new Set(ALL_BUILTIN_EQ_PRESETS.map(p => p.id)).size).toBe(
+            ALL_BUILTIN_EQ_PRESETS.length,
+        );
+        for (const p of AUTOEQ_EQ_PRESETS) {
+            expect(p.id.startsWith('builtin/autoeq-')).toBe(true);
+            expect(p.name).not.toBe('');
+            expect(p.name).not.toBe(p.id);
+            expect(p.kind).toBe('eq');
+            expect(p.knobs).toEqual([]);
+            expect(builtinEqPreset(p.id)).toBe(p);
+        }
+    });
+
+    it('曲线 10 段、数值有限且在增益范围内（含 AutoEq 峰值平移到 +5 dB）；节点合法', () => {
+        for (const p of AUTOEQ_EQ_PRESETS) {
+            const curve = builtinEqCurve(p.id)!;
+            expect(curve).toHaveLength(10);
+            expect(curve.every(v => Number.isFinite(v))).toBe(true);
+            expect(Math.max(...curve)).toBeLessThanOrEqual(5);
+            expect(Math.min(...curve)).toBeGreaterThanOrEqual(-12);
+            expect(Math.max(...curve)).toBeGreaterThan(0);
+            for (const n of p.nodes) {
+                expect(sanitizeNode(n)).toEqual({ ok: true, node: n });
+                expect(n.type).toBe('eq');
+            }
+            const chain = composeChain(
+                state({ eq: { gains: FLAT, presetId: p.id } }),
+                lookup,
+            );
+            expect(chain.nodes.length).toBeLessThanOrEqual(MAX_CHAIN_NODES);
+            expect(maxBoostDb(p.nodes)).toBeLessThanOrEqual(8);
+        }
     });
 });

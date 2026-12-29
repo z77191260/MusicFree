@@ -6,7 +6,7 @@ import { builtinEffectPreset } from './spec/builtins';
 import { knobValueOf } from './spec/compose';
 import { rewriteIrPaths } from './spec/manifest';
 import {
-    BUILTIN_EQ_PRESETS,
+    ALL_BUILTIN_EQ_PRESETS,
     BUILTIN_PREFIX,
     isBuiltinPresetId,
 } from './spec/presets';
@@ -82,7 +82,7 @@ function buildCatalog(
         builtinEffects.set(preset.id, effect);
         return preset;
     });
-    for (const preset of [...BUILTIN_EQ_PRESETS, ...builtinPresets]) {
+    for (const preset of [...ALL_BUILTIN_EQ_PRESETS, ...builtinPresets]) {
         const summary = builtinSummary(preset);
         presets.set(preset.id, preset);
         summaries.set(preset.id, summary);

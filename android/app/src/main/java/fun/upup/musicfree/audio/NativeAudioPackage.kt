@@ -14,6 +14,7 @@ class NativeAudioPackage : BaseReactPackage() {
             NativeAudioEngineModule.NAME -> NativeAudioEngineModule(reactContext)
             NativeMediaLibraryModule.NAME -> NativeMediaLibraryModule(reactContext)
             NativeSessionLyricModule.NAME -> NativeSessionLyricModule(reactContext)
+            NativeAudioOutputModule.NAME -> NativeAudioOutputModule(reactContext)
             else -> null
         }
 
@@ -22,6 +23,7 @@ class NativeAudioPackage : BaseReactPackage() {
             NativeAudioEngineModule.NAME,
             NativeMediaLibraryModule.NAME,
             NativeSessionLyricModule.NAME,
+            NativeAudioOutputModule.NAME,
         ).associateWith { name ->
             ReactModuleInfo(
                 name, // name

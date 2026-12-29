@@ -404,7 +404,25 @@
                 "high": "高频"
             },
             "parametricTitle": "导入的均衡预设 · {pack}",
-            "switchToCustom": "切换到自定义均衡"
+            "switchToCustom": "切换到自定义均衡",
+            "binding": {
+                "title": "设备与歌曲预设",
+                "hint": "连接设备或播放歌曲时自动切换均衡",
+                "currentOutput": "当前输出：{device}",
+                "outputSpeaker": "外放",
+                "outputWired": "有线耳机",
+                "outputBluetooth": "蓝牙",
+                "outputUsb": "USB 设备",
+                "outputOther": "其他设备",
+                "unknownDevice": "未知设备",
+                "applied": "已应用：{label}",
+                "restoreGlobal": "恢复全局默认",
+                "saveDevice": "存为此设备预设",
+                "saveOutput": "存为{kind}预设",
+                "saveTrack": "存为此歌曲预设",
+                "saved": "已保存预设",
+                "remove": "删除预设"
+            }
         },
         "effect": {
             "title": "音效"

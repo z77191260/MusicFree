@@ -6,10 +6,17 @@
  */
 import { atomStore } from '@/utils/atomStore';
 
+import { readBindings } from './bindings';
 import { readEffectState, readEqState } from './persisted';
 import { isBuiltinEffectId } from './spec/builtins';
 import { normalizeVolumeBoost } from './spec/compose';
-import { effectStateAtom, eqStateAtom, volumeBoostAtom } from './store';
+import {
+    bindingsAtom,
+    defaultEqAtom,
+    effectStateAtom,
+    eqStateAtom,
+    volumeBoostAtom,
+} from './store';
 
 import type { EffectPreset } from './spec/types';
 import type { EqState } from './types';
@@ -22,6 +29,8 @@ const SELECTION_KEYS = [
     'audioEffect.eq',
     'audioEffect.effect',
     'audioEffect.boost',
+    'audioEffect.defaultEq',
+    'audioEffect.bindings',
 ] as const satisfies readonly ConfigKey[];
 
 /** 不带 presetId 的均衡选择（转自定义 / 回落时用），快照槽保留 */
@@ -45,7 +54,18 @@ class SelectionStore {
     /** 从 config 读回各项选择到 atoms（不可信，逐项校验） */
     read(): void {
         const stored = (key: SelectionKey) => this.#config.getStored(key);
-        atomStore.set(eqStateAtom, readEqState(stored('audioEffect.eq')));
+        const eq = readEqState(stored('audioEffect.eq'));
+        atomStore.set(eqStateAtom, eq);
+        // 没有独立保存过全局默认（首次升级 / 旧数据）时沿用当前平衡曲线作默认
+        const rawDefault = stored('audioEffect.defaultEq');
+        atomStore.set(
+            defaultEqAtom,
+            rawDefault === undefined ? eq : readEqState(rawDefault),
+        );
+        atomStore.set(
+            bindingsAtom,
+            readBindings(stored('audioEffect.bindings')),
+        );
         atomStore.set(
             effectStateAtom,
             readEffectState(stored('audioEffect.effect')),
@@ -69,6 +89,14 @@ class SelectionStore {
             'audioEffect.boost',
             JSON.stringify(atomStore.get(volumeBoostAtom)),
         );
+        this.#synced.set(
+            'audioEffect.defaultEq',
+            JSON.stringify(atomStore.get(defaultEqAtom)),
+        );
+        this.#synced.set(
+            'audioEffect.bindings',
+            JSON.stringify(atomStore.get(bindingsAtom)),
+        );
     }
 
     /**
@@ -79,6 +107,8 @@ class SelectionStore {
         this.#write('audioEffect.eq', atomStore.get(eqStateAtom), eqExplicit);
         this.#write('audioEffect.effect', atomStore.get(effectStateAtom));
         this.#write('audioEffect.boost', atomStore.get(volumeBoostAtom));
+        this.#write('audioEffect.defaultEq', atomStore.get(defaultEqAtom));
+        this.#write('audioEffect.bindings', [...atomStore.get(bindingsAtom)]);
     }
 
     /** 外部（备份恢复等）改了选择键时回调；自己写的不回调 */

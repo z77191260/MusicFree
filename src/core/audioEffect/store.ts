@@ -12,6 +12,7 @@ import { builtinPeakGainDb } from './spec/builtins';
 import { composeChain } from './spec/compose';
 import { GRAPHIC_EQ } from './spec/limits';
 
+import type { EqBinding, OutputKind } from './bindings';
 import type { BuiltinEffect } from './spec/types';
 import type {
     EffectState,
@@ -38,6 +39,21 @@ const effectStateAtom = atom<EffectState>({ knobs: {} });
 
 /** 音量提升（dB）；与均衡、音效无关，切预设不变 */
 const volumeBoostAtom = atom(0);
+
+/** 全局默认均衡（没有命中设备 / 歌曲绑定时使用） */
+const defaultEqAtom = atom<EqState>({ gains: flatGains() });
+
+/** 已保存的设备 / 歌曲绑定 */
+const bindingsAtom = atom<readonly EqBinding[]>([]);
+
+/** 当前生效的绑定键（scopeKey）；null = 正在用全局默认 */
+const activeBindingKeyAtom = atom<string | null>(null);
+
+/** 当前音频输出设备（最近一次原生上报） */
+const outputDeviceAtom = atom<{ kind: OutputKind; name: string }>({
+    kind: 'speaker',
+    name: '',
+});
 
 const currentEffectIdAtom = atom(get => get(effectStateAtom).presetId ?? null);
 
@@ -79,8 +95,11 @@ const engineStatusAtom = atom<EngineStatus>('pending');
 const pendingImportAtom = atom<PendingImport | null>(null);
 
 export {
+    activeBindingKeyAtom,
     availableAtom,
+    bindingsAtom,
     currentEffectIdAtom,
+    defaultEqAtom,
     eqBandGainAtoms,
     eqPresetIdAtom,
     builtinEffectsAtom,
@@ -90,6 +109,7 @@ export {
     effectStateAtom,
     eqStateAtom,
     installedPacksAtom,
+    outputDeviceAtom,
     pendingImportAtom,
     volumeBoostAtom,
 };

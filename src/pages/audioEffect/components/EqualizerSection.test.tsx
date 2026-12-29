@@ -36,6 +36,7 @@ jest.mock('@/widgets/overlays/EqPresetPanel', () => ({
     showEqPresetPanel: (options: unknown) => mockShowEqPresetPanel(options),
 }));
 jest.mock('./EqBandSliders', () => ({ EqBandSliders: 'EqBandSliders' }));
+jest.mock('./EqBindingCard', () => ({ EqBindingCard: 'EqBindingCard' }));
 jest.mock('./EqCurve', () => ({ EqCurve: 'EqCurve' }));
 jest.mock('./EqLockedCard', () => ({ EqLockedCard: 'EqLockedCard' }));
 jest.mock('./EqPresetStrip', () => ({ EqPresetStrip: 'EqPresetStrip' }));

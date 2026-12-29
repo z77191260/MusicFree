@@ -404,7 +404,25 @@
                 "high": "高頻"
             },
             "parametricTitle": "匯入的等化器預設 · {pack}",
-            "switchToCustom": "切換至自訂"
+            "switchToCustom": "切換至自訂",
+            "binding": {
+                "title": "裝置與歌曲預設",
+                "hint": "連接裝置或播放歌曲時自動切換等化器",
+                "currentOutput": "目前輸出：{device}",
+                "outputSpeaker": "外放",
+                "outputWired": "有線耳機",
+                "outputBluetooth": "藍牙",
+                "outputUsb": "USB 裝置",
+                "outputOther": "其他裝置",
+                "unknownDevice": "未知裝置",
+                "applied": "已套用：{label}",
+                "restoreGlobal": "恢復全域預設",
+                "saveDevice": "存為此裝置預設",
+                "saveOutput": "存為{kind}預設",
+                "saveTrack": "存為此歌曲預設",
+                "saved": "已儲存預設",
+                "remove": "刪除預設"
+            }
         },
         "effect": {
             "title": "音效"

@@ -5,7 +5,7 @@
 
 import { AppUpdate, provideAppUpdate } from '@/core/appUpdate';
 import { AppWidget, provideAppWidget } from '@/core/appWidget';
-import { AudioEffect, provideAudioEffect } from '@/core/audioEffect';
+import { AudioEffect, provideAudioEffect, trackKeyOf } from '@/core/audioEffect';
 import { Backup, provideBackup } from '@/core/backup';
 import { Cast, provideCast } from '@/core/cast';
 import { Config, provideConfig } from '@/core/config';
@@ -34,6 +34,7 @@ import {
     os,
     osVersion,
 } from '@/infra/device';
+import { audioOutput } from '@/native/audioOutput';
 
 /** 同步装配 core 单例（按拓扑序：被依赖的在前） */
 export function assembleContainer(): void {
@@ -122,10 +123,27 @@ export function assembleContainer(): void {
     });
     provideLocalMusic(localMusic);
 
-    // —— 音效：依赖 config（持久化选择与音效包索引）+ player（是否在播放）；setup() 由 bootstrap 于 player.setup 后调 ——
+    // —— 音效：依赖 config（持久化选择与音效包索引）+ player（是否在播放 / 当前曲）；输出设备来自原生 ——
+    // setup() 由 bootstrap 于 player.setup 后调；设备 / 歌曲变化时自动切换绑定均衡
     const audioEffect = new AudioEffect({
         config,
         isPlaying: () => player.getPlaybackState() === PlaybackState.Playing,
+        getOutput: async () => {
+            const device = await audioOutput.getCurrent();
+            return { kind: device.kind, name: device.name };
+        },
+        subscribeOutput: cb =>
+            audioOutput.subscribe(device =>
+                cb({ kind: device.kind, name: device.name }),
+            ),
+        getTrack: () => {
+            const item = player.getCurrentMusic();
+            return item ? trackKeyOf(item) : undefined;
+        },
+        subscribeTrack: cb =>
+            player.subscribeCurrentMusic(item =>
+                cb(item ? trackKeyOf(item) : undefined),
+            ),
     });
     provideAudioEffect(audioEffect);
 

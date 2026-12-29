@@ -411,7 +411,25 @@
                 "high": "High"
             },
             "parametricTitle": "Imported EQ · {pack}",
-            "switchToCustom": "Use custom EQ"
+            "switchToCustom": "Use custom EQ",
+            "binding": {
+                "title": "Device & song presets",
+                "hint": "EQ switches automatically when a device connects or a song plays",
+                "currentOutput": "Output: {device}",
+                "outputSpeaker": "Speaker",
+                "outputWired": "Wired",
+                "outputBluetooth": "Bluetooth",
+                "outputUsb": "USB",
+                "outputOther": "Other",
+                "unknownDevice": "Unknown device",
+                "applied": "Applied: {label}",
+                "restoreGlobal": "Restore global",
+                "saveDevice": "Save for this device",
+                "saveOutput": "Save for {kind}",
+                "saveTrack": "Save for this song",
+                "saved": "Saved presets",
+                "remove": "Remove preset"
+            }
         },
         "effect": {
             "title": "Effects"
