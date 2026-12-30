@@ -10,6 +10,8 @@
  * 本目录只允许纯 TS、零外部 import（只能 import 目录内文件），不依赖 RN / Node / DOM。
  */
 
+import { AUTO_EQ_ROWS } from './autoEqRows';
+
 type AutoEqCurve = readonly [
     number,
     number,
@@ -28,6 +30,8 @@ interface AutoEqPreset {
     id: string;
     /** 型号展示名（原文；省略常见品牌前缀以便在 3 列预设网格里不截断到无法区分） */
     name: string;
+    /** 品牌（大库项有；精简 12 条此前没记，缺省按型号原文匹配） */
+    brand?: string;
     /** 10 段增益（dB，顺序同 GRAPHIC_EQ.freqs） */
     curve: AutoEqCurve;
 }
@@ -95,5 +99,183 @@ const AUTOEQ_PRESETS: readonly AutoEqPreset[] = [
     },
 ];
 
-export { AUTOEQ_PRESETS };
+/** 解析大库紧凑行：每行多条 ';' 分条，'|' 分字段（id|品牌|型号|10 段增益） */
+function parseRows(raw: string): AutoEqPreset[] {
+    const out: AutoEqPreset[] = [];
+    for (const line of raw.split('\n')) {
+        if (!line.trim()) {
+            continue;
+        }
+        for (const item of line.split(';')) {
+            const parts = item.split('|');
+            if (parts.length < 4) {
+                continue;
+            }
+            const id = parts[0]!;
+            const brand = parts[1]!;
+            const name = parts[2]!;
+            const values = parts[3]!.split(',').map(Number);
+            if (
+                !id ||
+                values.length !== 10 ||
+                values.some(v => !Number.isFinite(v))
+            ) {
+                continue;
+            }
+            out.push({
+                id,
+                brand,
+                name,
+                curve: values as unknown as AutoEqCurve,
+            });
+        }
+    }
+    return out;
+}
+
+const CURATED_IDS = new Set(AUTOEQ_PRESETS.map(preset => preset.id));
+const BIG_LIBRARY: readonly AutoEqPreset[] = parseRows(AUTO_EQ_ROWS).filter(
+    preset => !CURATED_IDS.has(preset.id),
+);
+
+/** 全量 AutoEq 库（精简 12 条 + 大库 3900+ 条） */
+const AUTOEQ_LIBRARY: readonly AutoEqPreset[] = [
+    ...AUTOEQ_PRESETS,
+    ...BIG_LIBRARY,
+];
+
+const LIBRARY_BY_ID = new Map<string, AutoEqPreset>(
+    AUTOEQ_LIBRARY.map(preset => [preset.id, preset]),
+);
+
+function autoeqById(id: string): AutoEqPreset | undefined {
+    return LIBRARY_BY_ID.get(id);
+}
+
+/** 归一成可比较的紧凑串（小写、去标点空格） */
+function compactText(text: string): string {
+    return text.toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+let searchIndex: readonly { preset: AutoEqPreset; haystack: string }[] | null =
+    null;
+
+function getSearchIndex() {
+    if (!searchIndex) {
+        searchIndex = AUTOEQ_LIBRARY.map(preset => ({
+            preset,
+            haystack: `${preset.brand ?? ''} ${preset.name}`.toLowerCase(),
+        }));
+    }
+    return searchIndex;
+}
+
+/**
+ * 按关键词搜索 AutoEq 型号（空格分词、全部命中；品牌与型号都能搜；结果截断 limit）
+ * 空关键词返回空数组；已按品牌 + 型号排好序，前缀命中的排前面
+ */
+function searchAutoEq(query: string, limit = 80): readonly AutoEqPreset[] {
+    const terms = query
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(term => term.length > 0);
+    if (terms.length === 0) {
+        return [];
+    }
+    const prefix = terms[0]!;
+    const matched: { preset: AutoEqPreset; rank: number }[] = [];
+    for (const row of getSearchIndex()) {
+        if (!terms.every(term => row.haystack.includes(term))) {
+            continue;
+        }
+        const name = row.preset.name.toLowerCase();
+        const brand = (row.preset.brand ?? '').toLowerCase();
+        const rank =
+            name.startsWith(prefix) || brand.startsWith(prefix)
+                ? 0
+                : name.includes(prefix) || brand.includes(prefix)
+                ? 1
+                : 2;
+        matched.push({ preset: row.preset, rank });
+    }
+    matched.sort(
+        (a, b) =>
+            a.rank - b.rank ||
+            (a.preset.brand ?? '').localeCompare(b.preset.brand ?? '') ||
+            a.preset.name.localeCompare(b.preset.name),
+    );
+    return matched.slice(0, limit).map(row => row.preset);
+}
+
+/**
+ * 按当前输出设备名推荐 AutoEq 型号（蓝牙名常带品牌前缀 / 后缀噪声）
+ * 匹配：归一后的完整「品牌+型号」或「型号」彼此包含；命中数不足时返回空数组
+ */
+function recommendAutoEq(
+    deviceName: string,
+    limit = 5,
+): readonly AutoEqPreset[] {
+    const device = compactText(deviceName);
+    if (device.length < 4) {
+        return [];
+    }
+    const scored: { preset: AutoEqPreset; score: number }[] = [];
+    for (const preset of LIBRARY_BY_ID.values()) {
+        const nameCompact = compactText(preset.name);
+        if (nameCompact.length < 3) {
+            continue;
+        }
+        const fullCompact = compactText(
+            `${preset.brand ?? ''}${preset.name}`,
+        );
+        let score = 0;
+        if (device === fullCompact || device === nameCompact) {
+            score = 1000;
+        } else if (fullCompact.length >= 4 && device.includes(fullCompact)) {
+            score = 900 - (device.length - fullCompact.length);
+        } else if (nameCompact.length >= 4 && device.includes(nameCompact)) {
+            score = 850 - (device.length - nameCompact.length);
+        } else if (
+            device.length >= 5 &&
+            fullCompact.length >= 4 &&
+            fullCompact.includes(device)
+        ) {
+            score = 800 - (fullCompact.length - device.length);
+        }
+        if (score > 0) {
+            scored.push({ preset, score });
+        }
+    }
+    scored.sort(
+        (a, b) =>
+            b.score - a.score ||
+            a.preset.name.localeCompare(b.preset.name) ||
+            a.preset.id.localeCompare(b.preset.id),
+    );
+    return scored.slice(0, limit).map(row => row.preset);
+}
+
+let sortedLibrary: readonly AutoEqPreset[] | null = null;
+
+/** 无搜索词时的浏览列表：按品牌 + 型号排序后分页截取 */
+function browseAutoEq(limit = 60, offset = 0): readonly AutoEqPreset[] {
+    if (!sortedLibrary) {
+        sortedLibrary = [...AUTOEQ_LIBRARY].sort(
+            (a, b) =>
+                (a.brand ?? '').localeCompare(b.brand ?? '') ||
+                a.name.localeCompare(b.name),
+        );
+    }
+    return sortedLibrary.slice(offset, offset + limit);
+}
+
+export {
+    AUTOEQ_LIBRARY,
+    browseAutoEq,
+    AUTOEQ_PRESETS,
+    autoeqById,
+    recommendAutoEq,
+    searchAutoEq,
+};
 export type { AutoEqCurve, AutoEqPreset };

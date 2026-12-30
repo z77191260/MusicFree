@@ -1,8 +1,14 @@
 package `fun`.upup.musicfree.audio
 
 import android.content.Context
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.ViewConfiguration
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -39,6 +45,8 @@ import com.google.common.util.concurrent.MoreExecutors
 internal class MusicFreeSessionCallback(
     private val context: Context,
     private val onCustomNotificationButton: (String) -> Unit,
+    private val headsetKeys: HeadsetKeys = HeadsetKeys(),
+    private val onHeadsetAction: (String) -> Unit = {},
 ) : MediaLibrarySession.Callback {
 
     override fun onConnect(
@@ -78,6 +86,119 @@ internal class MusicFreeSessionCallback(
         onCustomNotificationButton(button)
         return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
     }
+
+    /**
+     * 耳机 / 蓝牙媒体按键：
+     * - 不响应媒体按键：全部吞掉
+     * - 四槽全为 "default"：交回系统默认处理（不改变原有行为）
+     * - 否则自行识别单击 / 双击 / 三击 / 长按并执行映射动作；直连的播放 / 暂停 / 上下曲 / 停止键按默认语义执行
+     * 只处理 ACTION_DOWN / ACTION_UP；长按由 repeatCount 或按住时长判定
+     */
+    override fun onMediaButtonEvent(
+        session: MediaSession,
+        controllerInfo: MediaSession.ControllerInfo,
+        intent: Intent,
+    ): Boolean {
+        if (intent.action != Intent.ACTION_MEDIA_BUTTON) {
+            return super.onMediaButtonEvent(session, controllerInfo, intent)
+        }
+        if (!headsetKeys.respondToMediaKeys) {
+            return true
+        }
+        val event = mediaKeyEventOf(intent)
+            ?: return super.onMediaButtonEvent(session, controllerInfo, intent)
+        if (headsetKeys.allDefault()) {
+            return super.onMediaButtonEvent(session, controllerInfo, intent)
+        }
+        return when (event.keyCode) {
+            KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ->
+                handleClickKey(event)
+            KeyEvent.KEYCODE_MEDIA_PLAY -> handleDirectKey(event, HeadsetKeys.ACTION_PLAY)
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> handleDirectKey(event, HeadsetKeys.ACTION_PAUSE)
+            KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD ->
+                handleDirectKey(event, HeadsetKeys.ACTION_NEXT)
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD ->
+                handleDirectKey(event, HeadsetKeys.ACTION_PREV)
+            KeyEvent.KEYCODE_MEDIA_STOP -> handleDirectKey(event, HeadsetKeys.ACTION_STOP)
+            else -> super.onMediaButtonEvent(session, controllerInfo, intent)
+        }
+    }
+
+    private val keyHandler = Handler(Looper.getMainLooper())
+    private var clickCount = 0
+    private var lastDownAt = 0L
+    private var longPressFired = false
+
+    private val clickFinalizer = Runnable {
+        val count = clickCount
+        clickCount = 0
+        if (count > 0) {
+            val slot = if (count >= 2) HeadsetKeys.SLOT_DOUBLE else HeadsetKeys.SLOT_CLICK
+            dispatchHeadsetAction(headsetKeys.effectiveAction(slot))
+        }
+    }
+
+    private fun handleClickKey(event: KeyEvent): Boolean {
+        when (event.action) {
+            KeyEvent.ACTION_DOWN -> {
+                if (event.repeatCount == 0) {
+                    longPressFired = false
+                    lastDownAt = event.eventTime
+                } else if (!longPressFired) {
+                    longPressFired = true
+                    keyHandler.removeCallbacks(clickFinalizer)
+                    clickCount = 0
+                    dispatchHeadsetAction(headsetKeys.effectiveAction(HeadsetKeys.SLOT_LONG_PRESS))
+                }
+                return true
+            }
+            KeyEvent.ACTION_UP -> {
+                val held = event.eventTime - lastDownAt
+                if (longPressFired || held >= LONG_PRESS_MS) {
+                    if (!longPressFired) {
+                        longPressFired = true
+                        dispatchHeadsetAction(headsetKeys.effectiveAction(HeadsetKeys.SLOT_LONG_PRESS))
+                    }
+                    clickCount = 0
+                    keyHandler.removeCallbacks(clickFinalizer)
+                    return true
+                }
+                clickCount += 1
+                keyHandler.removeCallbacks(clickFinalizer)
+                if (clickCount >= 3) {
+                    clickCount = 0
+                    dispatchHeadsetAction(headsetKeys.effectiveAction(HeadsetKeys.SLOT_TRIPLE))
+                } else {
+                    keyHandler.postDelayed(
+                        clickFinalizer,
+                        ViewConfiguration.getDoubleTapTimeout().toLong(),
+                    )
+                }
+                return true
+            }
+        }
+        return true
+    }
+
+    private fun handleDirectKey(event: KeyEvent, action: String): Boolean {
+        if (event.action == KeyEvent.ACTION_UP) {
+            dispatchHeadsetAction(action)
+        }
+        return true
+    }
+
+    private fun dispatchHeadsetAction(action: String) {
+        if (action == HeadsetKeys.ACTION_NONE || action == HeadsetKeys.ACTION_DEFAULT) return
+        onHeadsetAction(action)
+    }
+
+    private fun mediaKeyEventOf(intent: Intent): KeyEvent? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            intent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)
+        }
 
     /** 系统界面的「最近播放」根用于断电后的播放恢复，本应用不提供，按不支持回绝；非浏览方给不带内容的空根 */
     override fun onGetLibraryRoot(
@@ -247,6 +368,8 @@ internal class MusicFreeSessionCallback(
     private companion object {
         const val QUEUE_OWNED_BY_JS = "queue is owned by JS"
         const val FAILED_PLAY_REQUEST_WINDOW_MS = 3_000L
+        /** 按住多久算长按（ms） */
+        const val LONG_PRESS_MS = 500L
 
         val BROWSE_SESSION_COMMANDS: SessionCommands =
             MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()

@@ -1,6 +1,7 @@
 /**
- * 自动分类页：按本地库 / 播放统计 / 评分 / 历史 / 书签 / CUE 分轨自动聚合曲目
+ * 自动分类页：按本地库 / 播放统计 / 评分 / 历史 / 书签 / CUE 分轨 / 自定义规则自动聚合曲目
  * 顶部切换分类，点曲目以当前列表为队列播放；进入条目「更多」沿用单曲操作面板
+ * 右上角设置面板调整低评分阈值、长曲目阈值、每类上限并管理自定义智能歌单
  */
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -11,35 +12,31 @@ import { PaperPane } from '@/components/layout/PaperPane';
 import { Screen } from '@/components/layout/Screen';
 import { ContentUnavailable } from '@/components/ui/ContentUnavailable';
 import { Text } from '@/components/ui/Text';
-import { useHistory } from '@/core/history';
-import {
-    useRecentlyAddedMusic,
-} from '@/core/localMusic';
-import { useCueLibrary } from '@/core/localMusic/cueLibrary';
 import { player, useHasCurrentMusic } from '@/core/player';
-import { useBookmarks } from '@/core/player/bookmarks';
-import { usePlayStats } from '@/core/playStats';
-import { useRatings } from '@/core/ratings';
 import {
     SMART_LIST_CATEGORIES,
-    dedupeByKey,
-    statToItem,
-    type SmartListCategory,
+    buildSmartListItems,
+    customSelectionOf,
+    customSelectionRuleId,
+    isCustomSelection,
+    type SmartListSelection,
 } from '@/core/smartLists';
 import { borderWidth, radius, space, useColors } from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
+import {
+    useCustomSmartLists,
+    useSmartListSettings,
+    useSmartListSources,
+} from '@/hooks/useSmartLists';
 import { useT } from '@/i18n';
 import { mediaKey } from '@/utils/media';
 import { MusicBar } from '@/widgets/MusicBar';
 import { MusicRow } from '@/widgets/MusicRow';
 import { showMusicItemOptionsPanel } from '@/widgets/overlays/MusicItemOptionsPanel';
+import { showSmartListSettingsPanel } from '@/widgets/overlays/SmartListSettingsPanel';
 
 import type { MusicItem } from '@/types';
-
-type Category = SmartListCategory;
-
-const CATEGORIES = SMART_LIST_CATEGORIES;
 
 export default function SmartListsScreen() {
     const t = useT();
@@ -47,59 +44,52 @@ export default function SmartListsScreen() {
     const back = useBackAction();
     const hasCurrent = useHasCurrentMusic();
     const column = useContentColumn('list');
-    const recentAdded = useRecentlyAddedMusic(100);
-    const stats = usePlayStats();
-    const ratings = useRatings();
-    const historyItems = useHistory();
-    const bookmarkEntries = useBookmarks();
-    const { tracks: cueTracks, loading: cueLoading } = useCueLibrary();
-    const params = useRoute<RouteProp<{ SmartLists?: { category?: Category } }, 'SmartLists'>>()
-        .params;
-    const [category, setCategory] = useState<Category>(
+    const settings = useSmartListSettings();
+    const rules = useCustomSmartLists();
+    const sources = useSmartListSources();
+    const params = useRoute<
+        RouteProp<{ SmartLists?: { category?: SmartListSelection } }, 'SmartLists'>
+    >().params;
+    const [selection, setSelection] = useState<SmartListSelection>(
         params?.category ?? 'recentAdded',
     );
     useEffect(() => {
         if (params?.category) {
-            setCategory(params.category);
+            setSelection(params.category);
         }
     }, [params?.category]);
 
-    const items = useMemo<readonly MusicItem[]>(() => {
-        switch (category) {
-            case 'recentAdded':
-                return recentAdded;
-            case 'mostPlayed':
-                return dedupeByKey(
-                    Object.values(stats.tracks)
-                        .sort(
-                            (a, b) =>
-                                b.plays - a.plays || b.seconds - a.seconds,
-                        )
-                        .slice(0, 100)
-                        .map(statToItem),
-                );
-            case 'topRated':
-                return Object.values(ratings)
-                    .sort((a, b) => b.rating - a.rating || b.at - a.at)
-                    .map(entry => entry.item);
-            case 'recentPlayed':
-                return historyItems;
-            case 'bookmarks':
-                return bookmarkEntries.map(entry => entry.item);
-            case 'cue':
-                return cueTracks;
-            default:
-                return [];
+    const selections = useMemo<SmartListSelection[]>(
+        () => [
+            ...SMART_LIST_CATEGORIES,
+            ...rules.map(rule => customSelectionOf(rule.id)),
+        ],
+        [rules],
+    );
+
+    // 自定义智能歌单被删除后，当前选中回落到「最近添加」
+    useEffect(() => {
+        if (
+            isCustomSelection(selection) &&
+            !rules.some(
+                rule => rule.id === customSelectionRuleId(selection),
+            )
+        ) {
+            setSelection('recentAdded');
         }
-    }, [
-        category,
-        recentAdded,
-        stats.tracks,
-        ratings,
-        historyItems,
-        bookmarkEntries,
-        cueTracks,
-    ]);
+    }, [rules, selection]);
+
+    const items = useMemo<readonly MusicItem[]>(
+        () =>
+            buildSmartListItems(
+                selection,
+                sources,
+                rules,
+                settings,
+                Date.now(),
+            ),
+        [selection, sources, rules, settings],
+    );
 
     const openItemMenu = useCallback((item: MusicItem) => {
         showMusicItemOptionsPanel({ item, source: { kind: 'generic' } });
@@ -119,12 +109,22 @@ export default function SmartListsScreen() {
         [playItem, openItemMenu],
     );
 
+    const labelOf = useCallback(
+        (key: SmartListSelection): string =>
+            isCustomSelection(key)
+                ? rules.find(
+                      rule => rule.id === customSelectionRuleId(key),
+                  )?.name ?? ''
+                : t(`smartLists.${key}`),
+        [rules, t],
+    );
+
     const contentContainerStyle = column
         ? [styles.listContent, column]
         : styles.listContent;
 
     const empty =
-        category === 'cue' && cueLoading
+        selection === 'cue' && sources.cueLoading
             ? t('common.loading')
             : t('smartLists.empty');
 
@@ -134,6 +134,13 @@ export default function SmartListsScreen() {
                 title={t('smartLists.title')}
                 leading={back}
                 contentWidth="list"
+                actions={[
+                    {
+                        icon: 'settings',
+                        label: t('smartLists.settings'),
+                        onPress: () => showSmartListSettingsPanel(),
+                    },
+                ]}
             />
             <ScrollView
                 horizontal
@@ -141,14 +148,14 @@ export default function SmartListsScreen() {
                 style={styles.chipBar}
                 contentContainerStyle={styles.chipRow}
             >
-                {CATEGORIES.map(key => {
-                    const active = key === category;
+                {selections.map(key => {
+                    const active = key === selection;
                     return (
                         <Pressable
                             key={key}
                             accessibilityRole="button"
                             accessibilityState={{ selected: active }}
-                            onPress={() => setCategory(key)}
+                            onPress={() => setSelection(key)}
                             style={[
                                 styles.chip,
                                 {
@@ -166,7 +173,7 @@ export default function SmartListsScreen() {
                                 color={active ? 'primary' : 'textSecondary'}
                                 weight={active ? 'medium' : 'regular'}
                             >
-                                {t(`smartLists.${key}`)}
+                                {labelOf(key)}
                             </Text>
                         </Pressable>
                     );

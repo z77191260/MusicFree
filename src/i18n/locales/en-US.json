@@ -82,7 +82,9 @@
       "addedAt": "Date added · Oldest first",
       "addedAtDesc": "Date added · Newest first",
       "duration": "Duration · Shortest first",
-      "durationDesc": "Duration · Longest first"
+      "durationDesc": "Duration · Longest first",
+      "year": "By year · oldest first",
+      "yearDesc": "By year · newest first"
     },
     "unknownTitle": "Untitled",
     "unknownArtist": "Unknown Artist",
@@ -429,6 +431,26 @@
         "saveTrack": "Save for this song",
         "saved": "Saved presets",
         "remove": "Remove preset"
+      },
+      "parametricEq": {
+        "modeGraphic": "Graphic",
+        "modeParametric": "Parametric",
+        "modeA11y": "Equalizer mode",
+        "addBand": "Add band",
+        "removeBand": "Remove band {index}",
+        "bandTitle": "Band {index}",
+        "gain": "Gain",
+        "freq": "Frequency",
+        "q": "Q",
+        "filters": {
+          "peaking": "Peak",
+          "lowshelf": "Low shelf",
+          "highshelf": "High shelf",
+          "lowpass": "Low pass",
+          "highpass": "High pass",
+          "notch": "Notch"
+        },
+        "hint": "Up to 20 bands · tap type to switch filter"
       }
     },
     "effect": {
@@ -518,7 +540,8 @@
   "eqPresetPanel": {
     "title": "EQ presets",
     "hint": "Dragging any band switches to Custom.",
-    "openMixer": "Open mixer"
+    "openMixer": "Open mixer",
+    "autoEq": "AutoEq headphone library"
   },
   "effectParamsPanel": {
     "export": "Export",
@@ -636,7 +659,8 @@
     "degraded": "Playlist storage error; editing unavailable",
     "edit": "Edit info",
     "delete": "Delete playlist",
-    "deleteConfirm": "Delete the playlist “{name}”?"
+    "deleteConfirm": "Delete the playlist “{name}”?",
+    "exportM3u8": "Export playlist (M3U8)"
   },
   "musicSelection": {
     "selectedCount": {
@@ -915,7 +939,9 @@
       "empty": "No playlists yet",
       "createPlaylist": "New playlist",
       "playlistName": "Playlist name",
-      "batchManage": "Batch manage"
+      "batchManage": "Batch manage",
+      "importFile": "Import playlist file (M3U/PLS/WPL)",
+      "radio": "Internet radio"
     },
     "drawer": {
       "theme": "Theme",
@@ -1015,7 +1041,12 @@
       "all": "All",
       "folders": "Folders",
       "albums": "Albums",
-      "artists": "Artists"
+      "artists": "Artists",
+      "categories": "Categories",
+      "genres": "Genres",
+      "years": "Years",
+      "composers": "Composers",
+      "albumArtists": "Album artists"
     },
     "permission": {
       "title": "Scan music on this device",
@@ -1086,13 +1117,32 @@
       "a11y": {
         "folder": "Folder {name}",
         "album": "Album {name} · {artist}",
-        "artist": "Artist {name}"
-      }
+        "artist": "Artist {name}",
+        "genre": "Genre {name}",
+        "composer": "Composer {name}",
+        "year": "{year}",
+        "albumArtist": "Album artist {name}"
+      },
+      "unknownGenre": "Unknown genre",
+      "unknownComposer": "Unknown composer",
+      "unknownYear": "Unknown year",
+      "unknownAlbumArtist": "Unknown album artist"
     },
     "a11y": {
       "scanStarted": "Scan started",
       "scanEnumerating": "Counting files",
       "scanProgress": "Scan progress"
+    },
+    "categories": {
+      "a11y": "Category group"
+    },
+    "allView": {
+      "compact": "Switch to compact view",
+      "normal": "Switch to standard view"
+    },
+    "alphabet": {
+      "a11y": "Jump by first letter",
+      "hint": "Tap a letter to jump; scroll to keep browsing"
     }
   },
   "musicBar": {
@@ -1995,7 +2045,28 @@
       "autoPauseOnDisconnectHint": "Automatically pause when headphones are unplugged or Bluetooth disconnects",
       "carOpenPlayer": "Open player on launch",
       "carOpenPlayerHint": "Open the now playing screen automatically at startup (for car use)",
-      "headsetButtonsHint": "Headset and Bluetooth buttons use system media controls: single press play/pause, double press skip depends on device"
+      "headsetButtonsHint": "Headset and Bluetooth buttons use system media controls: single press play/pause, double press skip depends on device",
+      "autoResumeBluetooth": "Resume when Bluetooth connects",
+      "autoResumeBluetoothHint": "Automatically continue what was playing before disconnect when a Bluetooth device reconnects",
+      "autoResumeWired": "Resume when headphones connect",
+      "autoResumeWiredHint": "Automatically continue what was playing before disconnect when wired headphones or a USB device are plugged in",
+      "respondToMediaKeys": "Respond to headset media keys",
+      "respondToMediaKeysHint": "When off, headset inline controls and Bluetooth media keys no longer control playback (play buttons and notifications are unaffected)",
+      "headsetSection": "Headset buttons & connection",
+      "keyClick": "Single press",
+      "keyDoubleClick": "Double press",
+      "keyTripleClick": "Triple press",
+      "keyLongPress": "Long press",
+      "actionDefault": "System default",
+      "actionTogglePlay": "Play / pause",
+      "actionPlay": "Play",
+      "actionPause": "Pause",
+      "actionNext": "Next track",
+      "actionPrev": "Previous track",
+      "actionStop": "Stop",
+      "actionNone": "Do nothing",
+      "headsetLog": "Command log",
+      "headsetLogHint": "View recent headset / Bluetooth device changes, auto-resume and media commands"
     },
     "playlist": {
       "section": "Playlists & history",
@@ -2222,7 +2293,10 @@
     "bookmarks": "Bookmarks",
     "empty": "Nothing here yet",
     "resumeAt": "Last at",
-    "cue": "CUE splits"
+    "cue": "CUE splits",
+    "lowRated": "Low rated",
+    "longTracks": "Long tracks",
+    "settings": "Smart list settings"
   },
   "tagEditor": {
     "title": "Edit tags",
@@ -2250,7 +2324,16 @@
     "savedPartial": "Saved {{done}}, the rest failed",
     "fromFilename": "Fill from filename",
     "fromFilenameEmpty": "Could not parse a title, artist or album from the filename",
-    "fromFilenameApplied": "Filled fields from filename"
+    "fromFilenameApplied": "Filled fields from filename",
+    "cover": "Cover",
+    "replaceCover": "Replace cover",
+    "removeCover": "Remove cover",
+    "coverRemoved": "Cover marked for removal (saved on save)",
+    "coverPicked": "New cover selected (written on save)",
+    "coverHint": "Cover is embedded into the audio file; formats without cover support will fail",
+    "fetchCover": "Fetch cover online",
+    "coverFetched": "Cover fetched (written on save)",
+    "coverNotFound": "No matching cover found"
   },
   "audioInfo": {
     "title": "Audio info",
@@ -2272,7 +2355,34 @@
     "online": "Online",
     "active": "Effects chain active",
     "inactive": "Effects chain inactive",
-    "effects": "Effects chain"
+    "effects": "Effects chain",
+    "loudness": "Loudness analysis",
+    "trackGain": "Track ReplayGain",
+    "albumGain": "Album ReplayGain",
+    "peak": "Peak",
+    "appliedGain": "Applied gain",
+    "gainDisabled": "ReplayGain is off",
+    "gainReduction": "Volume cut {value} dB",
+    "gainBoost": "FX chain boost +{value} dB (limiter-protected)",
+    "gainZero": "0 dB (no change)",
+    "preventClip": "Prevent clipping",
+    "on": "On",
+    "off": "Off",
+    "peakAfterGain": "Estimated peak after gain",
+    "overload": "Above full scale, limiter will engage",
+    "noLoudness": "No embedded ReplayGain tags",
+    "live": "Live analysis",
+    "inputPeak": "Input peak",
+    "outputPeak": "Output peak",
+    "inputRms": "Input RMS",
+    "outputRms": "Output RMS",
+    "limiter": "Limiter",
+    "limiterHit": "Limiting",
+    "limiterIdle": "Idle",
+    "limiterOff": "Not running",
+    "silence": "Silence",
+    "spectrum": "Live spectrum",
+    "spectrumIdle": "Shown while music is playing (computed by the audio effect processor)"
   },
   "audioOutput": {
     "title": "Audio output",
@@ -2301,5 +2411,112 @@
     "deleteConfirmMessage": "This deletes \"{{name}}\" from the device permanently. Continue?",
     "deleteDone": "Deleted",
     "deleteFailed": "Delete failed"
+  },
+  "autoEqPanel": {
+    "title": "AutoEq headphone curves",
+    "searchPlaceholder": "Search brand or model (e.g. Sony WH-1000XM5)",
+    "browseHint": "{count} curves · scroll or type a brand / model",
+    "empty": "No matching models",
+    "device": "Current device: {name}",
+    "recommended": "Recommended for this device",
+    "selected": "Applied"
+  },
+  "smartListSettings": {
+    "title": "Smart list settings",
+    "lowRating": "Low rating threshold",
+    "lowRatingHint": "Tracks rated at or below this level go to Low rated",
+    "starsAtMost": "{stars} stars & below",
+    "longTrack": "Long track threshold",
+    "longTrackValue": "{minutes} min",
+    "maxItems": "Max items per list",
+    "maxItemsValue": "{count} tracks",
+    "customTitle": "Custom smart lists",
+    "customHint": "Combine rating, play count, year, genre, keyword, duration and date added",
+    "customEmpty": "No custom smart lists yet",
+    "add": "New smart list",
+    "editA11y": "Edit {name}",
+    "limitReached": "You can save up to {count} custom smart lists"
+  },
+  "smartListRulePanel": {
+    "titleCreate": "New smart list",
+    "titleEdit": "Edit smart list",
+    "name": "Name",
+    "namePlaceholder": "e.g. Commute rock",
+    "ratingMin": "Min rating",
+    "ratingMax": "Max rating",
+    "ratingHint": "Leave blank for any; 1-5 stars. Setting either bound excludes unrated tracks",
+    "playsMin": "Min play count",
+    "yearMin": "Year from",
+    "yearMax": "Year to",
+    "genre": "Genre contains",
+    "keyword": "Title / artist / album contains",
+    "durationMin": "Min duration (min)",
+    "durationMax": "Max duration (min)",
+    "addedWithinDays": "Added within days",
+    "limit": "Max tracks",
+    "unlimited": "Any",
+    "save": "Save",
+    "delete": "Delete smart list",
+    "invalidName": "Please enter a name",
+    "limitReached": "You can save up to {count} custom smart lists",
+    "saved": "Saved \"{name}\"",
+    "deleted": "Deleted \"{name}\"",
+    "hint": "All filled conditions must match; leave blank to ignore"
+  },
+  "playlistFile": {
+    "importFailed": "Failed to import playlist",
+    "unsupported": "Unsupported file format (M3U / M3U8 / PLS / WPL supported)",
+    "empty": "No entries in the playlist file",
+    "noMatch": "Nothing to import: local files were not found in the library and there are no stream links",
+    "defaultName": "Imported playlist",
+    "imported": "Imported {count} tracks (skipped {missing}, streams {streams})",
+    "exportFailed": "Failed to export playlist",
+    "exportEmpty": "No exportable tracks in this playlist",
+    "exportSkipped": "{count} tracks had no usable path or link and were skipped"
+  },
+  "radio": {
+    "title": "Internet radio",
+    "add": "Add station",
+    "edit": "Edit",
+    "delete": "Delete",
+    "empty": "No stations yet, tap + at the top right to add one",
+    "addTitle": "Add station",
+    "editTitle": "Edit station",
+    "name": "Name",
+    "namePlaceholder": "e.g. City Jazz FM",
+    "url": "Stream URL",
+    "urlPlaceholder": "Audio stream starting with http:// or https:// / .m3u8",
+    "urlHint": "Supports direct audio (MP3/AAC/OGG) and HLS (.m3u8) URLs",
+    "note": "Note",
+    "notePlaceholder": "Optional, e.g. genre / region",
+    "save": "Save",
+    "saved": "Saved \"{name}\"",
+    "invalidName": "Please enter a station name",
+    "invalidUrl": "Please enter a valid http:// or https:// URL",
+    "duplicate": "This stream URL is already added",
+    "limit": "Station limit reached",
+    "saveFailed": "Failed to save, please check name and URL",
+    "deleteConfirm": "Delete station \"{name}\"?",
+    "deleted": "Deleted \"{name}\"",
+    "moreA11y": "More actions for {name}",
+    "playA11y": "Play {name}"
+  },
+  "headsetLogPanel": {
+    "title": "Headset command log",
+    "empty": "No entries yet — plugging in headphones or using media keys will show up here",
+    "clear": "Clear log",
+    "command": "Media command: {command}",
+    "autoResumed": "Auto-resumed playback ({device})",
+    "deviceChanged": "Output switched: {device}",
+    "commandPlay": "Play",
+    "commandPause": "Pause",
+    "commandNext": "Next",
+    "commandPrev": "Previous",
+    "commandStop": "Stop",
+    "deviceSpeaker": "Speaker",
+    "deviceWired": "Wired headphones",
+    "deviceBluetooth": "Bluetooth",
+    "deviceUsb": "USB device",
+    "deviceOther": "Other device"
   }
 }

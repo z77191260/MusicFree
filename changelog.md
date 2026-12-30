@@ -8,6 +8,15 @@
 
 ### 新增
 
+- 均衡器支持参数模式（最多 20 段），可选 6 种滤波器，支持 AutoEq 耳机曲线库
+- 本地音乐支持按流派、年份、作曲、专辑艺术家分类浏览
+- 支持导入 M3U / M3U8 / PLS / WPL 歌单，并可将歌单导出为 M3U8 分享
+- 支持收藏并播放网络电台（HTTP 音频流）
+- 音频信息页新增实时频谱柱状图，播放时可查看各频段能量变化
+- 标签编辑支持更换 / 移除封面，并可在线搜索封面、自动识别文件夹封面
+- 自动分类新增低评分、长曲目分类，支持自定义规则智能歌单与阈值设置
+- 本地音乐新增按专辑 / 年份排序、A-Z 快速索引与列表视图切换
+- 支持蓝牙 / 耳机连接自动恢复播放，可自定义媒体按键动作并查看命令记录
 - 支持关闭状态栏歌词的文字阴影（#783）
 - 支持调整状态栏歌词的横向位置（#783）
 - 支持状态栏歌词自动避开前置摄像头挖孔（#783）
@@ -26,6 +35,15 @@
 
 ### Added
 
+- Parametric EQ mode (up to 20 bands, 6 filter types) and AutoEq headphone presets
+- Browse local music by genre, year, composer and album artist
+- Import M3U / M3U8 / PLS / WPL playlists and export playlists as M3U8
+- Save and play internet radio stations (HTTP audio streams)
+- Live spectrum bar visualizer on the audio info page while music is playing
+- Change or remove artwork when editing tags, search artwork online, detect folder covers
+- New low-rated and long-track smart lists, custom rule smart lists and thresholds
+- Sort local music by album / year, A-Z quick index and list view switching
+- Auto-resume on headset / Bluetooth connect, custom headset key actions and command log
 - Option to turn off the text shadow for status bar lyrics (#783)
 - Adjustable horizontal position for status bar lyrics (#783)
 - Status bar lyrics now skip around the front camera cutout (#783)

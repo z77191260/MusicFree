@@ -40,6 +40,7 @@ import PluginAlbumDetailScreen from '@/pages/pluginAlbumDetail';
 import PluginManagerScreen from '@/pages/pluginManager';
 import PluginPlaylistDetailScreen from '@/pages/pluginPlaylistDetail';
 import PluginSubscriptionsScreen from '@/pages/pluginSubscriptions';
+import RadioScreen from '@/pages/radio';
 import RecommendScreen from '@/pages/recommend';
 import RecommendPlaylistsScreen from '@/pages/recommendPlaylists';
 import RestoreResultScreen from '@/pages/restoreResult';
@@ -85,6 +86,7 @@ export function RootNavigator() {
             <Stack.Screen name="History" component={HistoryScreen} />
             <Stack.Screen name="PlayStats" component={PlayStatsScreen} />
             <Stack.Screen name="SmartLists" component={SmartListsScreen} />
+            <Stack.Screen name="Radio" component={RadioScreen} />
             <Stack.Screen name="Duplicates" component={DuplicatesScreen} />
             <Stack.Screen name="AudioOutput" component={AudioOutputScreen} />
             <Stack.Screen name="AudioInfo" component={AudioInfoScreen} />

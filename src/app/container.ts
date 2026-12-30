@@ -13,6 +13,7 @@ import { DailyRecommend, provideDailyRecommend } from '@/core/dailyRecommend';
 import { Download, provideDownload } from '@/core/download';
 import { ErrorLog, provideErrorLog } from '@/core/errorLog';
 import { FloatingLyric, provideFloatingLyric } from '@/core/floatingLyric';
+import { HeadsetAutomation, provideHeadsetAutomation } from '@/core/headset';
 import { History, provideHistory } from '@/core/history';
 import { LocalMusic, provideLocalMusic } from '@/core/localMusic';
 import { Lyric, provideLyric } from '@/core/lyric';
@@ -110,6 +111,9 @@ export function assembleContainer(): void {
 
     // —— 车机与蓝牙歌词：依赖 config（开关）+ lyric（当前句）+ player（当前歌身份）——
     provideSessionLyric(new SessionLyric({ config, lyric, player }));
+
+    // —— 耳机 / 蓝牙自动化：依赖 config（连接恢复 / 按键映射）+ player（播放态 / 恢复播放）——
+    provideHeadsetAutomation(new HeadsetAutomation({ config, player }));
 
     // —— 系统 / 车机浏览树：三个列表的数据源 + 点播落到 player ——
     provideMediaLibrary(new MediaLibrary({ player, playlist, history }));

@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
-import { useCallback, useMemo } from 'react';
-import { View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ContentColumn } from '@/components/layout/ContentColumn';
@@ -19,6 +19,8 @@ import { PlayAllBar } from '@/widgets/PlayAllBar';
 
 import { useLibraryInPane } from '../hooks/useLibraryInPane';
 
+import { AlphabetIndex, type AlphabetEntry } from './AlphabetIndex';
+
 import type { LocalSortBy } from '@/core/localMusic';
 import type { MusicItem } from '@/types';
 
@@ -26,6 +28,8 @@ import type { MusicItem } from '@/types';
 const SORT_BYS: readonly LocalSortBy[] = [
     'title',
     'artist',
+    'album',
+    'year',
     'addedAt',
     'duration',
 ];
@@ -46,6 +50,11 @@ export function LocalMusicAllView() {
     const insets = useSafeAreaInsets();
     const musicList = useLocalMusicList();
     const sort = useLocalSort();
+    const [compact, setCompact] = useState(false);
+    const [scrollRequest, setScrollRequest] = useState<{
+        index: number;
+        nonce: number;
+    } | null>(null);
 
     const listContentStyle = useMemo(
         () => ({ paddingBottom: insets.bottom }),
@@ -93,10 +102,52 @@ export function LocalMusicAllView() {
                 position={index + 1}
                 onPress={playFrom}
                 onMore={openItemMenu}
+                compact={compact}
             />
         ),
-        [playFrom, openItemMenu],
+        [playFrom, openItemMenu, compact],
     );
+
+    // A-Z 索引：按当前主排序字段（标题 / 歌手 / 专辑）取首字符，非 A–Z 归到 #
+    const alphabetEntries: readonly AlphabetEntry[] = useMemo(() => {
+        const field =
+            sort.by === 'artist'
+                ? 'artist'
+                : sort.by === 'album'
+                ? 'album'
+                : 'title';
+        const firstIndex = new Map<string, number>();
+        musicList.forEach((item, index) => {
+            const raw =
+                typeof item[field] === 'string' ? (item[field] as string) : '';
+            const first = raw.trim().charAt(0).toUpperCase();
+            const letter = /[A-Z]/.test(first) ? first : '#';
+            if (!firstIndex.has(letter)) {
+                firstIndex.set(letter, index);
+            }
+        });
+        const entries = [...firstIndex.entries()].map(([letter, index]) => ({
+            letter,
+            index,
+        }));
+        entries.sort((a, b) => {
+            if (a.letter === '#') {
+                return 1;
+            }
+            if (b.letter === '#') {
+                return -1;
+            }
+            return a.letter < b.letter ? -1 : 1;
+        });
+        return entries;
+    }, [musicList, sort.by]);
+
+    const jumpToLetter = useCallback((index: number) => {
+        setScrollRequest(prev => ({
+            index,
+            nonce: (prev?.nonce ?? 0) + 1,
+        }));
+    }, []);
 
     // header 不经行容器，平板要自己对齐到与行同一内容列
     // 分栏时行走的是 paneRowStyleFor（840 封顶 + 内容线另加），header 得用同一份，
@@ -107,6 +158,8 @@ export function LocalMusicAllView() {
                 musicList={musicList}
                 onSort={pickSort}
                 onMultiSelect={openMultiSelect}
+                compact={compact}
+                onToggleView={() => setCompact(prev => !prev)}
             />
         </View>
     ) : (
@@ -115,26 +168,43 @@ export function LocalMusicAllView() {
                 musicList={musicList}
                 onSort={pickSort}
                 onMultiSelect={openMultiSelect}
+                compact={compact}
+                onToggleView={() => setCompact(prev => !prev)}
             />
         </ContentColumn>
     );
 
     return (
-        <MediaList
-            locateCurrent
-            locateKey={currentKey}
-            inPane={inPane}
-            data={musicList}
-            renderItem={renderItem}
-            keyExtractor={mediaKey}
-            ListHeaderComponent={header}
-            maintainVisibleContentPosition={false}
-            contentContainerStyle={listContentStyle}
-            empty={{
-                icon: 'inbox',
-                title: t('localMusic.empty.title'),
-                description: t('localMusic.empty.description'),
-            }}
-        />
+        <View style={styles.fill}>
+            <MediaList
+                locateCurrent
+                locateKey={currentKey}
+                inPane={inPane}
+                data={musicList}
+                renderItem={renderItem}
+                keyExtractor={mediaKey}
+                ListHeaderComponent={header}
+                maintainVisibleContentPosition={false}
+                contentContainerStyle={listContentStyle}
+                scrollToIndex={scrollRequest}
+                empty={{
+                    icon: 'inbox',
+                    title: t('localMusic.empty.title'),
+                    description: t('localMusic.empty.description'),
+                }}
+            />
+            {alphabetEntries.length > 1 ? (
+                <AlphabetIndex
+                    entries={alphabetEntries}
+                    onPick={jumpToLetter}
+                />
+            ) : null}
+        </View>
     );
 }
+
+const styles = StyleSheet.create({
+    fill: {
+        flex: 1,
+    },
+});

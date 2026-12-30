@@ -1228,6 +1228,8 @@ export interface LocalFileTagPatch {
     artist?: string;
     album?: string;
     albumArtist?: string;
+    /** 写入封面后更新内嵌封面标志（true=已换封面，false=已移除） */
+    hasCoverArt?: boolean;
 }
 
 /**
@@ -1251,8 +1253,17 @@ export function updateLocalFileTags(
     };
     const meta = library.files[path];
     const nextMeta =
-        meta && patch.albumArtist !== undefined
-            ? { ...meta, albumArtist: patch.albumArtist }
+        meta &&
+        (patch.albumArtist !== undefined || patch.hasCoverArt !== undefined)
+            ? {
+                  ...meta,
+                  ...(patch.albumArtist !== undefined
+                      ? { albumArtist: patch.albumArtist }
+                      : {}),
+                  ...(patch.hasCoverArt !== undefined
+                      ? { hasCoverArt: patch.hasCoverArt }
+                      : {}),
+              }
             : meta;
     const next = {
         version: library.version,
@@ -1274,14 +1285,17 @@ export {
     useCollectionMusic,
     useHasLibrarySnapshot,
     useLocalCollections,
+    useLocalLibraryEntries,
     useLocalMusicList,
     useLocalSort,
     useRecentlyAddedMusic,
     useScanProgress,
     useScanStatus,
 } from './hooks';
+export type { LocalLibraryEntry } from './hooks';
 
 export { DEFAULT_SORT } from './types';
+export { syncCueLibrary, useCueLibrary } from './cueLibrary';
 export { migrateLegacyDownloads } from './legacyDownload';
 
 export type {

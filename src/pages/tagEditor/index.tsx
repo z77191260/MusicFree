@@ -27,9 +27,20 @@ import { radius, space, useColors } from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { useT } from '@/i18n';
-import { readTags, TagError, writeTags, AudioTagStatus } from '@/infra/audioTags';
+import {
+    AudioTagStatus,
+    invalidateCover,
+    readTags,
+    resolveCover,
+    TagError,
+    writeTags,
+} from '@/infra/audioTags';
+import { fetchAlbumCover } from '@/infra/coverLookup';
 import { claim } from '@/infra/stash';
 import { isLocalPlatform, mediaKey, uriToLocalPath } from '@/utils/media';
+
+import { CoverEditor } from './components/CoverEditor';
+import { useCoverEdit } from './hooks/useCoverEdit';
 
 import type { AudioTagSnapshot } from '@/infra/audioTags';
 import type { MusicItem } from '@/types';
@@ -156,6 +167,10 @@ export default function TagEditorScreen() {
     const [form, setForm] = useState<FormState>(EMPTY_FORM);
     const [saving, setSaving] = useState(false);
     const [progress, setProgress] = useState({ done: 0, total: 0 });
+    // 封面编辑（仅单曲）：预览 / 待写入补丁由 hook 管理
+    const cover = useCoverEdit();
+    const showCoverExisting = cover.showExisting;
+    const [fetchingCover, setFetchingCover] = useState(false);
 
     useEffect(() => {
         if (!claimed || claimed.ticket !== ticket) {
@@ -198,6 +213,20 @@ export default function TagEditorScreen() {
                 const next = snapshotToForm(snapshot);
                 setOriginal(next);
                 setForm(next);
+                // 现有封面（内嵌优先，其次同目录文件夹封面）；失败按无封面展示
+                resolveCover(
+                    mediaKey(first),
+                    location,
+                    snapshot.hasCoverArt,
+                )
+                    .then(uri => {
+                        if (alive) {
+                            showCoverExisting(uri);
+                        }
+                    })
+                    .catch(() => {
+                        // 读封面失败不影响标签编辑
+                    });
             } catch {
                 if (alive) {
                     setLoadError('loadFailed');
@@ -211,7 +240,7 @@ export default function TagEditorScreen() {
         return () => {
             alive = false;
         };
-    }, [claimed, items, ticket]);
+    }, [claimed, items, ticket, showCoverExisting]);
 
     const setField = (key: keyof FormState, value: string) => {
         setForm(prev => ({ ...prev, [key]: value }));
@@ -242,14 +271,36 @@ export default function TagEditorScreen() {
         showToast(t('tagEditor.fromFilenameApplied'));
     };
 
+    const fetchOnlineCover = async () => {
+        if (fetchingCover) {
+            return;
+        }
+        setFetchingCover(true);
+        try {
+            const path = await fetchAlbumCover(form.artist, form.album);
+            if (path) {
+                cover.applyLocal(path);
+            } else {
+                showToast(t('tagEditor.coverNotFound'), { type: 'info' });
+            }
+        } catch {
+            showToast(t('tagEditor.coverNotFound'), { type: 'info' });
+        } finally {
+            setFetchingCover(false);
+        }
+    };
+
     const hasChanges = useMemo(() => {
         if (isBatch) {
             return Object.values(form).some(value => value.trim() !== '');
         }
+        if (cover.hasChange) {
+            return true;
+        }
         return (Object.keys(FIELD_TO_TAG) as (keyof FormState)[]).some(
             key => form[key] !== original[key],
         );
-    }, [form, original, isBatch]);
+    }, [form, original, isBatch, cover.hasChange]);
 
     const save = async () => {
         if (saving || items.length === 0 || !hasChanges) {
@@ -260,6 +311,7 @@ export default function TagEditorScreen() {
         }
         const setFields: Record<string, string[]> = {};
         const removeFields: string[] = [];
+        const coverPatch = isBatch ? undefined : cover.patch;
         const keys = Object.keys(FIELD_TO_TAG) as (keyof FormState)[];
         for (const key of keys) {
             const tag = FIELD_TO_TAG[key];
@@ -279,7 +331,11 @@ export default function TagEditorScreen() {
                 setFields[tag] = [value];
             }
         }
-        if (Object.keys(setFields).length === 0 && removeFields.length === 0) {
+        if (
+            Object.keys(setFields).length === 0 &&
+            removeFields.length === 0 &&
+            !coverPatch
+        ) {
             showToast(t('tagEditor.noChange'));
             return;
         }
@@ -299,9 +355,13 @@ export default function TagEditorScreen() {
                 const result = await writeTags(location, {
                     setFields,
                     removeFields,
+                    ...(coverPatch ? { cover: coverPatch } : {}),
                 });
                 if (result.fieldsRejected) {
                     rejected = true;
+                }
+                if (coverPatch) {
+                    await invalidateCover(mediaKey(item));
                 }
                 invalidateReplayGainCache(mediaKey(item));
                 // 同步本地库条目，列表 / 搜索里立刻看到新标签
@@ -315,6 +375,11 @@ export default function TagEditorScreen() {
                     artist: trim(form.artist),
                     album: trim(form.album),
                     albumArtist: trim(form.albumArtist),
+                    ...(cover.action === 'remove'
+                        ? { hasCoverArt: false }
+                        : cover.action === 'replace'
+                        ? { hasCoverArt: true }
+                        : {}),
                 });
             } catch (error) {
                 failed += 1;
@@ -425,6 +490,22 @@ export default function TagEditorScreen() {
                             </Text>
                         </View>
                     ) : null}
+                    {!isBatch ? (
+                        <View style={styles.coverRow}>
+                            <CoverEditor
+                                preview={cover.preview}
+                                disabled={saving}
+                                onPick={() => {
+                                    cover.pick().catch(() => {});
+                                }}
+                                onRemove={cover.remove}
+                                fetching={fetchingCover}
+                                onFetchOnline={() => {
+                                    fetchOnlineCover().catch(() => {});
+                                }}
+                            />
+                        </View>
+                    ) : null}
                     {fieldRows.map(row => (
                         <View
                             key={row.key}
@@ -508,6 +589,9 @@ const styles = StyleSheet.create({
         padding: space.md,
         borderRadius: radius.md,
         gap: space.xs,
+    },
+    coverRow: {
+        marginBottom: space.lg,
     },
     footer: {
         marginTop: space.sm,

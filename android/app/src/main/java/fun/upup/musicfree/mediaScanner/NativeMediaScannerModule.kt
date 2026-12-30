@@ -316,7 +316,7 @@ class NativeMediaScannerModule(reactContext: ReactApplicationContext) :
         // 一个正确编码的 FLAC 标签若含 `ÄäÖö`，解出来同样全是 ≤U+00FF 的字符，
         // 同样会过形状判据、被按 GBK 解成错字
         val charset = if (c.extension == "mp3") legacyTagCharset else ""
-        val artist = text(r, "ARTIST", charset)
+        val artist = textAll(r, "ARTIST", charset)
         return Arguments.createMap().apply {
             putString("id", md5(c.path))
             putString("path", c.path)
@@ -329,8 +329,11 @@ class NativeMediaScannerModule(reactContext: ReactApplicationContext) :
             putString("album", text(r, "ALBUM", charset))
             putString(
                 "albumArtist",
-                text(r, "ALBUMARTIST", charset).ifEmpty { artist },
+                textAll(r, "ALBUMARTIST", charset).ifEmpty { artist },
             )
+            putString("genre", textAll(r, "GENRE", charset))
+            putString("composer", textAll(r, "COMPOSER", charset))
+            putDouble("year", yearOf(r))
             putDouble("durationMs", durationMs.toDouble())
             putDouble("sizeBytes", c.sizeBytes.toDouble())
             putDouble("mtimeMs", c.mtimeMs.toDouble())
@@ -354,6 +357,23 @@ class NativeMediaScannerModule(reactContext: ReactApplicationContext) :
      */
     private fun text(r: TagReadResult, key: String, legacyTagCharset: String): String =
         LegacyTagText.repair(field(r, key), legacyTagCharset)
+
+    /** 多值标签（歌手 / 流派 / 作曲）：所有取值各自过乱码修复，去空去重后用「; 」连接，JS 侧再按分隔符拆开分类 */
+    private fun textAll(r: TagReadResult, key: String, legacyTagCharset: String): String =
+        r.fields[key]
+            ?.map { LegacyTagText.repair(it, legacyTagCharset) }
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            ?.distinct()
+            ?.joinToString("; ")
+            .orEmpty()
+
+    /** 年份：优先 DATE / YEAR 标签里的四位年份；没有返回 0 */
+    private fun yearOf(r: TagReadResult): Double {
+        val raw = field(r, "DATE").ifEmpty { field(r, "YEAR") }
+        val match = Regex("\\b(\\d{4})\\b").find(raw) ?: return 0.0
+        return (match.groupValues[1].toIntOrNull() ?: 0).toDouble()
+    }
 
     private fun emitProgress(
         scanId: Int,

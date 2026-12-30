@@ -15,8 +15,11 @@
 import { setNodeParam } from './chain';
 import {
     CONVOLVER_WET_PEAK_DB,
+    EQ_BAND_RANGE,
+    EQ_FILTERS,
     GRAPHIC_EQ,
     MAX_CONVOLVERS,
+    MAX_EQ_BANDS,
     NODE_PARAMS,
     SLOT_ID_PREFIX,
     SUPPORTED_CHAIN_VERSION,
@@ -30,7 +33,7 @@ import {
 } from './loudness';
 import { maxBoostDb } from './response';
 
-import type { EffectChain, EffectNode, EffectPreset, EqFx } from './types';
+import type { EffectChain, EffectNode, EffectPreset, EqBand, EqFx } from './types';
 
 /** 旋钮值：presetId → knobId → 0..1 */
 type KnobValues = Readonly<Record<string, Readonly<Record<string, number>>>>;
@@ -42,6 +45,8 @@ interface ComposeState {
         gains: readonly number[];
         /** 选中的均衡预设；缺省或查不到 = 用图形曲线 */
         presetId?: string;
+        /** 参数均衡段；存在且非空 = 用参数均衡（优先于图形曲线） */
+        parametric?: readonly EqBand[];
     };
     effect: {
         /** 选中的音效；缺省或查不到 = 无 */
@@ -128,6 +133,70 @@ function normalizeGraphicGains(gains: readonly unknown[]): number[] {
     });
 }
 
+/**
+ * 参数均衡段归一（不可信输入）：过滤类型不认识 / 字段非有限数的段丢掉，其余夹到合法范围；
+ * 最多 MAX_EQ_BANDS 段；返回新数组，不改入参
+ */
+function normalizeParametricBands(raw: unknown): EqBand[] {
+    if (!Array.isArray(raw)) {
+        return [];
+    }
+    const out: EqBand[] = [];
+    for (const item of raw) {
+        if (out.length >= MAX_EQ_BANDS) {
+            break;
+        }
+        if (typeof item !== 'object' || item === null) {
+            continue;
+        }
+        const band = item as Record<string, unknown>;
+        const filter = band.filter;
+        if (
+            typeof filter !== 'string' ||
+            !(EQ_FILTERS as readonly string[]).includes(filter)
+        ) {
+            continue;
+        }
+        const freq = band.freq;
+        const q = band.q;
+        const gain = band.gain;
+        if (
+            typeof freq !== 'number' ||
+            !Number.isFinite(freq) ||
+            typeof q !== 'number' ||
+            !Number.isFinite(q) ||
+            typeof gain !== 'number' ||
+            !Number.isFinite(gain)
+        ) {
+            continue;
+        }
+        out.push({
+            filter: filter as EqBand['filter'],
+            freq: clamp(
+                freq,
+                EQ_BAND_RANGE.freq.min,
+                EQ_BAND_RANGE.freq.max,
+            ),
+            q: clamp(q, EQ_BAND_RANGE.q.min, EQ_BAND_RANGE.q.max),
+            gain: clamp(
+                gain,
+                EQ_BAND_RANGE.gain.min,
+                EQ_BAND_RANGE.gain.max,
+            ),
+        });
+    }
+    return out;
+}
+
+/** 参数均衡的起始三段：低架 100 Hz / 峰值 1 kHz / 高架 8 kHz（均 0 dB） */
+function defaultParametricBands(): EqBand[] {
+    return [
+        { filter: 'lowshelf', freq: 100, q: 0.7, gain: 0 },
+        { filter: 'peaking', freq: 1000, q: 1, gain: 0 },
+        { filter: 'highshelf', freq: 8000, q: 0.7, gain: 0 },
+    ];
+}
+
 /** 音量提升归一：非有限数归 0、取整、夹到范围 */
 function normalizeVolumeBoost(value: unknown): number {
     return typeof value === 'number' && Number.isFinite(value)
@@ -206,8 +275,19 @@ function renameNodes(
     );
 }
 
-/** 均衡器槽：选了查得到的均衡预设就用它，否则用图形曲线 */
+/** 均衡器槽：参数均衡优先（存在且非空），其次选了查得到的均衡预设，否则用图形曲线 */
 function eqSlotNodes(state: ComposeState, lookup: PresetLookup): EffectNode[] {
+    const parametric = state.eq.parametric;
+    if (parametric && parametric.length > 0) {
+        return [
+            {
+                id: GRAPHIC_EQ_NODE_ID,
+                type: 'eq',
+                bypass: false,
+                bands: parametric.map(band => ({ ...band })),
+            },
+        ];
+    }
     const preset = state.eq.presetId ? lookup(state.eq.presetId) : undefined;
     if (preset && preset.kind === 'eq') {
         return renameNodes(applyKnobs(preset), eqSlotNodeId);
@@ -507,31 +587,10 @@ function diffChainParams(
 }
 
 export {
-    applyKnobs,
-    composeChain,
-    effectOffChain,
-    effectSlotNodeId,
-    effectSlotNodes,
-    eqSlotNodeId,
-    eqSlotNodes,
-    flatChain,
-    GRAPHIC_EQ_NODE_ID,
-    graphicEqNode,
-    HEADROOM_NODE_ID,
-    isHeadroomNodeId,
-    chainStructure,
-    diffChainParams,
-    isEffectActive,
-    knobValueOf,
-    LIMITER_NODE_ID,
-    normalizeGraphicGains,
-    normalizeVolumeBoost,
-    peakBoostDb,
+    applyKnobs, composeChain, effectOffChain, effectSlotNodeId, effectSlotNodes,
+    eqSlotNodeId, eqSlotNodes, flatChain, GRAPHIC_EQ_NODE_ID, graphicEqNode,
+    HEADROOM_NODE_ID, isHeadroomNodeId, chainStructure, defaultParametricBands,
+    diffChainParams, isEffectActive, knobValueOf, LIMITER_NODE_ID,
+    normalizeGraphicGains, normalizeParametricBands, normalizeVolumeBoost, peakBoostDb,
 };
-export type {
-    BuiltinPeakLookup,
-    ComposeState,
-    KnobValues,
-    ParamUpdate,
-    PresetLookup,
-};
+export type { BuiltinPeakLookup, ComposeState, KnobValues, ParamUpdate, PresetLookup };

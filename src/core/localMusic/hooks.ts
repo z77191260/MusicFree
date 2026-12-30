@@ -31,6 +31,7 @@ import {
 import type {
     LocalCollectionByView,
     LocalCollectionView,
+    LocalFileMeta,
     LocalLibrary,
     LocalSort,
     ScanProgress,
@@ -92,6 +93,28 @@ export function useLocalMusicList(): readonly MusicItem[] {
         () => (library ? sortedMusicList(library, sort) : EMPTY),
         [library, sort],
     );
+}
+
+/** 本地库条目：曲目 + 其旁路元数据（流派 / 年份 / 添加时间 / 封面等） */
+export interface LocalLibraryEntry {
+    item: MusicItem;
+    meta: LocalFileMeta | undefined;
+}
+
+const EMPTY_ENTRIES: readonly LocalLibraryEntry[] = [];
+
+/** 本地库全部条目（未扫描返回空）；供智能歌单按标签 / 添加时间筛选 */
+export function useLocalLibraryEntries(): readonly LocalLibraryEntry[] {
+    const library = useLazyLibrary();
+    return useMemo(() => {
+        if (!library) {
+            return EMPTY_ENTRIES;
+        }
+        return Object.entries(library.musicByPath).map(([path, item]) => ({
+            item,
+            meta: library.files[path],
+        }));
+    }, [library]);
 }
 
 /** 某视图的集合概览（内存派生、名称升序）；不受排序影响 */

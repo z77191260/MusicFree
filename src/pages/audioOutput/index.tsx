@@ -9,11 +9,15 @@ import { AppBar } from '@/components/layout/AppBar';
 import { PaperPane } from '@/components/layout/PaperPane';
 import { Screen } from '@/components/layout/Screen';
 import { Text } from '@/components/ui/Text';
+import {
+    getOutputDevice,
+    subscribeOutputDevice,
+    type AudioOutputDevice,
+} from '@/core/audioEffect';
 import { radius, space, useColors } from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { useT } from '@/i18n';
-import { audioOutput, type AudioOutputDevice } from '@/native/audioOutput';
 
 const EMPTY_DEVICE: AudioOutputDevice = {
     kind: 'speaker',
@@ -32,15 +36,14 @@ export default function AudioOutputScreen() {
 
     useEffect(() => {
         let alive = true;
-        audioOutput
-            .getCurrent()
+        getOutputDevice()
             .then(next => {
                 if (alive) {
                     setDevice(next);
                 }
             })
             .catch(() => undefined);
-        const unsubscribe = audioOutput.subscribe(next => {
+        const unsubscribe = subscribeOutputDevice(next => {
             if (alive) {
                 setDevice(next);
             }

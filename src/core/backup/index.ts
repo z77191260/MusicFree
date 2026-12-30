@@ -218,6 +218,10 @@ const SETTINGS_WHITELIST: readonly Exclude<
     'playback.autoPauseOnDisconnect',
     'playback.carOpenPlayer',
     'playback.skipSilence',
+    'playback.autoResumeBluetooth',
+    'playback.autoResumeWired',
+    'headset.respondToMediaKeys',
+    'headset.keyActions',
     'basic.clickMusicInSearch',
     'basic.musicDetailAwake',
     'musicDetail.defaultView',
@@ -244,6 +248,10 @@ const SETTINGS_WHITELIST: readonly Exclude<
     'floatingLyric.statusBar.textShadow',
     'audioEffect.eq',
     'audioEffect.effect',
+    'smartLists.lowRatingThreshold',
+    'smartLists.longTrackSeconds',
+    'smartLists.maxItems',
+    'smartLists.custom',
 ];
 
 /** 缺省导出集 = 全部段 */

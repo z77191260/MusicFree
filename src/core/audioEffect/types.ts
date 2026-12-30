@@ -15,6 +15,26 @@ type BindingScope =
     | { type: 'device'; device: string }
     | { type: 'track'; track: string };
 
+/** 参数均衡允许的滤波器类型（与 spec/limits 的 EQ_FILTERS 同值） */
+type ParamEqFilter =
+    | 'peaking'
+    | 'lowshelf'
+    | 'highshelf'
+    | 'lowpass'
+    | 'highpass'
+    | 'notch';
+
+/** 参数均衡的一段：类型 / 频率 / Q / 增益 */
+interface ParamEqBand {
+    filter: ParamEqFilter;
+    /** Hz，20–20000 */
+    freq: number;
+    /** Q 0.1–10（shelf 同为 Q 形式） */
+    q: number;
+    /** dB，-24–+12（仅 peaking / shelf 生效） */
+    gain: number;
+}
+
 /** 均衡器槽的用户选择（持久化 audioEffect.eq 的校验后形态） */
 interface EqState {
     /** 10 段图形均衡增益（dB，31 Hz … 16 kHz） */
@@ -23,6 +43,8 @@ interface EqState {
     presetId?: string;
     /** 从自定义切到预设前的曲线快照；切回自定义时恢复 */
     customGains?: number[];
+    /** 参数均衡：存在即参数模式，数组至少一段；缺省 = 图形模式 */
+    parametric?: ParamEqBand[];
 }
 
 /** 音效槽的用户选择（持久化 audioEffect.effect 的校验后形态） */
@@ -221,8 +243,21 @@ interface IAudioEffect {
     cancelEqGesture(): void;
     /** 选均衡预设（完整 id，kind 必须是 eq）；从自定义切过去时先快照当前曲线 */
     selectEqPreset(presetId: string): void;
-    /** 切回自定义：恢复切到预设前的曲线快照 */
+    /** 切回自定义：恢复切到预设前的曲线快照（同时退出参数均衡） */
     selectEqCustom(): void;
+
+    /** 进入参数均衡模式：默认给出低架 / 峰值 / 高架三段（全 0 dB），图形曲线保留 */
+    enableParametricEq(): void;
+    /** 退出参数均衡模式，回到图形曲线 */
+    disableParametricEq(): void;
+    /** 拖动参数均衡某段：实时生效、不落库 */
+    previewParamBand(index: number, patch: Partial<ParamEqBand>): void;
+    /** 提交参数均衡某段（松手 / 切换滤波类型等）：落库并整链同步 */
+    commitParamBand(index: number, patch: Partial<ParamEqBand>): void;
+    /** 新增一段默认峰值滤波（1 kHz / Q 1 / 0 dB）；已到段数上限则忽略 */
+    addParamBand(): void;
+    /** 删除第 index 段；至少保留一段 */
+    removeParamBand(index: number): void;
 
     /**
      * 把当前生效的均衡保存为绑定（输出类型 / 具体设备 / 单曲）并立即生效
@@ -321,6 +356,8 @@ export type {
     EffectState,
     EngineStatus,
     EqState,
+    ParamEqBand,
+    ParamEqFilter,
     IAudioEffect,
     ImportErrorCode,
     ImportPreview,

@@ -3,7 +3,7 @@
  * eq / effect：长度不对、NaN、类型错 → 回落默认；越界 → 夹紧；单个坏项只丢它自己
  * packs 索引：任何一项坏了就整个重建（见 readInstalledPacks）
  */
-import { normalizeGraphicGains } from './spec/compose';
+import { normalizeGraphicGains, normalizeParametricBands } from './spec/compose';
 import {
     GRAPHIC_EQ,
     ID_MAX,
@@ -61,6 +61,8 @@ function readEqState(raw: unknown): EqState {
         const customGains = readGains(raw.customGains);
         if (presetId) state.presetId = presetId;
         if (customGains) state.customGains = customGains;
+        const parametric = normalizeParametricBands(raw.parametric);
+        if (parametric.length > 0) state.parametric = parametric;
         return state;
     } catch {
         return { gains: flatGains() };

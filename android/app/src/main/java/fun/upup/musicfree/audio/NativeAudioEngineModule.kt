@@ -155,6 +155,10 @@ class NativeAudioEngineModule(private val reactContext: ReactApplicationContext)
         AudioEngine.setSkipSilence(enabled)
     }
 
+    override fun setHeadsetKeyConfig(respondToMediaKeys: Boolean, actions: String) {
+        AudioEngine.setHeadsetKeyConfig(respondToMediaKeys, actions)
+    }
+
     override fun getProgress(promise: Promise) {
         AudioEngine.getProgress { pos, dur, buf ->
             val m = Arguments.createMap()
@@ -265,6 +269,23 @@ class NativeAudioEngineModule(private val reactContext: ReactApplicationContext)
         m.putDouble("inputRms", s.inputRms)
         m.putDouble("outputRms", s.outputRms)
         promise.resolve(m)
+    }
+
+    /** 实时频谱快照：JSON 数组文本（0..1 的频段幅值）；出错时给空数组文本 */
+    override fun fxGetSpectrum(promise: Promise) {
+        try {
+            val bands = AudioFx.takeSpectrum()
+            val sb = StringBuilder(bands.size * 6 + 2)
+            sb.append('[')
+            for (i in bands.indices) {
+                if (i > 0) sb.append(',')
+                sb.append(bands[i])
+            }
+            sb.append(']')
+            promise.resolve(sb.toString())
+        } catch (_: Throwable) {
+            promise.resolve("[]")
+        }
     }
 
     override fun onStateChanged(state: String) {

@@ -17,6 +17,7 @@ import {
     effectStateAtom,
     engineStatusAtom,
     eqBandGainAtoms,
+    eqParametricAtom,
     eqPresetIdAtom,
     eqStateAtom,
     outputDeviceAtom,
@@ -27,6 +28,7 @@ import {
 import type { EqBinding } from './bindings';
 import type {
     CurrentEffect,
+    ParamEqBand,
     CurrentEffectPreset,
     EngineStatus,
     InstalledPackSummary,
@@ -71,6 +73,11 @@ function useEqGains(): readonly number[] {
 /** 选中的均衡预设完整 id；null = 自定义（只在 id 变了时重渲染，拖频段不影响） */
 function useEqPresetId(): string | null {
     return useAtomValue(eqPresetIdAtom);
+}
+
+/** 参数均衡段；null = 图形模式 */
+function useEqParametric(): readonly ParamEqBand[] | null {
+    return useAtomValue(eqParametricAtom);
 }
 
 const ZERO_ATOM = atom(0);
@@ -187,11 +194,13 @@ function usePendingImport(): PendingImport | null {
  * 「自定义」的曲线：正在用自定义就是当前曲线，否则是切回自定义时会恢复的快照（没有快照就是当前曲线）
  * 选着预设拖别的东西时引用不变，迷你曲线不跟着重算
  */
-const customGainsAtom = atom(get => {
+const customEqAtom = atom(get => {
     const eq = get(eqStateAtom);
-    return eq.presetId === undefined ? eq.gains : eq.customGains ?? eq.gains;
+    return eq.presetId === undefined
+        ? { gains: eq.gains, parametric: eq.parametric }
+        : { gains: eq.customGains ?? eq.gains };
 });
-const NO_GAINS_ATOM = atom<readonly number[] | null>(null);
+const NO_EQ_ATOM = atom<{ gains: readonly number[] } | null>(null);
 
 /**
  * 任一均衡预设在各频率上的增益（dB），给预设网格 / 菜单摘要的迷你曲线用
@@ -203,18 +212,16 @@ function useEqPresetCurve(
     freqs: readonly number[],
 ): number[] {
     const catalog = useAtomValue(catalogAtom);
-    const customGains = useAtomValue(
-        presetId === null ? customGainsAtom : NO_GAINS_ATOM,
-    );
+    const customEq = useAtomValue(presetId === null ? customEqAtom : NO_EQ_ATOM);
     return useMemo(() => {
         const nodes = eqSlotNodes(
             presetId === null
-                ? { eq: { gains: customGains ?? [] }, effect: {} }
+                ? { eq: customEq ?? { gains: [] }, effect: {} }
                 : { eq: { gains: [], presetId }, effect: {} },
             id => catalog.presets.get(id),
         );
         return curveDb(nodes, freqs);
-    }, [catalog, customGains, presetId, freqs]);
+    }, [catalog, customEq, presetId, freqs]);
 }
 
 /**
@@ -245,6 +252,7 @@ export {
     useEqBindings,
     useEqCurve,
     useEqGains,
+    useEqParametric,
     useEqPresetCurve,
     useEqPresetId,
     useEqPresets,

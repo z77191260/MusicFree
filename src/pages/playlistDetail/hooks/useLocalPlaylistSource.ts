@@ -12,6 +12,7 @@ import {
 } from '@/core/playlist';
 import { useT } from '@/i18n';
 import { showConfirmDialog } from '@/widgets/overlays/ConfirmDialog';
+import { exportPlaylistToFile } from '@/widgets/playlistFileTransfer';
 
 import type {
     CollectionHeader,
@@ -166,6 +167,17 @@ export function useLocalPlaylistSource(id: string): MusicCollectionSource {
     };
     const overflowActions: CollectionMenuAction[] = [];
     if (detail) {
+        const exportTitle =
+            detail.kind === 'favorite'
+                ? t('media.favoritePlaylist')
+                : detail.title.trim() || t('media.unknownTitle');
+        overflowActions.push({
+            label: t('playlistDetail.exportM3u8'),
+            icon: 'share-2',
+            onPress: () => {
+                exportPlaylistToFile(id, exportTitle).catch(() => {});
+            },
+        });
         overflowActions.push({
             label: t('playlistDetail.edit'),
             icon: 'pencil',

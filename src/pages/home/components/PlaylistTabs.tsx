@@ -8,6 +8,7 @@ import { layout } from '@/design';
 import { useT } from '@/i18n';
 import { showActionSheetPanel } from '@/widgets/overlays/ActionSheetPanel';
 import { promptImportMediaFromPlugins } from '@/widgets/overlays/importMedia';
+import { importPlaylistFromFile } from '@/widgets/playlistFileTransfer';
 
 export type PlaylistTab = 'local' | 'starred';
 
@@ -43,6 +44,19 @@ export function PlaylistTabs({
                     icon: 'import',
                     label: t('importMedia.playlist'),
                     onPress: () => promptImportMediaFromPlugins('playlist'),
+                },
+                {
+                    icon: 'import',
+                    label: t('home.playlists.importFile'),
+                    separatorBefore: true,
+                    onPress: () => {
+                        importPlaylistFromFile().catch(() => {});
+                    },
+                },
+                {
+                    icon: 'rss',
+                    label: t('home.playlists.radio'),
+                    onPress: () => navigation.navigate('Radio'),
                 },
             ],
         });

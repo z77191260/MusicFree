@@ -7,6 +7,7 @@ import { knobValueOf } from './spec/compose';
 import { rewriteIrPaths } from './spec/manifest';
 import {
     ALL_BUILTIN_EQ_PRESETS,
+    autoEqPreset,
     BUILTIN_PREFIX,
     isBuiltinPresetId,
 } from './spec/presets';
@@ -36,6 +37,22 @@ interface PresetCatalog {
 
 /** 内置「原声」（平直）均衡预设：预设排序与旧版均衡迁移都要认它 */
 const FLAT_EQ_PRESET_ID = `${BUILTIN_PREFIX}flat`;
+
+/** 预设表：查不到内置 / 包内预设时按需构造 AutoEq 大库预设（选中的大库型号不必预先物化） */
+class PresetMap extends Map<string, EffectPreset> {
+    override get(id: string): EffectPreset | undefined {
+        const hit = super.get(id);
+        if (hit) {
+            return hit;
+        }
+        const lazy = autoEqPreset(id);
+        if (lazy) {
+            super.set(id, lazy);
+            return lazy;
+        }
+        return undefined;
+    }
+}
 
 function packPresetId(packId: string, presetId: string): string {
     return `${packId}/${presetId}`;
@@ -73,7 +90,7 @@ function buildCatalog(
     builtins: readonly BuiltinEffect[],
     irUri: (name: string) => string,
 ): PresetCatalog {
-    const presets = new Map<string, EffectPreset>();
+    const presets = new PresetMap();
     const summaries = new Map<string, PresetSummary>();
     const byKind: Record<PresetKind, PresetSummary[]> = { eq: [], effect: [] };
     const builtinEffects = new Map<string, BuiltinEffect>();

@@ -23,13 +23,21 @@ interface MusicRowProps {
     onPress?: (item: MusicItem) => void;
     /** 尾部「更多」处理器；提供则渲染 ellipsis-vertical，由调用方打开条目级 ActionSheet */
     onMore?: (item: MusicItem) => void;
+    /** 紧凑行：隐藏序号与副标题，一屏看更多（列表视图密度切换） */
+    compact?: boolean;
 }
 
 /**
  * player-aware 的单曲行：包裹 ListItem，按 useIsCurrentMusic 把当前曲标为 selected
  * 平台走 Tag，无封面；尾部「更多」委托 onMore，点按缺省播放该曲
  */
-export function MusicRow({ item, position, onPress, onMore }: MusicRowProps) {
+export function MusicRow({
+    item,
+    position,
+    onPress,
+    onMore,
+    compact = false,
+}: MusicRowProps) {
     const t = useT();
     const isCurrent = useIsCurrentMusic(item);
     /**
@@ -69,8 +77,9 @@ export function MusicRow({ item, position, onPress, onMore }: MusicRowProps) {
     return (
         <ListItem
             selected={isCurrent}
+            dense={compact}
             leading={
-                position != null ? (
+                !compact && position != null ? (
                     <View style={styles.positionSlot}>
                         {/* 隐形占位：in-flow 撑出一行高，给绝对定位的序号提供垂直基准 */}
                         <Text size="md" style={styles.positionGhost}>
@@ -103,7 +112,7 @@ export function MusicRow({ item, position, onPress, onMore }: MusicRowProps) {
                 </Box>
             }
             subtitle={
-                subtitle ? (
+                !compact && subtitle ? (
                     <Box row align="center" gap="xs">
                         <Text
                             size="xs"

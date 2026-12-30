@@ -10,10 +10,9 @@
  * 移动端 src/core/audioEffect/spec 与桌面端 src/common/audioEffect 按桌面端 Prettier 配置格式化后内容一致。
  * 本目录只允许纯 TS、零外部 import（只能 import 目录内文件），不依赖 RN / Node / DOM。
  */
-import { AUTOEQ_PRESETS } from './autoEq';
+import { AUTOEQ_PRESETS, autoeqById } from './autoEq';
 import { graphicEqNode } from './compose';
 
-import type { AutoEqCurve } from './autoEq';
 import type { EffectPreset } from './types';
 
 const BUILTIN_PREFIX = 'builtin/';
@@ -95,10 +94,6 @@ const ALL_BUILTIN_EQ_PRESETS: readonly EffectPreset[] = [
     ...AUTOEQ_EQ_PRESETS,
 ];
 
-const AUTOEQ_BY_ID = new Map<string, AutoEqCurve>(
-    AUTOEQ_PRESETS.map(preset => [preset.id, preset.curve]),
-);
-
 const BUILTIN_PRESETS = new Map<string, EffectPreset>(
     ALL_BUILTIN_EQ_PRESETS.map(p => [p.id, p]),
 );
@@ -121,14 +116,34 @@ function builtinEqCurve(id: string): readonly number[] | undefined {
         return EQ_CURVES[shortId as BuiltinEqId];
     }
     if (shortId.startsWith(AUTOEQ_PREFIX)) {
-        return AUTOEQ_BY_ID.get(shortId.slice(AUTOEQ_PREFIX.length));
+        return autoeqById(shortId.slice(AUTOEQ_PREFIX.length))?.curve;
     }
     return undefined;
+}
+
+/** 大库里的 AutoEq 预设按需构造（不预先把 3900+ 条全部物化成节点） */
+function autoEqPreset(presetId: string): EffectPreset | undefined {
+    const prefix = BUILTIN_PREFIX + AUTOEQ_PREFIX;
+    if (!presetId.startsWith(prefix)) {
+        return undefined;
+    }
+    const entry = autoeqById(presetId.slice(prefix.length));
+    if (!entry) {
+        return undefined;
+    }
+    return {
+        id: presetId,
+        name: entry.name,
+        kind: 'eq',
+        nodes: [graphicEqNode(entry.curve, 'graphic')],
+        knobs: [],
+    };
 }
 
 export {
     ALL_BUILTIN_EQ_PRESETS,
     AUTOEQ_EQ_PRESETS,
+    autoEqPreset,
     BUILTIN_EQ_PRESETS,
     BUILTIN_PREFIX,
     builtinEqCurve,

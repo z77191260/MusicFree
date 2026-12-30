@@ -4,9 +4,8 @@
  * 播放由 Player 识别 cue: 前缀的 id，播放时跳到区间起点、到区间终点自动下一首。
  */
 import { exists, readDir, readFile } from '@dr.pogodin/react-native-fs';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { localMusic } from '@/core/localMusic';
 import { readTags } from '@/infra/audioTags';
 import { getObject, getOrCreateMMKV, setObject } from '@/infra/storage';
 import { LOCAL_MEDIA_PLATFORM, localPathToUri } from '@/utils/media';
@@ -80,19 +79,12 @@ async function readDurationMs(audioPath: string): Promise<number | null> {
     }
 }
 
-/** 扫描给定目录（不传则取本地库的文件夹集合），返回 CUE 分轨虚拟曲目；带缓存 */
+/** 扫描给定目录（由调用方从本地库文件夹集合传入），返回 CUE 分轨虚拟曲目；带缓存 */
 export async function syncCueLibrary(
-    foldersOverride?: readonly string[],
+    foldersInput: readonly string[],
     force = false,
 ): Promise<MusicItem[]> {
-    const folders = [
-        ...(foldersOverride ??
-            localMusic
-                .getCollections('folders')
-                .flatMap(collection =>
-                    collection.kind === 'folder' ? [collection.path] : [],
-                )),
-    ].sort();
+    const folders = [...foldersInput].sort();
     const cached = loadCache();
     if (
         !force &&
@@ -176,8 +168,8 @@ export async function syncCueLibrary(
     return tracks;
 }
 
-/** React 订阅：CUE 分轨曲线（挂载时后台刷新） */
-export function useCueLibrary(): {
+/** React 订阅：CUE 分轨曲线（挂载 / 文件夹集合变化时后台刷新；folders 需由调用方稳定引用） */
+export function useCueLibrary(folders: readonly string[]): {
     tracks: readonly MusicItem[];
     loading: boolean;
 } {
@@ -188,9 +180,13 @@ export function useCueLibrary(): {
         tracks: loadCache()?.tracks ?? [],
         loading: true,
     }));
+    const foldersRef = useRef(folders);
+    foldersRef.current = folders;
+    const foldersKey = folders.join('\n');
     useEffect(() => {
         let alive = true;
-        syncCueLibrary()
+        setState(previous => ({ ...previous, loading: true }));
+        syncCueLibrary(foldersRef.current)
             .then(tracks => {
                 if (alive) {
                     setState({ tracks, loading: false });
@@ -204,6 +200,6 @@ export function useCueLibrary(): {
         return () => {
             alive = false;
         };
-    }, []);
+    }, [foldersKey]);
     return state;
 }

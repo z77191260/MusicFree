@@ -21,6 +21,12 @@ export interface ScannedAudioFile {
     album: string;
     /** 专辑艺术家（合辑区分；派生「专辑」集合的复合 key，缺省回退 artist） */
     albumArtist: string;
+    /** 流派（多值标签用「; 」连接；旧原生 / 无标签可缺省） */
+    genre?: string;
+    /** 作曲者（多值标签用「; 」连接） */
+    composer?: string;
+    /** 年份（DATE / YEAR 里的四位年；0 = 未知） */
+    year?: number;
     /** 时长毫秒（跨桥用 number，core 转秒） */
     durationMs: number;
     /** 文件字节数 */

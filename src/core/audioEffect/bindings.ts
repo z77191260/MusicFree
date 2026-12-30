@@ -132,6 +132,9 @@ function cloneEq(eq: EqState): EqState {
     if (eq.customGains !== undefined) {
         out.customGains = [...eq.customGains];
     }
+    if (eq.parametric !== undefined) {
+        out.parametric = eq.parametric.map(band => ({ ...band }));
+    }
     return out;
 }
 
@@ -151,7 +154,31 @@ function eqStateEqual(a: EqState, b: EqState): boolean {
         return false;
     }
     if (ac && bc) {
-        return ac.length === bc.length && ac.every((v, i) => v === bc[i]);
+        if (ac.length !== bc.length || ac.some((v, i) => v !== bc[i])) {
+            return false;
+        }
+    }
+    const ap = a.parametric;
+    const bp = b.parametric;
+    if ((ap === undefined) !== (bp === undefined)) {
+        return false;
+    }
+    if (ap && bp) {
+        if (ap.length !== bp.length) {
+            return false;
+        }
+        for (let i = 0; i < ap.length; i += 1) {
+            const x = ap[i]!;
+            const y = bp[i]!;
+            if (
+                x.filter !== y.filter ||
+                x.freq !== y.freq ||
+                x.q !== y.q ||
+                x.gain !== y.gain
+            ) {
+                return false;
+            }
+        }
     }
     return true;
 }

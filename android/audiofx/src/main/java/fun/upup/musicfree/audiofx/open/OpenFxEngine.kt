@@ -4,6 +4,8 @@ import `fun`.upup.musicfree.audiofx.FxStats
 import org.json.JSONObject
 import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -71,6 +73,20 @@ internal class OpenFxEngine {
     private var outputPeak = 0.0
     private var inputRmsSum = 0.0
     private var outputRmsSum = 0.0
+
+    // —— 频谱可视化：音频线程每 SPECTRUM_FFT_SIZE 帧做一次 FFT，按对数频段取峰值（读时衰减），供 JS 轮询 ——
+    private val spectrumLock = Any()
+    private val spectrumBands = FloatArray(SPECTRUM_BANDS)
+    private val specSamples = FloatArray(SPECTRUM_FFT_SIZE)
+    private val specRe = FloatArray(SPECTRUM_FFT_SIZE)
+    private val specIm = FloatArray(SPECTRUM_FFT_SIZE)
+    private val specWindow = FloatArray(SPECTRUM_FFT_SIZE) { i ->
+        (0.5 - 0.5 * cos(2.0 * PI * i / (SPECTRUM_FFT_SIZE - 1))).toFloat()
+    }
+    private val specBandFrom = IntArray(SPECTRUM_BANDS)
+    private val specBandTo = IntArray(SPECTRUM_BANDS)
+    private var specBandRate = 0
+    private var specFill = 0
 
     /** 整链替换；成功返回 null，失败返回错误说明（当前链保持不变） */
     fun setChain(json: String): String? = synchronized(controlLock) {
@@ -232,6 +248,12 @@ internal class OpenFxEngine {
         var outSum = 0.0
         val rnd = java.util.Random()
         for (i in 0 until frames) {
+            // 频谱取样：效果链处理后的单声道混合（抖动量化前）
+            specSamples[specFill++] = (l[i] + r[i]) * 0.5f
+            if (specFill >= SPECTRUM_FFT_SIZE) {
+                specFill = 0
+                computeSpectrum()
+            }
             // TPDF 抖动：两个均匀噪声之差，消除 16 bit 量化失真
             val dL = (rnd.nextFloat() - rnd.nextFloat()) / 32768f
             val dR = (rnd.nextFloat() - rnd.nextFloat()) / 32768f
@@ -290,12 +312,84 @@ internal class OpenFxEngine {
 
     fun getBuiltins(): String = FxBuiltins.BUILTINS_JSON
 
+    /** 实时频谱快照（0..1 的对数分频段幅值，长度 [SPECTRUM_BANDS]）；每次读取做一次回落衰减，暂停后柱形自然落下 */
+    fun takeSpectrum(): FloatArray = synchronized(spectrumLock) {
+        for (i in spectrumBands.indices) {
+            spectrumBands[i] *= SPECTRUM_DECAY_ON_READ
+        }
+        spectrumBands.copyOf()
+    }
+
+    /** 对最近一帧取样做加窗 FFT，映射到对数频段并做快攻慢放（音频线程调用） */
+    private fun computeSpectrum() {
+        val rate = configuredRate
+        if (rate <= 0) return
+        if (specBandRate != rate) {
+            buildSpectrumBands(rate)
+        }
+        val n = SPECTRUM_FFT_SIZE
+        val re = specRe
+        val im = specIm
+        for (i in 0 until n) {
+            re[i] = specSamples[i] * specWindow[i]
+            im[i] = 0f
+        }
+        FxFFT.transform(re, im, false)
+        // Hann 窗相干增益 0.5、单边谱 ×2：满幅正弦的谱线幅值归一到约 1
+        val norm = 4f / n
+        synchronized(spectrumLock) {
+            for (b in 0 until SPECTRUM_BANDS) {
+                var peak = 0f
+                val end = min(specBandTo[b], n / 2)
+                for (k in specBandFrom[b] until end) {
+                    val m = sqrt(re[k] * re[k] + im[k] * im[k]) * norm
+                    if (m > peak) peak = m
+                }
+                val db = 20f * kotlin.math.log10(peak + 1e-6f)
+                val value = ((db + SPECTRUM_FLOOR_DB) / -SPECTRUM_FLOOR_DB).coerceIn(0f, 1f)
+                val prev = spectrumBands[b]
+                spectrumBands[b] = if (value >= prev) value else max(prev * SPECTRUM_FALL, value)
+            }
+        }
+    }
+
+    /** 按采样率把 30Hz ~ 16kHz 对数分成 [SPECTRUM_BANDS] 个频段（各段至少覆盖 1 个 bin） */
+    private fun buildSpectrumBands(rate: Int) {
+        val n = SPECTRUM_FFT_SIZE
+        val fmin = 30.0
+        val fmax = minOf(16000.0, (rate / 2.0) * 0.98).coerceAtLeast(fmin * 4.0)
+        val ratio = fmax / fmin
+        var prevTo = 1
+        for (b in 0 until SPECTRUM_BANDS) {
+            val f0 = fmin * Math.pow(ratio, b.toDouble() / SPECTRUM_BANDS)
+            val f1 = fmin * Math.pow(ratio, (b + 1).toDouble() / SPECTRUM_BANDS)
+            val rawFrom = (f0 * n / rate).toInt()
+            val rawTo = (f1 * n / rate).toInt()
+            val from = max(prevTo, rawFrom.coerceIn(1, n / 2 - 1))
+            val to = max(from + 1, rawTo.coerceIn(2, n / 2))
+            specBandFrom[b] = from
+            specBandTo[b] = min(to, n / 2)
+            prevTo = specBandTo[b]
+        }
+        specBandRate = rate
+    }
+
     private fun num(obj: JSONObject, key: String, fallback: Float): Float {
         val v = obj.opt(key) ?: return fallback
         return if (v is Number) v.toFloat() else fallback
     }
 
     companion object {
+        /** 频谱可视化的 FFT 点数与输出频段数（原生计算、JS 展示，两边约定一致） */
+        const val SPECTRUM_FFT_SIZE = 1024
+        const val SPECTRUM_BANDS = 64
+        /** 频段幅值的下限（dB）：低于它显示为 0 */
+        private const val SPECTRUM_FLOOR_DB = 60f
+        /** 每次刷新允许的回落比例（快攻慢放） */
+        private const val SPECTRUM_FALL = 0.86f
+        /** 每次被 JS 读取时的整体衰减（暂停后柱形自然落下） */
+        private const val SPECTRUM_DECAY_ON_READ = 0.55f
+
         private val nextHandle = AtomicLong(1)
         private val instances = HashMap<Long, OpenFxEngine>()
 

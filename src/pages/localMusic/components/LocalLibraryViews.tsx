@@ -13,6 +13,7 @@ import { libraryViewAtom, selectedCollectionAtom } from '../store';
 
 import { AlbumsView } from './AlbumsView';
 import { ArtistsView } from './ArtistsView';
+import { CategoriesView } from './CategoriesView';
 import { CollectionMusicPane } from './CollectionMusicPane';
 import { FoldersView } from './FoldersView';
 import { LibraryRail, type LibraryRailItem } from './LibraryRail';
@@ -76,6 +77,7 @@ export function LocalLibraryViews() {
             folders: false,
             albums: false,
             artists: false,
+            categories: false,
             [view]: true,
         }),
     );
@@ -114,6 +116,11 @@ export function LocalLibraryViews() {
             key: 'artists',
             label: t('localMusic.tabs.artists'),
             icon: 'user-round',
+        },
+        {
+            key: 'categories',
+            label: t('localMusic.tabs.categories'),
+            icon: 'tags',
         },
     ];
     const items: readonly TabItem<LocalMusicView>[] = railItems.map(
@@ -174,6 +181,14 @@ export function LocalLibraryViews() {
             {visited.artists ? (
                 <TabPage active={view === 'artists'}>
                     <ArtistsView
+                        onOpen={openCollection}
+                        inPane={paneWidth !== undefined}
+                    />
+                </TabPage>
+            ) : null}
+            {visited.categories ? (
+                <TabPage active={view === 'categories'}>
+                    <CategoriesView
                         onOpen={openCollection}
                         inPane={paneWidth !== undefined}
                     />

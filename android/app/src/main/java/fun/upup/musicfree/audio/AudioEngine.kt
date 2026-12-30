@@ -163,6 +163,8 @@ object AudioEngine {
     private var castActive = false
     private var pauseOnDisconnect = true
     private var session: MediaLibrarySession? = null
+    /** 耳机 / 蓝牙媒体按键映射（会话回调据此拦截媒体键；JS 经 setHeadsetKeyConfig 更新） */
+    private val headsetKeys = HeadsetKeys()
 
     /** JS 下发的响度基值（0..1）：实际 player.volume = baseVolume * 过渡包络 */
     private var baseVolume = 1f
@@ -371,7 +373,11 @@ object AudioEngine {
             Intent(appCtx, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val callback = MusicFreeSessionCallback(appCtx) { button -> listener?.onCustomNotificationButton(button) }
+        val callback = MusicFreeSessionCallback(
+            appCtx,
+            { button -> listener?.onCustomNotificationButton(button) },
+            headsetKeys,
+        ) { action -> performHeadsetAction(action) }
         session = MediaLibrarySession.Builder(appCtx, forwarding, callback)
             .setSessionActivity(openApp)
             .setBitmapLoader(
@@ -811,6 +817,32 @@ object AudioEngine {
         pauseOnDisconnect = enabled
         val currentPlayer = player ?: return@runOnMain
         currentPlayer.setHandleAudioBecomingNoisy(enabled && !castActive)
+    }
+
+    /** 耳机 / 蓝牙媒体按键：是否响应媒体按键 + 四个按键槽动作（"click|doubleClick|tripleClick|longPress"，见 [HeadsetKeys]） */
+    fun setHeadsetKeyConfig(respondToMediaKeys: Boolean, actions: String) {
+        headsetKeys.update(respondToMediaKeys, actions)
+    }
+
+    /** 耳机按键映射动作的执行（由会话媒体键拦截转发，主线程）：复用桌面小部件同一条命令路径 */
+    private fun performHeadsetAction(action: String) = runOnMain {
+        when (action) {
+            HeadsetKeys.ACTION_TOGGLE_PLAY -> handleWidgetCommand(WidgetCommand.PLAY_PAUSE, null)
+            HeadsetKeys.ACTION_NEXT -> handleWidgetCommand(WidgetCommand.NEXT, null)
+            HeadsetKeys.ACTION_PREV -> handleWidgetCommand(WidgetCommand.PREVIOUS, null)
+            HeadsetKeys.ACTION_PLAY -> {
+                val remote = session?.player
+                if (remote != null && isControllable() && !remote.playWhenReady) {
+                    handleWidgetCommand(WidgetCommand.PLAY_PAUSE, null)
+                }
+            }
+            HeadsetKeys.ACTION_PAUSE -> {
+                if (isControllable()) session?.player?.pause()
+            }
+            HeadsetKeys.ACTION_STOP -> {
+                if (isControllable()) stop()
+            }
+        }
     }
 
     /** 投放：在主线程拿 ExoPlayer 做输出切换与播放意图监听；播放器还没建时传 null */

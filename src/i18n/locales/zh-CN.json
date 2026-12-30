@@ -82,7 +82,9 @@
       "addedAt": "按加入时间 · 最早在前",
       "addedAtDesc": "按加入时间 · 最新在前",
       "duration": "按时长 · 从短到长",
-      "durationDesc": "按时长 · 从长到短"
+      "durationDesc": "按时长 · 从长到短",
+      "year": "按年份 · 最早在前",
+      "yearDesc": "按年份 · 最新在前"
     },
     "unknownTitle": "未命名",
     "unknownArtist": "未知歌手",
@@ -422,6 +424,26 @@
         "saveTrack": "存为此歌曲预设",
         "saved": "已保存预设",
         "remove": "删除预设"
+      },
+      "parametricEq": {
+        "modeGraphic": "图形",
+        "modeParametric": "参数",
+        "modeA11y": "均衡器模式",
+        "addBand": "添加频段",
+        "removeBand": "删除频段 {index}",
+        "bandTitle": "频段 {index}",
+        "gain": "增益",
+        "freq": "频率",
+        "q": "Q 值",
+        "filters": {
+          "peaking": "峰值",
+          "lowshelf": "低架",
+          "highshelf": "高架",
+          "lowpass": "低通",
+          "highpass": "高通",
+          "notch": "陷波"
+        },
+        "hint": "最多 20 段 · 点类型切换滤波器"
       }
     },
     "effect": {
@@ -508,7 +530,8 @@
   "eqPresetPanel": {
     "title": "均衡预设",
     "hint": "拖动任意频段会自动切换为自定义。",
-    "openMixer": "打开调音台"
+    "openMixer": "打开调音台",
+    "autoEq": "AutoEq 耳机曲线库"
   },
   "effectParamsPanel": {
     "export": "导出预设",
@@ -622,7 +645,8 @@
     "degraded": "歌单存储异常，暂时无法编辑",
     "edit": "编辑信息",
     "delete": "删除歌单",
-    "deleteConfirm": "确定删除歌单「{name}」吗？"
+    "deleteConfirm": "确定删除歌单「{name}」吗？",
+    "exportM3u8": "导出歌单（M3U8）"
   },
   "musicSelection": {
     "selectedCount": {
@@ -887,7 +911,9 @@
       "empty": "暂无歌单",
       "createPlaylist": "新建歌单",
       "playlistName": "歌单名称",
-      "batchManage": "批量管理"
+      "batchManage": "批量管理",
+      "importFile": "从文件导入歌单 (M3U/PLS/WPL)",
+      "radio": "网络电台"
     },
     "drawer": {
       "theme": "主题",
@@ -987,7 +1013,12 @@
       "all": "全部",
       "folders": "文件夹",
       "albums": "专辑",
-      "artists": "歌手"
+      "artists": "歌手",
+      "categories": "分类",
+      "genres": "流派",
+      "years": "年份",
+      "composers": "作曲",
+      "albumArtists": "专辑艺术家"
     },
     "permission": {
       "title": "扫描本机音乐",
@@ -1054,13 +1085,32 @@
       "a11y": {
         "folder": "文件夹 {name}",
         "album": "专辑 {name} · {artist}",
-        "artist": "歌手 {name}"
-      }
+        "artist": "歌手 {name}",
+        "genre": "流派 {name}",
+        "composer": "作曲 {name}",
+        "year": "{year} 年",
+        "albumArtist": "专辑艺术家 {name}"
+      },
+      "unknownGenre": "未知流派",
+      "unknownComposer": "未知作曲",
+      "unknownYear": "未知年份",
+      "unknownAlbumArtist": "未知专辑艺术家"
     },
     "a11y": {
       "scanStarted": "开始扫描音乐",
       "scanEnumerating": "正在统计文件",
       "scanProgress": "扫描进度"
+    },
+    "categories": {
+      "a11y": "分类维度"
+    },
+    "allView": {
+      "compact": "切换为紧凑视图",
+      "normal": "切换为标准视图"
+    },
+    "alphabet": {
+      "a11y": "按首字母跳转",
+      "hint": "点按按首字母跳转，拖动列表可继续浏览"
     }
   },
   "musicBar": {
@@ -1924,7 +1974,28 @@
       "autoPauseOnDisconnectHint": "拔出耳机或蓝牙设备断开时自动暂停播放",
       "carOpenPlayer": "启动时进入播放页",
       "carOpenPlayerHint": "应用启动后自动打开正在播放页面（适合车机使用）",
-      "headsetButtonsHint": "耳机线控与蓝牙按键沿用系统媒体控制：单击播放/暂停、双击切歌由设备决定"
+      "headsetButtonsHint": "耳机线控与蓝牙按键沿用系统媒体控制：单击播放/暂停、双击切歌由设备决定",
+      "autoResumeBluetooth": "蓝牙连接时恢复播放",
+      "autoResumeBluetoothHint": "蓝牙设备重新连上时，自动继续断线前正在播放的内容",
+      "autoResumeWired": "耳机 / USB 连接时恢复播放",
+      "autoResumeWiredHint": "有线耳机或 USB 设备插入时，自动继续断线前正在播放的内容",
+      "respondToMediaKeys": "响应耳机媒体按键",
+      "respondToMediaKeysHint": "关闭后耳机线控与蓝牙媒体键不再控制播放（播放按钮与通知栏不受影响）",
+      "headsetSection": "耳机按键与连接",
+      "keyClick": "单击",
+      "keyDoubleClick": "双击",
+      "keyTripleClick": "三击",
+      "keyLongPress": "长按",
+      "actionDefault": "系统默认",
+      "actionTogglePlay": "播放 / 暂停",
+      "actionPlay": "播放",
+      "actionPause": "暂停",
+      "actionNext": "下一首",
+      "actionPrev": "上一首",
+      "actionStop": "停止",
+      "actionNone": "不执行动作",
+      "headsetLog": "命令记录",
+      "headsetLogHint": "查看最近的耳机 / 蓝牙设备切换、自动恢复与媒体命令"
     },
     "playlist": {
       "section": "歌单与历史",
@@ -2147,7 +2218,10 @@
     "bookmarks": "播放书签",
     "empty": "暂无内容",
     "resumeAt": "上次播到",
-    "cue": "CUE 分轨"
+    "cue": "CUE 分轨",
+    "lowRated": "低评分",
+    "longTracks": "长曲目",
+    "settings": "自动分类设置"
   },
   "tagEditor": {
     "title": "编辑标签",
@@ -2175,7 +2249,16 @@
     "savedPartial": "已保存 {{done}} 首，其余失败",
     "fromFilename": "从文件名填充",
     "fromFilenameEmpty": "文件名里没解析出可用的标题、艺术家或专辑",
-    "fromFilenameApplied": "已从文件名填入字段"
+    "fromFilenameApplied": "已从文件名填入字段",
+    "cover": "封面",
+    "replaceCover": "更换封面",
+    "removeCover": "移除封面",
+    "coverRemoved": "已标记移除封面（保存后生效）",
+    "coverPicked": "已选择新封面（保存后写入）",
+    "coverHint": "封面会嵌入音频文件；不支持封面的格式会失败",
+    "fetchCover": "在线获取封面",
+    "coverFetched": "已获取封面（保存后写入）",
+    "coverNotFound": "没有找到匹配的封面"
   },
   "audioInfo": {
     "title": "音频信息",
@@ -2197,7 +2280,34 @@
     "online": "在线播放",
     "active": "音效链已启用",
     "inactive": "音效链未启用",
-    "effects": "音效链"
+    "effects": "音效链",
+    "loudness": "响度分析",
+    "trackGain": "音轨 ReplayGain",
+    "albumGain": "专辑 ReplayGain",
+    "peak": "峰值",
+    "appliedGain": "实际应用增益",
+    "gainDisabled": "响度对齐未开启",
+    "gainReduction": "音量衰减 {value} dB",
+    "gainBoost": "音效链提升 +{value} dB（限幅器兜底）",
+    "gainZero": "0 dB（不调整）",
+    "preventClip": "防削波",
+    "on": "已开启",
+    "off": "已关闭",
+    "peakAfterGain": "增益后估算峰值",
+    "overload": "超过满幅，限幅器会介入",
+    "noLoudness": "文件没有内嵌 ReplayGain 标签",
+    "live": "实时分析",
+    "inputPeak": "输入峰值",
+    "outputPeak": "输出峰值",
+    "inputRms": "输入 RMS",
+    "outputRms": "输出 RMS",
+    "limiter": "限幅器",
+    "limiterHit": "正在限幅",
+    "limiterIdle": "未触发",
+    "limiterOff": "未运行",
+    "silence": "静音",
+    "spectrum": "实时频谱",
+    "spectrumIdle": "播放音乐时显示实时频谱（由音效处理器计算）"
   },
   "audioOutput": {
     "title": "音频输出",
@@ -2226,5 +2336,112 @@
     "deleteConfirmMessage": "将从设备删除「{{name}}」（无法恢复），确定继续？",
     "deleteDone": "已删除",
     "deleteFailed": "删除失败"
+  },
+  "autoEqPanel": {
+    "title": "AutoEq 耳机曲线",
+    "searchPlaceholder": "搜索品牌或型号（如 Sony WH-1000XM5）",
+    "browseHint": "共 {count} 条曲线 · 滚动或输入品牌 / 型号筛选",
+    "empty": "没有匹配的型号",
+    "device": "当前设备：{name}",
+    "recommended": "为当前设备推荐",
+    "selected": "已应用"
+  },
+  "smartListSettings": {
+    "title": "自动分类设置",
+    "lowRating": "低评分阈值",
+    "lowRatingHint": "评分不超过该星级的歌曲归入「低评分」",
+    "starsAtMost": "{stars} 星及以下",
+    "longTrack": "长曲目阈值",
+    "longTrackValue": "{minutes} 分钟",
+    "maxItems": "每类数量上限",
+    "maxItemsValue": "{count} 首",
+    "customTitle": "自定义智能歌单",
+    "customHint": "按评分、播放次数、年份、流派、关键字、时长、添加时间组合筛选",
+    "customEmpty": "还没有自定义智能歌单",
+    "add": "新建智能歌单",
+    "editA11y": "编辑 {name}",
+    "limitReached": "最多保存 {count} 个自定义智能歌单"
+  },
+  "smartListRulePanel": {
+    "titleCreate": "新建智能歌单",
+    "titleEdit": "编辑智能歌单",
+    "name": "名称",
+    "namePlaceholder": "例如：通勤摇滚",
+    "ratingMin": "最低评分",
+    "ratingMax": "最高评分",
+    "ratingHint": "留空不限；1–5 星，填了任一端则未评分歌曲不入围",
+    "playsMin": "至少播放次数",
+    "yearMin": "发行年份（起）",
+    "yearMax": "发行年份（止）",
+    "genre": "流派包含",
+    "keyword": "标题 / 歌手 / 专辑包含",
+    "durationMin": "时长下限（分钟）",
+    "durationMax": "时长上限（分钟）",
+    "addedWithinDays": "最近添加天数",
+    "limit": "最多曲目数",
+    "unlimited": "不限",
+    "save": "保存",
+    "delete": "删除智能歌单",
+    "invalidName": "请填写名称",
+    "limitReached": "最多保存 {count} 个自定义智能歌单",
+    "saved": "已保存「{name}」",
+    "deleted": "已删除「{name}」",
+    "hint": "已填写的条件需同时满足；留空表示不限"
+  },
+  "playlistFile": {
+    "importFailed": "导入歌单失败",
+    "unsupported": "不支持的文件格式（支持 M3U / M3U8 / PLS / WPL）",
+    "empty": "歌单文件里没有条目",
+    "noMatch": "没有可导入的曲目：本地文件未在曲库中找到，也没有网络链接",
+    "defaultName": "导入的歌单",
+    "imported": "已导入 {count} 首（跳过 {missing}，网络流 {streams}）",
+    "exportFailed": "导出歌单失败",
+    "exportEmpty": "歌单里没有可导出的曲目",
+    "exportSkipped": "有 {count} 首没有可用路径或直链，已跳过"
+  },
+  "radio": {
+    "title": "网络电台",
+    "add": "新增电台",
+    "edit": "编辑",
+    "delete": "删除",
+    "empty": "还没有电台，点右上角 + 添加",
+    "addTitle": "新增电台",
+    "editTitle": "编辑电台",
+    "name": "名称",
+    "namePlaceholder": "例如：城市爵士 FM",
+    "url": "流地址",
+    "urlPlaceholder": "http:// 或 https:// 开头的音频流 / .m3u8 地址",
+    "urlHint": "支持直链音频（MP3/AAC/OGG）与 HLS（.m3u8）地址",
+    "note": "备注",
+    "notePlaceholder": "可选，如分类 / 地区",
+    "save": "保存",
+    "saved": "已保存「{name}」",
+    "invalidName": "请填写电台名称",
+    "invalidUrl": "请输入 http:// 或 https:// 开头的有效地址",
+    "duplicate": "该流地址已经添加过",
+    "limit": "电台数量已达上限",
+    "saveFailed": "保存失败，请检查名称与地址",
+    "deleteConfirm": "确定删除电台「{name}」吗？",
+    "deleted": "已删除「{name}」",
+    "moreA11y": "「{name}」的更多操作",
+    "playA11y": "播放 {name}"
+  },
+  "headsetLogPanel": {
+    "title": "耳机命令记录",
+    "empty": "还没有记录：插拔耳机或使用媒体按键后会显示在这里",
+    "clear": "清空记录",
+    "command": "媒体命令：{command}",
+    "autoResumed": "自动恢复播放（{device}）",
+    "deviceChanged": "输出设备切换：{device}",
+    "commandPlay": "播放",
+    "commandPause": "暂停",
+    "commandNext": "下一首",
+    "commandPrev": "上一首",
+    "commandStop": "停止",
+    "deviceSpeaker": "扬声器",
+    "deviceWired": "有线耳机",
+    "deviceBluetooth": "蓝牙",
+    "deviceUsb": "USB 设备",
+    "deviceOther": "其他设备"
   }
 }

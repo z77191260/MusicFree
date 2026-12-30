@@ -1,4 +1,4 @@
-import type { SmartListCategory } from '@/core/smartLists';
+import type { SmartListSelection } from '@/core/smartLists';
 import type { ArtistDetailParams } from '@/pages/artistDetail';
 import type { AudioEffectParams } from '@/pages/audioEffect';
 import type { AudioInfoParams } from '@/pages/audioInfo';
@@ -27,7 +27,8 @@ type RootStackParamList = {
     SearchPage: undefined;
     History: undefined;
     PlayStats: undefined;
-    SmartLists: { category?: SmartListCategory } | undefined;
+    SmartLists: { category?: SmartListSelection } | undefined;
+    Radio: undefined;
     Duplicates: undefined;
     AudioOutput: undefined;
     AudioInfo: AudioInfoParams;

@@ -30,6 +30,8 @@ const eqStateAtom = atom<EqState>({ gains: flatGains() });
 
 /** 细粒度派生：只在各自的值变了时通知（拖一个频段不重渲染预设 chips 与其他频段） */
 const eqPresetIdAtom = atom(get => get(eqStateAtom).presetId ?? null);
+/** 参数均衡段；null = 图形模式 */
+const eqParametricAtom = atom(get => get(eqStateAtom).parametric ?? null);
 const eqBandGainAtoms = GRAPHIC_EQ.freqs.map((_, i) =>
     atom(get => get(eqStateAtom).gains[i] ?? 0),
 );
@@ -105,6 +107,7 @@ export {
     currentEffectIdAtom,
     defaultEqAtom,
     eqBandGainAtoms,
+    eqParametricAtom,
     eqPresetIdAtom,
     builtinEffectsAtom,
     engineStatusAtom,

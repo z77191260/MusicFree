@@ -279,6 +279,11 @@ export interface Spec extends TurboModule {
     setCrossfade(seconds: number): void;
     /** 跳过歌曲中的长静音段；Android 走 Media3 静音跳过，iOS no-op */
     setSkipSilence(enabled: boolean): void;
+    /**
+     * 耳机 / 蓝牙媒体按键：是否响应媒体按键 + 四个槽位动作（"click|doubleClick|tripleClick|longPress"）
+     * 动作名见 utils/headsetKeys（default/togglePlay/play/pause/next/prev/stop/none）；Android-only，iOS no-op
+     */
+    setHeadsetKeyConfig(respondToMediaKeys: boolean, actions: string): void;
 
     getProgress(): Promise<Progress>;
     /** 返回 PlaybackState */
@@ -311,6 +316,8 @@ export interface Spec extends TurboModule {
     fxSetParam(nodeId: string, param: string, value: number): void;
     /** 诊断：自上次读取以来的统计（读后清零）。iOS 恒返回全 0 */
     fxGetStats(): Promise<FxStats>;
+    /** 实时频谱：JSON 数组文本（0..1 的 64 个对数频段幅值，由音效处理器在音频线程计算）。iOS 恒返回空数组文本 */
+    fxGetSpectrum(): Promise<string>;
     /**
      * 引擎内置音效清单：JSON 对象文本 `{"chainVersion":N,"builtins":[...]}`（条目结构由引擎定义，静态内容可缓存）
      * 引擎出错时 reject `E_FX_BUILTINS`；Android 原生库不可用时 reject `E_FX_UNAVAILABLE`；安装包不是官方签名时 reject `E_FX_UNLICENSED`

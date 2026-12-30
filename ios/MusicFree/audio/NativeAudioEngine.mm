@@ -182,6 +182,9 @@ RCT_EXPORT_MODULE()
 // 通知栏自定义按钮只有 Android 实现（iOS 对应的 MPRemoteCommandCenter like / bookmark 语义不同）；no-op 保持协议完整
 - (void)setCustomNotificationButtons:(JS::NativeAudioEngine::CustomNotificationButtons &)buttons {}
 
+// 耳机 / 蓝牙媒体按键自定义同样只有 Android 实现（iOS 走 MPRemoteCommandCenter）；no-op 保持协议完整
+- (void)setHeadsetKeyConfig:(BOOL)respondToMediaKeys actions:(NSString *)actions {}
+
 #pragma mark - 缓存
 
 - (void)getCacheSize:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
@@ -214,6 +217,10 @@ RCT_EXPORT_MODULE()
         @"inputRms": @0,
         @"outputRms": @0,
     });
+}
+// 实时频谱：iOS 不提供音效，恒返回空数组文本
+- (void)fxGetSpectrum:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    resolve(@"[]");
 }
 
 #pragma mark - MFAudioEngineListener → emit JS 事件

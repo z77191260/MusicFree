@@ -9,6 +9,7 @@ import { mediaKey } from '@/utils/media';
 import type {
     LocalCollection,
     LocalCollectionView,
+    LocalFileMeta,
     LocalLibrary,
     LocalSort,
     LocalSortBy,
@@ -38,6 +39,22 @@ function folderName(folderPath: string): string {
     return segments[segments.length - 1] ?? folderPath;
 }
 
+/** 标签多值拆分：原生多值用「; 」连接；也兼容用户手写的「、」「 / 」等常见分隔（裸斜杠不拆，避免 AC/DC） */
+function splitTagValues(raw: string | undefined, commas = false): string[] {
+    if (typeof raw !== 'string' || raw.trim() === '') {
+        return [''];
+    }
+    const pattern = commas ? /[;；、,，]|\s\/\s/ : /[;；、]|\s\/\s/;
+    const parts = raw
+        .split(pattern)
+        .map(part => part.trim())
+        .filter(part => part.length > 0);
+    return parts.length > 0 ? [...new Set(parts)] : [''];
+}
+
+/** 未知桶的 key：空串（流派 / 作曲 / 专辑艺术家）；年份未知用 0 */
+const UNKNOWN_KEY = '';
+
 type SortValue = string | number | undefined;
 
 /** 排序行：decorate 预取排序值，避免比较器内重复查 library（省 N log N 次查找） */
@@ -49,7 +66,7 @@ interface SortRow {
 /** 提取排序值；时长非正数或非有限值表示未知 */
 function sortValue(
     item: MusicItem,
-    addedAt: number | undefined,
+    meta: LocalFileMeta | undefined,
     by: LocalSortBy,
 ): SortValue {
     switch (by) {
@@ -57,8 +74,17 @@ function sortValue(
             return typeof item.title === 'string' ? item.title : '';
         case 'artist':
             return typeof item.artist === 'string' ? item.artist : '';
+        case 'album':
+            return typeof item.album === 'string' ? item.album : '';
+        case 'year':
+            return meta?.year !== undefined && meta.year > 0
+                ? meta.year
+                : undefined;
         case 'addedAt':
-            return Number.isFinite(addedAt) ? addedAt : undefined;
+            return meta?.addedAt !== undefined &&
+                Number.isFinite(meta.addedAt)
+                ? meta.addedAt
+                : undefined;
         case 'duration':
             return Number.isFinite(item.duration) && item.duration > 0
                 ? item.duration
@@ -95,7 +121,7 @@ function sortedItemsForPaths(
         if (item) {
             rows.push({
                 item,
-                value: sortValue(item, library.files[path]?.addedAt, sort.by),
+                value: sortValue(item, library.files[path], sort.by),
             });
         }
     }
@@ -119,6 +145,17 @@ interface DerivedIndex {
     >;
     /** artist → distinct albumKey + 成员 path + 代表封面 ref */
     byArtist: Map<
+        string,
+        { albums: Set<string>; paths: string[]; coverRef?: MediaRef }
+    >;
+    /** genre → 成员 path + 代表封面 ref（多值标签的曲目会进多个流派） */
+    byGenre: Map<string, { paths: string[]; coverRef?: MediaRef }>;
+    /** year → 成员 path + 代表封面 ref（0 = 未知年份） */
+    byYear: Map<string, { paths: string[]; coverRef?: MediaRef }>;
+    /** composer → 成员 path + 代表封面 ref */
+    byComposer: Map<string, { paths: string[]; coverRef?: MediaRef }>;
+    /** albumArtist → distinct albumKey + 成员 path + 代表封面 ref */
+    byAlbumArtist: Map<
         string,
         { albums: Set<string>; paths: string[]; coverRef?: MediaRef }
     >;
@@ -154,7 +191,6 @@ function isBetterCopy(
 
 /**
  * 一次遍历 musicByPath 建反向成员索引
- *
  * 库按 path 忠实存储（同一首歌可能有多份文件：多档音质、或用户自己复制的副本），
  * 「每首歌只显示一行」是视图规则，故在此挑代表——而不是在写入时丢弃副本。
  * 写入时丢弃会让副本连 `MusicItem` 都没存下，代表文件一旦消失，这首歌就再也无法从库里恢复
@@ -194,6 +230,35 @@ function buildIndex(library: LocalLibrary): DerivedIndex {
         string,
         { albums: Set<string>; paths: string[]; coverRef?: MediaRef }
     >();
+    const byGenre = new Map<
+        string,
+        { paths: string[]; coverRef?: MediaRef }
+    >();
+    const byYear = new Map<string, { paths: string[]; coverRef?: MediaRef }>();
+    const byComposer = new Map<
+        string,
+        { paths: string[]; coverRef?: MediaRef }
+    >();
+    const byAlbumArtist = new Map<
+        string,
+        { albums: Set<string>; paths: string[]; coverRef?: MediaRef }
+    >();
+    const addToBucket = (
+        buckets: Map<string, { paths: string[]; coverRef?: MediaRef }>,
+        key: string,
+        path: string,
+        coverRef: Readonly<MediaRef> | undefined,
+    ) => {
+        const bucket = buckets.get(key);
+        if (bucket) {
+            bucket.paths.push(path);
+            if (coverRef && !bucket.coverRef) {
+                bucket.coverRef = coverRef;
+            }
+        } else {
+            buckets.set(key, { paths: [path], coverRef });
+        }
+    };
     // 只用代表路径建集合：副本不额外占行，也不让同一首歌在两个文件夹里各算一次
     for (const path of byRef.values()) {
         const item = library.musicByPath[path];
@@ -247,11 +312,44 @@ function buildIndex(library: LocalLibrary): DerivedIndex {
                 coverRef,
             });
         }
+
+        // 多值标签拆分：一首歌可同时属于多个流派 / 作曲者；空标签进「未知」桶
+        for (const genre of splitTagValues(meta?.genre, true)) {
+            addToBucket(byGenre, genre, path, coverRef);
+        }
+        for (const composer of splitTagValues(meta?.composer)) {
+            addToBucket(byComposer, composer, path, coverRef);
+        }
+        const year =
+            meta?.year !== undefined && meta.year > 0
+                ? String(Math.trunc(meta.year))
+                : UNKNOWN_KEY;
+        addToBucket(byYear, year, path, coverRef);
+
+        const albumArtistValue = albumArtist.trim();
+        const albumArtistGroup = byAlbumArtist.get(albumArtistValue);
+        if (albumArtistGroup) {
+            albumArtistGroup.paths.push(path);
+            albumArtistGroup.albums.add(aKey);
+            if (coverRef && !albumArtistGroup.coverRef) {
+                albumArtistGroup.coverRef = coverRef;
+            }
+        } else {
+            byAlbumArtist.set(albumArtistValue, {
+                albums: new Set([aKey]),
+                paths: [path],
+                coverRef,
+            });
+        }
     }
     return {
         byFolder,
         byAlbum,
         byArtist,
+        byGenre,
+        byYear,
+        byComposer,
+        byAlbumArtist,
         byRef,
         duplicated,
         collections: new Map(),
@@ -298,13 +396,22 @@ function membersOf(
     view: LocalCollectionView,
     key: string,
 ): readonly string[] | undefined {
-    if (view === 'folders') {
-        return index.byFolder.get(key)?.paths;
+    switch (view) {
+        case 'folders':
+            return index.byFolder.get(key)?.paths;
+        case 'albums':
+            return index.byAlbum.get(key)?.paths;
+        case 'artists':
+            return index.byArtist.get(key)?.paths;
+        case 'genres':
+            return index.byGenre.get(key)?.paths;
+        case 'years':
+            return index.byYear.get(key)?.paths;
+        case 'composers':
+            return index.byComposer.get(key)?.paths;
+        case 'albumArtists':
+            return index.byAlbumArtist.get(key)?.paths;
     }
-    if (view === 'albums') {
-        return index.byAlbum.get(key)?.paths;
-    }
-    return index.byArtist.get(key)?.paths;
 }
 
 /** 某集合的代表封面曲 ref（首个有内嵌封面成员；无则 undefined）——供详情头惰性 resolveCover */
@@ -314,13 +421,22 @@ export function collectionCoverRef(
     key: string,
 ): Readonly<MediaRef> | undefined {
     const index = getIndex(library);
-    if (view === 'folders') {
-        return index.byFolder.get(key)?.coverRef;
+    switch (view) {
+        case 'folders':
+            return index.byFolder.get(key)?.coverRef;
+        case 'albums':
+            return index.byAlbum.get(key)?.coverRef;
+        case 'artists':
+            return index.byArtist.get(key)?.coverRef;
+        case 'genres':
+            return index.byGenre.get(key)?.coverRef;
+        case 'years':
+            return index.byYear.get(key)?.coverRef;
+        case 'composers':
+            return index.byComposer.get(key)?.coverRef;
+        case 'albumArtists':
+            return index.byAlbumArtist.get(key)?.coverRef;
     }
-    if (view === 'albums') {
-        return index.byAlbum.get(key)?.coverRef;
-    }
-    return index.byArtist.get(key)?.coverRef;
 }
 
 /** 全部曲目按全局排序（按 sortKey 缓存复用） */
@@ -409,17 +525,76 @@ function buildCollections(
         albums.forEach(album => Object.freeze(album));
         return Object.freeze(albums);
     }
-    const artists: Extract<LocalCollection, { kind: 'artist' }>[] = [];
-    for (const [artist, group] of index.byArtist) {
-        artists.push({
-            kind: 'artist',
-            artist,
-            albumCount: group.albums.size,
+    if (view === 'artists') {
+        const artists: Extract<LocalCollection, { kind: 'artist' }>[] = [];
+        for (const [artist, group] of index.byArtist) {
+            artists.push({
+                kind: 'artist',
+                artist,
+                albumCount: group.albums.size,
+                count: group.paths.length,
+                coverRef: group.coverRef,
+            });
+        }
+        artists.sort((a, b) => compareText(a.artist, b.artist));
+        artists.forEach(artist => Object.freeze(artist));
+        return Object.freeze(artists);
+    }
+    if (view === 'genres') {
+        const genres: Extract<LocalCollection, { kind: 'genre' }>[] = [];
+        for (const [genre, group] of index.byGenre) {
+            genres.push({
+                kind: 'genre',
+                genre,
+                count: group.paths.length,
+                coverRef: group.coverRef,
+            });
+        }
+        genres.sort((a, b) => compareText(a.genre, b.genre));
+        genres.forEach(genre => Object.freeze(genre));
+        return Object.freeze(genres);
+    }
+    if (view === 'composers') {
+        const composers: Extract<LocalCollection, { kind: 'composer' }>[] = [];
+        for (const [composer, group] of index.byComposer) {
+            composers.push({
+                kind: 'composer',
+                composer,
+                count: group.paths.length,
+                coverRef: group.coverRef,
+            });
+        }
+        composers.sort((a, b) => compareText(a.composer, b.composer));
+        composers.forEach(composer => Object.freeze(composer));
+        return Object.freeze(composers);
+    }
+    if (view === 'albumArtists') {
+        const artists: Extract<LocalCollection, { kind: 'albumArtist' }>[] = [];
+        for (const [albumArtist, group] of index.byAlbumArtist) {
+            artists.push({
+                kind: 'albumArtist',
+                albumArtist,
+                albumCount: group.albums.size,
+                count: group.paths.length,
+                coverRef: group.coverRef,
+            });
+        }
+        artists.sort((a, b) => compareText(a.albumArtist, b.albumArtist));
+        artists.forEach(artist => Object.freeze(artist));
+        return Object.freeze(artists);
+    }
+    const years: Extract<LocalCollection, { kind: 'year' }>[] = [];
+    for (const [key, group] of index.byYear) {
+        years.push({
+            kind: 'year',
+            year: key === '' ? 0 : Number(key),
+            key,
             count: group.paths.length,
             coverRef: group.coverRef,
         });
     }
-    artists.sort((a, b) => compareText(a.artist, b.artist));
-    artists.forEach(artist => Object.freeze(artist));
-    return Object.freeze(artists);
+    // 新年份在前，未知年份（0）排最后
+    years.sort((a, b) => (a.year === 0 || b.year === 0 ? (a.year === b.year ? 0 : a.year === 0 ? 1 : -1) : b.year - a.year));
+    years.forEach(year => Object.freeze(year));
+    return Object.freeze(years);
 }

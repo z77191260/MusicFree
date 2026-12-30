@@ -3,8 +3,7 @@
  * 选择 → composeChain（派生成 chainAtom）→ 原生 fxSetChain；不设总开关：「原声」+「无」+ 音量提升 0 组出关态链（只有共用余量 −3 dB）即关闭；播放中拖动走 fxSetParam（音量提升每格换整链），没在播放时换整链，松手才落库并整链同步（见 EngineSync）
  * config 是持久化真相源，atoms 是反应式镜像（读写见 SelectionStore）；外部改了这些键（备份恢复）时重新读回
  * 只在 Android 提供（iOS 无原生实现，available 为 false）；引擎不可用（未授权 / 缺库）时选择照常落库，只是不发链
- *（冷启动先推的那一条关态链（有音量提升时带上它）会被原生拒绝，等同一次探测）
- * 导入 / 删包见 ImportFlow
+ *（冷启动先推的那一条关态链（有音量提升时带上它）会被原生拒绝，等同一次探测）；导入 / 删包见 ImportFlow
  */
 import { os } from '@/infra/device';
 import { atomStore } from '@/utils/atomStore';
@@ -19,6 +18,7 @@ import { migrateLegacyEq } from './legacyEq';
 import { eqExportSource, exportPreset as writeExport, withCurrentKnobs } from './pack/exporter';
 import { PackImporter } from './pack/importer';
 import { PackStore } from './pack/packStore';
+import { ParamEqSupport } from './parametric';
 import { customEq, reconcileSelection, SelectionStore } from './selection';
 import { flatChain, normalizeVolumeBoost } from './spec/compose';
 import { GRAPHIC_EQ } from './spec/limits';
@@ -41,7 +41,7 @@ function clamp(value: number, min: number, max: number): number {
     return value < min ? min : value > max ? max : value;
 }
 
-class AudioEffect implements IAudioEffect {
+class AudioEffect extends ParamEqSupport implements IAudioEffect {
     readonly #config: IConfig;
     readonly #deps: AudioEffectDeps;
     readonly #packs: PackStore;
@@ -59,6 +59,7 @@ class AudioEffect implements IAudioEffect {
     #activeKey: string | null = null; // 当前生效绑定；null = 全局默认
 
     constructor(deps: AudioEffectDeps) {
+        super();
         this.#config = deps.config;
         this.#deps = deps;
         this.#engine = new EngineLink(deps.isPlaying, status =>
@@ -403,6 +404,26 @@ class AudioEffect implements IAudioEffect {
 
     // —— 内部 ——
 
+    protected paramEqAvailable(): boolean {
+        return this.#available();
+    }
+
+    protected paramEqState(): EqState {
+        return atomStore.get(eqStateAtom);
+    }
+
+    protected paramEqSet(eq: EqState): void {
+        atomStore.set(eqStateAtom, eq);
+    }
+
+    protected paramEqCommit(): void {
+        this.#commit(true);
+    }
+
+    protected paramEqPreview(): void {
+        this.#afterEdit(false, true);
+    }
+
     #available(): boolean {
         return atomStore.get(availableAtom);
     }
@@ -556,34 +577,21 @@ function provideAudioEffect(instance: IAudioEffect): void {
 }
 
 export { AudioEffect, audioEffect, provideAudioEffect };
-export {
-    useActiveEqBindingKey, useAudioEffectActive, useAudioEffectAvailable, useCurrentEffect,
-    useCurrentEffectId, useCurrentEffectPreset, useEffectPresets, useEqBandGain, useEqBindings,
-    useEqCurve, useEqGains, useEqPresetCurve, useEqPresetId, useEqPresets, useEngineStatus,
-    useInstalledPacks, useKnobValue, useOutputDevice, usePendingImport, useVolumeBoost,
-} from './hooks';
+export * from './hooks';
+export { downsampleBands, getOutputDevice, readFxStats, readSpectrum, SPECTRUM_BAND_COUNT, SPECTRUM_BARS, SPECTRUM_POLL_MS, subscribeOutputDevice, useSpectrumBands } from './telemetry';
+export type { AudioOutputDevice, AudioOutputKind, FxStats } from './telemetry';
 export { isOutputKind, normalizeDeviceName, scopeKey, trackKeyOf, trackLabelOf } from './bindings';
 export { FLAT_EQ_PRESET_ID } from './catalog';
+export { AUTOEQ_LIBRARY, browseAutoEq, recommendAutoEq, searchAutoEq } from './spec/autoEq';
+export type { AutoEqPreset } from './spec/autoEq';
 export { GRAPHIC_EQ, VOLUME_BOOST } from './spec/limits';
 export { frequencyGrid } from './spec/response';
 export type { EqBinding } from './bindings';
 export type {
-    AudioEffectStats,
-    BindingScope,
-    ConfirmImportResult,
-    CurrentEffect,
-    CurrentEffectPreset,
-    EngineStatus,
-    IAudioEffect,
-    ImportErrorCode,
-    ImportPreview,
-    InstalledPackSummary,
-    KnobView,
-    OutputDeviceSnapshot,
-    OutputKind,
-    PackSource,
-    PendingImport,
-    PrepareImportResult,
-    PresetSummary,
+    AudioEffectStats, BindingScope, ConfirmImportResult, CurrentEffect,
+    CurrentEffectPreset, EngineStatus, IAudioEffect, ImportErrorCode,
+    ImportPreview, InstalledPackSummary, KnobView, OutputDeviceSnapshot,
+    OutputKind, PackSource, ParamEqBand, ParamEqFilter, PendingImport,
+    PrepareImportResult, PresetSummary,
 } from './types';
 export type { PresetDropReason } from './spec/types';

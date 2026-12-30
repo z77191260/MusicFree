@@ -24,12 +24,18 @@ const VIEW_FALLBACK_ICON: Record<LocalCollectionView, IconName> = {
     albums: 'disc-3',
     artists: 'user-round',
     folders: 'folder-open',
+    genres: 'tags',
+    years: 'clock',
+    composers: 'pencil',
+    albumArtists: 'id-card',
 };
 
 /** 排序字段展示顺序（与 core 解耦） */
 const SORT_BYS: readonly LocalSortBy[] = [
     'title',
     'artist',
+    'album',
+    'year',
     'addedAt',
     'duration',
 ];

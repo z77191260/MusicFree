@@ -1119,6 +1119,8 @@ export function providePlayer(instance: IPlayer): void {
     player = instance;
 }
 
+export { useBookmarks } from './bookmarks';
+export type { BookmarkEntry, BookmarkMap } from './bookmarks';
 export { PlaybackState } from '@/native/audioEngine';
 export { RepeatMode } from './types';
 export type { AdjacentMusic } from './queue';
@@ -1131,6 +1133,13 @@ export type {
     PlayerErrorCode,
     PlayOptions,
 } from './types';
+export {
+    computeGainDb,
+    hasMeasure,
+    replayGainFromFields,
+    replayGainFromSource,
+} from './replayGain';
+export type { ReplayGainMeasure, ReplayGainPair } from './replayGain';
 export {
     useAdjacentMusic,
     useCanSkipInQueue,

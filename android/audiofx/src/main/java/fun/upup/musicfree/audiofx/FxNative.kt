@@ -71,4 +71,8 @@ object FxNative {
 
     fun takeStats(handle: Long): FxStats =
         OpenFxEngine.get(handle)?.takeStats() ?: FxStats(false, 0, 0, 0, 0.0, 0.0, 0.0, 0.0)
+
+    /** 实时频谱快照（0..1，长度 OpenFxEngine.SPECTRUM_BANDS）；句柄无效返回空数组 */
+    fun takeSpectrum(handle: Long): FloatArray =
+        OpenFxEngine.get(handle)?.takeSpectrum() ?: FloatArray(0)
 }

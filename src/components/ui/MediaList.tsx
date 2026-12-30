@@ -1,5 +1,16 @@
-import { FlashList, type FlashListProps } from '@shopify/flash-list';
-import { useCallback, useMemo, useState, type ReactElement } from 'react';
+import {
+    FlashList,
+    type FlashListProps,
+    type FlashListRef,
+} from '@shopify/flash-list';
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type ReactElement,
+} from 'react';
 import {
     RefreshControl,
     StyleSheet,
@@ -99,6 +110,11 @@ interface MediaListProps<T> {
      * 由调用方传入而非本组件读播放器：components 是纯 UI 层，不能 import core
      */
     locateKey?: string | null;
+    /**
+     * 外部请求滚到某一项（A-Z 索引等）：nonce 变化时滚到 index（贴顶、无动画）
+     * 与 locateCurrent 可同时使用：同一个 FlashList 实例的 ref 分发给两边
+     */
+    scrollToIndex?: { index: number; nonce: number } | null;
 }
 
 /**
@@ -138,6 +154,7 @@ export function MediaList<T>({
     keyboardShouldPersistTaps,
     locateCurrent = false,
     locateKey = null,
+    scrollToIndex = null,
 }: MediaListProps<T>) {
     const colors = useColors();
     const t = useT();
@@ -194,11 +211,39 @@ export function MediaList<T>({
         targetKey: locateKey,
     });
 
+    const scrollRef = useRef<FlashListRef<T>>(null);
+    const dataLength = data.length;
+    useEffect(() => {
+        if (!scrollToIndex || dataLength === 0) {
+            return;
+        }
+        const index = Math.max(
+            0,
+            Math.min(dataLength - 1, scrollToIndex.index),
+        );
+        scrollRef.current?.scrollToIndex({
+            index,
+            animated: false,
+            viewPosition: 0,
+        });
+        // 只在请求令牌变化时触发（data 变化不重滚）
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [scrollToIndex]);
+    const handleListRef = useCallback(
+        (node: FlashListRef<T> | null) => {
+            scrollRef.current = node;
+            if (locateCurrent) {
+                locate.listRef.current = node;
+            }
+        },
+        [locateCurrent, locate.listRef],
+    );
+
     // 始终挂载列表：首屏加载 / 空态都经 ListEmptyComponent，保证 header 常在、空结果仍可下拉刷新
     const isEmpty = data.length === 0;
     const list = (
         <AnimatedFlashList
-            ref={locateCurrent ? locate.listRef : undefined}
+            ref={handleListRef}
             {...(locateCurrent ? locate.listProps : null)}
             data={data}
             renderItem={renderConstrained}

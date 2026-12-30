@@ -233,6 +233,9 @@ export const audioEngine = {
     setCrossfade: (seconds: number): void => Native.setCrossfade(seconds),
     /** 跳过长静音段（Android Media3 silence skipping） */
     setSkipSilence: (enabled: boolean): void => Native.setSkipSilence(enabled),
+    /** 耳机 / 蓝牙媒体按键：是否响应 + 四槽动作串（见 utils/headsetKeys） */
+    setHeadsetKeyConfig: (respondToMediaKeys: boolean, actions: string): void =>
+        Native.setHeadsetKeyConfig(respondToMediaKeys, actions),
     getProgress: (): Promise<Progress> => Native.getProgress(),
     getState: async (): Promise<PlaybackState> =>
         (await Native.getState()) as PlaybackState,
@@ -252,6 +255,20 @@ export const audioEngine = {
     fxSetParam: (nodeId: string, param: string, value: number): void =>
         Native.fxSetParam(nodeId, param, value),
     fxGetStats: (): Promise<FxStats> => Native.fxGetStats(),
+    fxGetSpectrum: async (): Promise<number[]> => {
+        try {
+            const parsed: unknown = JSON.parse(await Native.fxGetSpectrum());
+            return Array.isArray(parsed)
+                ? parsed.map(value =>
+                      typeof value === 'number' && Number.isFinite(value)
+                          ? Math.min(1, Math.max(0, value))
+                          : 0,
+                  )
+                : [];
+        } catch {
+            return [];
+        }
+    },
     fxGetBuiltins: (): Promise<string> => Native.fxGetBuiltins(),
 
     // —— 事件：解包 payload、返回退订 ——

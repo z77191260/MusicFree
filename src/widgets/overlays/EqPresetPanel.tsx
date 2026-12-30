@@ -26,6 +26,8 @@ import { navigationRef } from '@/infra/navigation';
 import { EqMiniCurve } from '@/widgets/audioEffect/EqMiniCurve';
 import { useEqPresetOptions } from '@/widgets/hooks/useEqPresetOptions';
 
+import { showAutoEqPanel } from './AutoEqPanel';
+
 import type { OverlayProps } from '@/components/overlay';
 import type { EqPresetOption } from '@/widgets/hooks/useEqPresetOptions';
 
@@ -162,6 +164,7 @@ function EqPresetPanelView({
     close,
 }: OverlayProps<EqPresetPanelOptions | void, void>) {
     const t = useT();
+    const colors = useColors();
     const options = useEqPresetOptions();
     const presetId = useEqPresetId();
     const mixerOnScreen = payload ? payload.mixerOnScreen === true : false;
@@ -205,6 +208,29 @@ function EqPresetPanelView({
                 style={styles.body}
                 contentContainerStyle={styles.content}
             >
+                <Pressable
+                    onPress={() => showAutoEqPanel()}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('eqPresetPanel.autoEq')}
+                    style={({ pressed }) => [
+                        styles.autoEq,
+                        {
+                            backgroundColor: colors.surfaceVariant,
+                            borderColor: colors.border,
+                        },
+                        pressed ? styles.pressed : null,
+                    ]}
+                >
+                    <Icon name="audio-lines" size="sm" color="primary" />
+                    <Text size="sm" weight="medium" style={styles.autoEqLabel}>
+                        {t('eqPresetPanel.autoEq')}
+                    </Text>
+                    <Icon
+                        name="chevron-right"
+                        size="sm"
+                        color="textSecondary"
+                    />
+                </Pressable>
                 <View
                     style={styles.grid}
                     accessibilityRole="radiogroup"
@@ -314,6 +340,18 @@ const styles = StyleSheet.create({
     },
     filler: {
         borderColor: 'transparent',
+    },
+    autoEq: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.sm,
+        paddingHorizontal: space.md,
+        minHeight: layout.hitTarget,
+        borderRadius: radius.md,
+        borderWidth: borderWidth.hairline,
+    },
+    autoEqLabel: {
+        flex: 1,
     },
     customRow: {
         flexDirection: 'row',

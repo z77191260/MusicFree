@@ -14,6 +14,9 @@ const MATCH_TEXT_MAX_LENGTH = 256;
 /** 本地媒体的 platform wire 值；legacy 数据与插件路由依赖此值，禁止修改 */
 export const LOCAL_MEDIA_PLATFORM = '本地';
 
+/** 网络电台 / 直链流媒体的 platform 值（无插件，播放走 item.url 直链） */
+export const STREAM_MEDIA_PLATFORM = '网络电台';
+
 /**
  * 这个 platform 值是不是「本地」——即由内建本地插件提供、音源是本机文件路径
  *

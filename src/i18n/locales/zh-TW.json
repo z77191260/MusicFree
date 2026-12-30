@@ -82,7 +82,9 @@
       "addedAt": "依加入時間 · 最早在前",
       "addedAtDesc": "依加入時間 · 最新在前",
       "duration": "依時長 · 由短到長",
-      "durationDesc": "依時長 · 由長到短"
+      "durationDesc": "依時長 · 由長到短",
+      "year": "按年份 · 最早在前",
+      "yearDesc": "按年份 · 最新在前"
     },
     "unknownTitle": "未命名",
     "unknownArtist": "未知歌手",
@@ -422,6 +424,26 @@
         "saveTrack": "存為此歌曲預設",
         "saved": "已儲存預設",
         "remove": "刪除預設"
+      },
+      "parametricEq": {
+        "modeGraphic": "圖形",
+        "modeParametric": "參數",
+        "modeA11y": "等化器模式",
+        "addBand": "新增頻段",
+        "removeBand": "刪除頻段 {index}",
+        "bandTitle": "頻段 {index}",
+        "gain": "增益",
+        "freq": "頻率",
+        "q": "Q 值",
+        "filters": {
+          "peaking": "峰值",
+          "lowshelf": "低架",
+          "highshelf": "高架",
+          "lowpass": "低通",
+          "highpass": "高通",
+          "notch": "陷波"
+        },
+        "hint": "最多 20 段 · 點類型切換濾波器"
       }
     },
     "effect": {
@@ -508,7 +530,8 @@
   "eqPresetPanel": {
     "title": "等化器預設",
     "hint": "拖曳任一頻段就會切換至自訂。",
-    "openMixer": "開啟調音台"
+    "openMixer": "開啟調音台",
+    "autoEq": "AutoEq 耳機曲線庫"
   },
   "effectParamsPanel": {
     "export": "匯出預設",
@@ -622,7 +645,8 @@
     "degraded": "歌單儲存異常，暫時無法編輯",
     "edit": "編輯資訊",
     "delete": "刪除歌單",
-    "deleteConfirm": "確定刪除歌單「{name}」嗎？"
+    "deleteConfirm": "確定刪除歌單「{name}」嗎？",
+    "exportM3u8": "匯出歌單（M3U8）"
   },
   "musicSelection": {
     "selectedCount": {
@@ -887,7 +911,9 @@
       "empty": "暫無歌單",
       "createPlaylist": "建立歌單",
       "playlistName": "歌單名稱",
-      "batchManage": "批量管理"
+      "batchManage": "批量管理",
+      "importFile": "從檔案匯入歌單 (M3U/PLS/WPL)",
+      "radio": "網路電台"
     },
     "drawer": {
       "theme": "主題",
@@ -987,7 +1013,12 @@
       "all": "全部",
       "folders": "資料夾",
       "albums": "專輯",
-      "artists": "歌手"
+      "artists": "歌手",
+      "categories": "分類",
+      "genres": "曲風",
+      "years": "年份",
+      "composers": "作曲",
+      "albumArtists": "專輯藝術家"
     },
     "permission": {
       "title": "掃描本機音樂",
@@ -1054,13 +1085,32 @@
       "a11y": {
         "folder": "資料夾 {name}",
         "album": "專輯 {name} · {artist}",
-        "artist": "歌手 {name}"
-      }
+        "artist": "歌手 {name}",
+        "genre": "曲風 {name}",
+        "composer": "作曲 {name}",
+        "year": "{year} 年",
+        "albumArtist": "專輯藝術家 {name}"
+      },
+      "unknownGenre": "未知曲風",
+      "unknownComposer": "未知作曲",
+      "unknownYear": "未知年份",
+      "unknownAlbumArtist": "未知專輯藝術家"
     },
     "a11y": {
       "scanStarted": "開始掃描音樂",
       "scanEnumerating": "正在統計檔案",
       "scanProgress": "掃描進度"
+    },
+    "categories": {
+      "a11y": "分類維度"
+    },
+    "allView": {
+      "compact": "切換為緊湊檢視",
+      "normal": "切換為標準檢視"
+    },
+    "alphabet": {
+      "a11y": "按首字母跳轉",
+      "hint": "點按按首字母跳轉，拖曳列表可繼續瀏覽"
     }
   },
   "musicBar": {
@@ -1924,7 +1974,28 @@
       "autoPauseOnDisconnectHint": "拔出耳機或藍牙裝置斷開時自動暫停播放",
       "carOpenPlayer": "啟動時進入播放頁",
       "carOpenPlayerHint": "應用啟動後自動開啟正在播放頁面（適合車機使用）",
-      "headsetButtonsHint": "耳機線控與藍牙按鍵沿用系統媒體控制：單擊播放／暫停、雙擊切歌由裝置決定"
+      "headsetButtonsHint": "耳機線控與藍牙按鍵沿用系統媒體控制：單擊播放／暫停、雙擊切歌由裝置決定",
+      "autoResumeBluetooth": "藍牙連線時恢復播放",
+      "autoResumeBluetoothHint": "藍牙裝置重新連上時，自動繼續斷線前正在播放的內容",
+      "autoResumeWired": "耳機／USB 連線時恢復播放",
+      "autoResumeWiredHint": "有線耳機或 USB 裝置插入時，自動繼續斷線前正在播放的內容",
+      "respondToMediaKeys": "回應耳機媒體按鍵",
+      "respondToMediaKeysHint": "關閉後耳機線控與藍牙媒體鍵不再控制播放（播放按鈕與通知列不受影響）",
+      "headsetSection": "耳機按鍵與連線",
+      "keyClick": "單擊",
+      "keyDoubleClick": "雙擊",
+      "keyTripleClick": "三擊",
+      "keyLongPress": "長按",
+      "actionDefault": "系統預設",
+      "actionTogglePlay": "播放／暫停",
+      "actionPlay": "播放",
+      "actionPause": "暫停",
+      "actionNext": "下一首",
+      "actionPrev": "上一首",
+      "actionStop": "停止",
+      "actionNone": "不執行動作",
+      "headsetLog": "指令記錄",
+      "headsetLogHint": "查看最近的耳機／藍牙裝置切換、自動恢復與媒體指令"
     },
     "playlist": {
       "section": "歌單與歷史",
@@ -2147,7 +2218,10 @@
     "bookmarks": "播放書籤",
     "empty": "暫無內容",
     "resumeAt": "上次播到",
-    "cue": "CUE 分軌"
+    "cue": "CUE 分軌",
+    "lowRated": "低評分",
+    "longTracks": "長曲目",
+    "settings": "自動分類設定"
   },
   "tagEditor": {
     "title": "編輯標籤",
@@ -2175,7 +2249,16 @@
     "savedPartial": "已儲存 {{done}} 首，其餘失敗",
     "fromFilename": "從檔名填入",
     "fromFilenameEmpty": "檔名裡沒有解析出可用的標題、藝術家或專輯",
-    "fromFilenameApplied": "已從檔名填入欄位"
+    "fromFilenameApplied": "已從檔名填入欄位",
+    "cover": "封面",
+    "replaceCover": "更換封面",
+    "removeCover": "移除封面",
+    "coverRemoved": "已標記移除封面（儲存後生效）",
+    "coverPicked": "已選擇新封面（儲存後寫入）",
+    "coverHint": "封面會嵌入音訊檔案；不支援封面的格式會失敗",
+    "fetchCover": "線上取得封面",
+    "coverFetched": "已取得封面（儲存後寫入）",
+    "coverNotFound": "沒有找到符合的封面"
   },
   "audioInfo": {
     "title": "音訊資訊",
@@ -2197,7 +2280,34 @@
     "online": "線上播放",
     "active": "音效鏈已啟用",
     "inactive": "音效鏈未啟用",
-    "effects": "音效鏈"
+    "effects": "音效鏈",
+    "loudness": "響度分析",
+    "trackGain": "音軌 ReplayGain",
+    "albumGain": "專輯 ReplayGain",
+    "peak": "峰值",
+    "appliedGain": "實際套用增益",
+    "gainDisabled": "響度對齊未開啟",
+    "gainReduction": "音量衰減 {value} dB",
+    "gainBoost": "音效鏈提升 +{value} dB（限幅器兜底）",
+    "gainZero": "0 dB（不調整）",
+    "preventClip": "防削波",
+    "on": "已開啟",
+    "off": "已關閉",
+    "peakAfterGain": "增益後估算峰值",
+    "overload": "超過滿幅，限幅器會介入",
+    "noLoudness": "檔案沒有內嵌 ReplayGain 標籤",
+    "live": "即時分析",
+    "inputPeak": "輸入峰值",
+    "outputPeak": "輸出峰值",
+    "inputRms": "輸入 RMS",
+    "outputRms": "輸出 RMS",
+    "limiter": "限幅器",
+    "limiterHit": "正在限幅",
+    "limiterIdle": "未觸發",
+    "limiterOff": "未執行",
+    "silence": "靜音",
+    "spectrum": "即時頻譜",
+    "spectrumIdle": "播放音樂時顯示即時頻譜（由音效處理器計算）"
   },
   "audioOutput": {
     "title": "音訊輸出",
@@ -2226,5 +2336,112 @@
     "deleteConfirmMessage": "將從裝置刪除「{{name}}」（無法復原），確定繼續？",
     "deleteDone": "已刪除",
     "deleteFailed": "刪除失敗"
+  },
+  "autoEqPanel": {
+    "title": "AutoEq 耳機曲線",
+    "searchPlaceholder": "搜尋品牌或型號（如 Sony WH-1000XM5）",
+    "browseHint": "共 {count} 條曲線 · 捲動或輸入品牌 / 型號篩選",
+    "empty": "沒有符合的型號",
+    "device": "目前裝置：{name}",
+    "recommended": "為目前裝置推薦",
+    "selected": "已套用"
+  },
+  "smartListSettings": {
+    "title": "自動分類設定",
+    "lowRating": "低評分門檻",
+    "lowRatingHint": "評分不超過該星級的歌曲歸入「低評分」",
+    "starsAtMost": "{stars} 星及以下",
+    "longTrack": "長曲目門檻",
+    "longTrackValue": "{minutes} 分鐘",
+    "maxItems": "每類數量上限",
+    "maxItemsValue": "{count} 首",
+    "customTitle": "自訂智慧歌單",
+    "customHint": "依評分、播放次數、年份、曲風、關鍵字、時長、加入時間組合篩選",
+    "customEmpty": "還沒有自訂智慧歌單",
+    "add": "新增智慧歌單",
+    "editA11y": "編輯 {name}",
+    "limitReached": "最多儲存 {count} 個自訂智慧歌單"
+  },
+  "smartListRulePanel": {
+    "titleCreate": "新增智慧歌單",
+    "titleEdit": "編輯智慧歌單",
+    "name": "名稱",
+    "namePlaceholder": "例如：通勤搖滾",
+    "ratingMin": "最低評分",
+    "ratingMax": "最高評分",
+    "ratingHint": "留空不限；1–5 星，填了任一端則未評分歌曲不入選",
+    "playsMin": "至少播放次數",
+    "yearMin": "發行年份（起）",
+    "yearMax": "發行年份（迄）",
+    "genre": "曲風包含",
+    "keyword": "標題 / 歌手 / 專輯包含",
+    "durationMin": "時長下限（分鐘）",
+    "durationMax": "時長上限（分鐘）",
+    "addedWithinDays": "最近加入天數",
+    "limit": "最多曲目數",
+    "unlimited": "不限",
+    "save": "儲存",
+    "delete": "刪除智慧歌單",
+    "invalidName": "請填寫名稱",
+    "limitReached": "最多儲存 {count} 個自訂智慧歌單",
+    "saved": "已儲存「{name}」",
+    "deleted": "已刪除「{name}」",
+    "hint": "已填寫的條件需同時符合；留空表示不限"
+  },
+  "playlistFile": {
+    "importFailed": "匯入歌單失敗",
+    "unsupported": "不支援的檔案格式（支援 M3U / M3U8 / PLS / WPL）",
+    "empty": "歌單檔案裡沒有項目",
+    "noMatch": "沒有可匯入的曲目：本機檔案未在曲庫中找到，也沒有網路連結",
+    "defaultName": "匯入的歌單",
+    "imported": "已匯入 {count} 首（跳過 {missing}，網路串流 {streams}）",
+    "exportFailed": "匯出歌單失敗",
+    "exportEmpty": "歌單裡沒有可匯出的曲目",
+    "exportSkipped": "有 {count} 首沒有可用路徑或直鏈，已跳過"
+  },
+  "radio": {
+    "title": "網路電台",
+    "add": "新增電台",
+    "edit": "編輯",
+    "delete": "刪除",
+    "empty": "還沒有電台，點右上角 + 新增",
+    "addTitle": "新增電台",
+    "editTitle": "編輯電台",
+    "name": "名稱",
+    "namePlaceholder": "例如：城市爵士 FM",
+    "url": "串流位址",
+    "urlPlaceholder": "http:// 或 https:// 開頭的音訊串流 / .m3u8 位址",
+    "urlHint": "支援直鏈音訊（MP3/AAC/OGG）與 HLS（.m3u8）位址",
+    "note": "備註",
+    "notePlaceholder": "選填，如分類 / 地區",
+    "save": "儲存",
+    "saved": "已儲存「{name}」",
+    "invalidName": "請填寫電台名稱",
+    "invalidUrl": "請輸入 http:// 或 https:// 開頭的有效位址",
+    "duplicate": "該串流位址已經新增過",
+    "limit": "電台數量已達上限",
+    "saveFailed": "儲存失敗，請檢查名稱與位址",
+    "deleteConfirm": "確定刪除電台「{name}」嗎？",
+    "deleted": "已刪除「{name}」",
+    "moreA11y": "「{name}」的更多操作",
+    "playA11y": "播放 {name}"
+  },
+  "headsetLogPanel": {
+    "title": "耳機指令記錄",
+    "empty": "還沒有記錄：插拔耳機或使用媒體按鍵後會顯示在這裡",
+    "clear": "清除記錄",
+    "command": "媒體指令：{command}",
+    "autoResumed": "自動恢復播放（{device}）",
+    "deviceChanged": "輸出裝置切換：{device}",
+    "commandPlay": "播放",
+    "commandPause": "暫停",
+    "commandNext": "下一首",
+    "commandPrev": "上一首",
+    "commandStop": "停止",
+    "deviceSpeaker": "揚聲器",
+    "deviceWired": "有線耳機",
+    "deviceBluetooth": "藍牙",
+    "deviceUsb": "USB 裝置",
+    "deviceOther": "其他裝置"
   }
 }

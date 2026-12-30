@@ -1,11 +1,11 @@
-import { CachesDirectoryPath, exists } from '@dr.pogodin/react-native-fs';
+import { CachesDirectoryPath, exists, unlink } from '@dr.pogodin/react-native-fs';
 import CryptoJS from 'crypto-js';
 
 import Native, {
     type AudioTagPatch as NativeAudioTagPatch,
     type AudioTagSnapshot as NativeAudioTagSnapshot,
 } from '@/native/specs/NativeAudioTags';
-import { localPathToUri } from '@/utils/media';
+import { localPathToUri, uriToLocalPath } from '@/utils/media';
 
 /**
  * 音频文件 tag 读写：领域无关的平台能力，薄封装原生 TagLib 桥
@@ -217,6 +217,62 @@ function localCoverPath(cacheKey: string): string {
 /** 同 destPath 在途 extract 的去重表（settle 即删）：防重复原生提取 + 同一 destPath 并发写竞争 */
 const inflightCovers = new Map<string, Promise<string | null>>();
 
+/** 文件夹封面候选名（与音频文件同目录；按优先级） */
+const FOLDER_COVER_NAMES = [
+    'cover.jpg',
+    'cover.jpeg',
+    'cover.png',
+    'folder.jpg',
+    'folder.jpeg',
+    'folder.png',
+    'albumart.jpg',
+    'albumart.jpeg',
+    'albumart.png',
+    'front.jpg',
+    'front.jpeg',
+    'front.png',
+] as const;
+
+/** 同目录文件夹封面：找到返回本地路径，否则 null（仅本地裸路径；content:// 等无法拼同目录） */
+async function findFolderCover(fileLocation: string): Promise<string | null> {
+    const path = uriToLocalPath(fileLocation);
+    if (!path.startsWith('/')) {
+        return null;
+    }
+    const slash = path.lastIndexOf('/');
+    if (slash <= 0) {
+        return null;
+    }
+    const dir = path.slice(0, slash);
+    for (const name of FOLDER_COVER_NAMES) {
+        const candidate = `${dir}/${name}`;
+        try {
+            if (await exists(candidate)) {
+                return candidate;
+            }
+        } catch {
+            // 单次存在性检查失败不影响后续候选
+        }
+    }
+    return null;
+}
+
+/**
+ * 丢弃某曲的封面缓存文件（标签里换 / 删封面后调用）：下次 resolveCover 重新按新标签提取
+ * 在途提取无法取消，只从表里移除；其落盘结果由下一次调用覆盖
+ */
+export async function invalidateCover(cacheKey: string): Promise<void> {
+    const destPath = localCoverPath(cacheKey);
+    inflightCovers.delete(destPath);
+    try {
+        if (await exists(destPath)) {
+            await unlink(destPath);
+        }
+    } catch {
+        // 缓存清理失败不阻断标签保存：下次提取会覆盖
+    }
+}
+
 /**
  * 惰性解析本地音频封面 → 可显示 uri（无封面 / 失败 → null）
  * 缓存约定路径 + exists 为单一真相源：系统清缓存后自愈重提；不缓存结果、不在文件系统外造第二真相源
@@ -236,7 +292,13 @@ export function resolveCover(
     // hasCoverArt=false（弱提示：认为无内嵌封面）→ 只查缓存、不提取、不登记在途
     // 否则先到的弱提示会压掉并发的强制提取（true）；也不占 in-flight 表
     if (!hasCoverArt) {
-        return readCachedCover(destPath);
+        return readCachedCover(destPath).then(async cached => {
+            if (cached) {
+                return cached;
+            }
+            const folder = await findFolderCover(fileLocation);
+            return folder ? localPathToUri(folder) : null;
+        });
     }
     // hasCoverArt=true → 创建提取任务并登记（同一 destPath 单 writer、防并发写竞争）
     const task = (async (): Promise<string | null> => {
@@ -245,7 +307,12 @@ export function resolveCover(
                 return localPathToUri(destPath);
             }
             const cover = await extractCover(fileLocation, destPath);
-            return cover ? localPathToUri(cover.path) : null;
+            if (cover) {
+                return localPathToUri(cover.path);
+            }
+            // 无内嵌封面：回退同目录文件夹封面（cover.jpg / folder.jpg / albumart.jpg 等）
+            const folder = await findFolderCover(fileLocation);
+            return folder ? localPathToUri(folder) : null;
         } catch {
             return null;
         } finally {

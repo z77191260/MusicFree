@@ -95,6 +95,13 @@ object AudioFx {
         return s.copy(active = s.active && pipelineAttached)
     }
 
+    /** 实时频谱快照（0..1 的对数频段幅值）；原生库不可用或出错返回空数组 */
+    fun takeSpectrum(): FloatArray = try {
+        if (available) FxNative.takeSpectrum(handle) else FloatArray(0)
+    } catch (_: Throwable) {
+        FloatArray(0)
+    }
+
     /** 给每个新建的 AudioSink 一个处理器实例，它们共用同一个引擎；原生库不可用时返回 null（不挂处理器） */
     internal fun newProcessor(): FxAudioProcessor? = if (available) FxAudioProcessor(handle) else null
 }

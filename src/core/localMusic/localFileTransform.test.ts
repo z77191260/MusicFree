@@ -106,6 +106,7 @@ describe('旧标签码表逐文件打戳与失效', () => {
         hasCoverArt: false,
         albumArtist: '',
         folderPath: '/',
+        tagsVersion: 2,
         ...(tagCharset === undefined ? {} : { tagCharset }),
     });
 
@@ -158,6 +159,16 @@ describe('旧标签码表逐文件打戳与失效', () => {
     it('码表不同的条目值清空、key 保留（key 参与原生删除结算）', () => {
         const json = serializeKnownFingerprints(
             { '/a.mp3': metaOf('BIG5') },
+            'GBK',
+            {},
+            0,
+        );
+        expect(JSON.parse(json)).toEqual({ '/a.mp3': '' });
+    });
+
+    it('标签元数据版本较旧的条目重读（补流派 / 年份 / 作曲者）', () => {
+        const json = serializeKnownFingerprints(
+            { '/a.mp3': { ...metaOf('GBK'), tagsVersion: 1 } },
             'GBK',
             {},
             0,

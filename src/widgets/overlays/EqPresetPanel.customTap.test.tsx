@@ -60,6 +60,8 @@ jest.mock('@/infra/navigation', () => ({
 jest.mock('@/widgets/audioEffect/EqMiniCurve', () => ({
     EqMiniCurve: 'EqMiniCurve',
 }));
+// 自动均衡面板只经动作打开，本用例不点它；挡掉其 UI 依赖（reanimated Input 等）
+jest.mock('./AutoEqPanel', () => ({ showAutoEqPanel: jest.fn() }));
 jest.mock('@/widgets/hooks/useEqPresetOptions', () => ({
     useEqPresetOptions: () => mockOptions,
 }));

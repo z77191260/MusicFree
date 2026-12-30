@@ -14,10 +14,12 @@ const mockFx = {
 const mockSelected: { id: string | null } = { id: null };
 const mockShowEqPresetPanel = jest.fn();
 
+jest.mock('@/components/ui/Chip', () => ({ Chip: 'Chip' }));
 jest.mock('@/core/audioEffect', () => ({
     get audioEffect() {
         return mockFx;
     },
+    useEqParametric: () => null,
     useEqPresetId: () => mockSelected.id,
     useEqPresets: () => [
         { id: 'pack/hp', kind: 'eq', builtin: false, name: 'HP' },
@@ -40,6 +42,7 @@ jest.mock('./EqBindingCard', () => ({ EqBindingCard: 'EqBindingCard' }));
 jest.mock('./EqCurve', () => ({ EqCurve: 'EqCurve' }));
 jest.mock('./EqLockedCard', () => ({ EqLockedCard: 'EqLockedCard' }));
 jest.mock('./EqPresetStrip', () => ({ EqPresetStrip: 'EqPresetStrip' }));
+jest.mock('./ParamEqPanel', () => ({ ParamEqPanel: 'ParamEqPanel' }));
 
 let renderer!: ReactTestRenderer;
 

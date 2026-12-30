@@ -14,10 +14,20 @@ import {
     oneOf,
     stringMatching,
 } from '@/utils/guards';
+import {
+    DEFAULT_HEADSET_KEY_CONFIG,
+    isHeadsetKeyConfig,
+} from '@/utils/headsetKeys';
 import { isQualityKey } from '@/utils/media';
+import {
+    isSmartListRule,
+    SMART_LIST_RULES_MAX,
+} from '@/utils/smartListRules';
 
 import type { Locale } from '@/i18n';
 import type { FloatingLyricMode, HomeTemplate, QualityKey } from '@/types';
+import type { HeadsetKeyConfig } from '@/utils/headsetKeys';
+import type { SmartListRule } from '@/utils/smartListRules';
 
 export interface ConfigSchema {
     /** 界面语言；未设 = 跟随 i18n 默认（zh-CN） */
@@ -86,6 +96,10 @@ export interface ConfigSchema {
     'playback.carOpenPlayer': boolean;
     /** 跳过歌曲中的长静音段（Android，Media3 静音跳过） */
     'playback.skipSilence': boolean;
+    /** 蓝牙设备连上时自动恢复播放（连接前在播 / 刚因断开暂停；Android） */
+    'playback.autoResumeBluetooth': boolean;
+    /** 有线耳机 / USB 设备连上时自动恢复播放（同上；Android） */
+    'playback.autoResumeWired': boolean;
 
     // —— 下载 ——
     /** 下载：最大并发下载数（1–5） */
@@ -150,6 +164,10 @@ export interface ConfigSchema {
     // —— 车机与蓝牙（Android）——
     /** 把当前句写进媒体会话元数据，供车机 / 蓝牙设备显示（锁屏与通知标题随之变为歌词） */
     'sessionLyric.enabled': boolean;
+    /** 是否响应耳机 / 蓝牙媒体按键（关 = 吞掉媒体键，不播放 / 暂停 / 切歌） */
+    'headset.respondToMediaKeys': boolean;
+    /** 耳机按键动作映射：单击 / 双击 / 三击 / 长按；'default' = 沿用系统默认 */
+    'headset.keyActions': HeadsetKeyConfig;
 
     // —— 音效 / 均衡器（Android 系统 EQ；原生不持久，启动后由 core/audioEffect 重放）——
     /** 均衡器开关；关 = 旁路（增益保留） */
@@ -168,6 +186,8 @@ export interface ConfigSchema {
         gains: number[];
         presetId?: string;
         customGains?: number[];
+        /** 参数均衡：存在且非空即启用参数模式（图形增益保留在 gains 里，供切回时恢复） */
+        parametric?: ParametricBandConfig[];
     };
     /** 音效：选中的音效（缺省 = 无）、各预设的旋钮值（presetId → knobId → 0..1） */
     'audioEffect.effect': {
@@ -179,6 +199,7 @@ export interface ConfigSchema {
         gains: number[];
         presetId?: string;
         customGains?: number[];
+        parametric?: ParametricBandConfig[];
     };
     /** 按输出设备 / 歌曲绑定的均衡（形状见 core/audioEffect 的 EqBinding）；不进备份 */
     'audioEffect.bindings': unknown[];
@@ -195,6 +216,16 @@ export interface ConfigSchema {
     'sleepTimer.waitForCurrentEnd': boolean;
     /** 上次自定义时长（分钟，1–720）；自定义输入的预填值 */
     'sleepTimer.lastCustomMinutes': number;
+
+    // —— 自动分类 / 智能歌单 ——
+    /** 低评分分类的星级上限（1–4；评分 ≤ 该值归入「低评分」） */
+    'smartLists.lowRatingThreshold': number;
+    /** 长曲目分类的时长下限（秒，60–7200） */
+    'smartLists.longTrackSeconds': number;
+    /** 每个自动分类最多展示的曲目数（10–500） */
+    'smartLists.maxItems': number;
+    /** 自定义规则智能歌单（顺序即展示顺序；上限 SMART_LIST_RULES_MAX 条） */
+    'smartLists.custom': SmartListRule[];
 
     // —— 投放（设备绑定，不进备份）——
     /** 上次稳定投放过的设备与它可用的推流格式；面板只据此标「上次使用」，不自动连接 */
@@ -265,6 +296,8 @@ export const configDefaults: Partial<ConfigSchema> = {
     'playback.autoPauseOnDisconnect': true,
     'playback.carOpenPlayer': false,
     'playback.skipSilence': false,
+    'playback.autoResumeBluetooth': false,
+    'playback.autoResumeWired': false,
     'basic.maxHistoryLen': 50,
     /** 歌单默认按加入时间倒序：第一首=最近加入、封面随之 */
     'playlist.defaultMusicSortMode': 'addedAtDesc',
@@ -298,12 +331,17 @@ export const configDefaults: Partial<ConfigSchema> = {
     'floatingLyric.statusBar.positionX': 0.5,
     'floatingLyric.statusBar.textShadow': true,
     'sessionLyric.enabled': false,
-    // audioEffect.eqEnabled 默认关；eqGains/eqPreset 不列默认 → 读回 undefined，setup 按设备段数拉平并落库
+    'headset.respondToMediaKeys': true,
+    'headset.keyActions': DEFAULT_HEADSET_KEY_CONFIG,
+    // audioEffect.eqEnabled 默认关； eqGains/eqPreset 不列默认 → 读回 undefined，setup 按设备段数拉平并落库
     'audioEffect.eqEnabled': false,
     // audioEffect.eq / effect / boost / packs 不列默认：读回 undefined 时由 core/audioEffect 回落平直 / 无 / 0 / 重建
     // 睡眠场景里几分钟误差无代价、被切醒有，故默认不中断歌曲
     // lastCustomMinutes 不列默认 → 未用过自定义时读回 undefined，面板不显示「上次」
     'sleepTimer.waitForCurrentEnd': true,
+    'smartLists.lowRatingThreshold': 2,
+    'smartLists.longTrackSeconds': 600,
+    'smartLists.maxItems': 100,
     'cast.lastDevice': null,
 };
 
@@ -331,17 +369,40 @@ function isGraphicGains(value: unknown): value is number[] {
     );
 }
 
-/** audioEffect.eq / defaultEq 的落库形态：10 段曲线 + 可选预设 id 与自定义快照 */
+/** 参数均衡的一段（落库形态；值域由 core/audioEffect 读回时再夹紧） */
+interface ParametricBandConfig {
+    filter: string;
+    freq: number;
+    q: number;
+    gain: number;
+}
+
+function isParametricBand(value: unknown): value is ParametricBandConfig {
+    return (
+        isRecord(value) &&
+        isNonEmptyString(value.filter) &&
+        isFiniteNumber(value.freq) &&
+        isFiniteNumber(value.q) &&
+        isFiniteNumber(value.gain)
+    );
+}
+
+/** audioEffect.eq / defaultEq 的落库形态：10 段曲线 + 可选预设 id、自定义快照与参数均衡段 */
 function isEqStateLike(value: unknown): value is {
     gains: number[];
     presetId?: string;
     customGains?: number[];
+    parametric?: ParametricBandConfig[];
 } {
     return (
         isRecord(value) &&
         isGraphicGains(value.gains) &&
         (value.presetId === undefined || isNonEmptyString(value.presetId)) &&
-        (value.customGains === undefined || isGraphicGains(value.customGains))
+        (value.customGains === undefined || isGraphicGains(value.customGains)) &&
+        (value.parametric === undefined ||
+            (Array.isArray(value.parametric) &&
+                value.parametric.length <= 20 &&
+                value.parametric.every(isParametricBand)))
     );
 }
 
@@ -387,6 +448,8 @@ export const configRules = {
     'playback.autoPauseOnDisconnect': isBoolean,
     'playback.carOpenPlayer': isBoolean,
     'playback.skipSilence': isBoolean,
+    'playback.autoResumeBluetooth': isBoolean,
+    'playback.autoResumeWired': isBoolean,
     // legacy 选项最大 500，此处放宽上限、只挡会撑爆内存的量级
     'basic.maxHistoryLen': integerInRange(1, 1000),
     'playlist.defaultMusicSortMode': oneOf(
@@ -433,6 +496,10 @@ export const configRules = {
     'floatingLyric.statusBar.positionX': isUnitInterval,
     'floatingLyric.statusBar.textShadow': isBoolean,
     'sessionLyric.enabled': isBoolean,
+    'headset.respondToMediaKeys': isBoolean,
+    'headset.keyActions': (
+        value: unknown,
+    ): value is HeadsetKeyConfig => isHeadsetKeyConfig(value),
     'audioEffect.eqEnabled': isBoolean,
     'audioEffect.eqGains': (
         value: unknown,
@@ -470,6 +537,15 @@ export const configRules = {
     ): value is ConfigSchema['audioEffect.packs'] => Array.isArray(value),
     'sleepTimer.waitForCurrentEnd': isBoolean,
     'sleepTimer.lastCustomMinutes': integerInRange(1, 720),
+    'smartLists.lowRatingThreshold': integerInRange(1, 4),
+    'smartLists.longTrackSeconds': integerInRange(60, 7200),
+    'smartLists.maxItems': integerInRange(10, 500),
+    'smartLists.custom': (
+        value: unknown,
+    ): value is ConfigSchema['smartLists.custom'] =>
+        Array.isArray(value) &&
+        value.length <= SMART_LIST_RULES_MAX &&
+        value.every(isSmartListRule),
     'cast.lastDevice': isCastLastDevice,
     // 凭据只求「是字符串」：URL 形态由连接时的真实请求判定，用户名密码本就无从校验
     'webdav.url': isNonEmptyString,

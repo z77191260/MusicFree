@@ -693,6 +693,8 @@ describe('全盘扫描的存储卷根', () => {
                     albumArtist: '',
                     folderPath: '/',
                     tagCharset: 'GBK',
+                    // 与当前标签元数据版本一致：只改码表 / 版本时旧库应放弃增量（见上一条）
+                    tagsVersion: 2,
                 },
             },
         } as unknown as LocalLibrary;

@@ -6,8 +6,15 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { audioEffect, useEqPresetId, useEqPresets } from '@/core/audioEffect';
+import { Chip } from '@/components/ui/Chip';
+import {
+    audioEffect,
+    useEqParametric,
+    useEqPresetId,
+    useEqPresets,
+} from '@/core/audioEffect';
 import { borderWidth, layout, space, useColors } from '@/design';
+import { useT } from '@/i18n';
 import { VolumeBoostRow } from '@/widgets/audioEffect/VolumeBoostRow';
 import { showEqPresetPanel } from '@/widgets/overlays/EqPresetPanel';
 
@@ -16,6 +23,7 @@ import { EqBindingCard } from './EqBindingCard';
 import { EqCurve } from './EqCurve';
 import { EqLockedCard } from './EqLockedCard';
 import { EqPresetStrip } from './EqPresetStrip';
+import { ParamEqPanel } from './ParamEqPanel';
 
 function selectEq(presetId: string | null): void {
     if (presetId === null) {
@@ -26,9 +34,12 @@ function selectEq(presetId: string | null): void {
 }
 
 function EqualizerSection() {
+    const t = useT();
     const colors = useColors();
     const presets = useEqPresets();
     const presetId = useEqPresetId();
+    const parametric = useEqParametric();
+    const paramMode = parametric !== null;
     const [activeBand, setActiveBand] = useState<number | null>(null);
 
     const selected = presets.find(p => p.id === presetId);
@@ -47,14 +58,50 @@ function EqualizerSection() {
 
     return (
         <View style={styles.root}>
-            <EqPresetStrip
-                onSelect={selectEq}
-                onOpenAll={() => showEqPresetPanel({ mixerOnScreen: true })}
-            />
+            {paramMode ? null : (
+                <EqPresetStrip
+                    onSelect={selectEq}
+                    onOpenAll={() => showEqPresetPanel({ mixerOnScreen: true })}
+                />
+            )}
             <View style={styles.body}>
+                <View
+                    style={styles.modeRow}
+                    accessibilityRole="tablist"
+                    accessibilityLabel={t(
+                        'audioEffect.equalizer.parametricEq.modeA11y',
+                    )}
+                >
+                    <Chip
+                        label={t(
+                            'audioEffect.equalizer.parametricEq.modeGraphic',
+                        )}
+                        selected={!paramMode}
+                        accessibilityRole="tab"
+                        onPress={() => {
+                            if (paramMode) {
+                                audioEffect.disableParametricEq();
+                            }
+                        }}
+                    />
+                    <Chip
+                        label={t(
+                            'audioEffect.equalizer.parametricEq.modeParametric',
+                        )}
+                        selected={paramMode}
+                        accessibilityRole="tab"
+                        onPress={() => {
+                            if (!paramMode) {
+                                audioEffect.enableParametricEq();
+                            }
+                        }}
+                    />
+                </View>
                 <EqBindingCard />
                 <EqCurve activeBand={activeBand} />
-                {locked ? (
+                {paramMode ? (
+                    <ParamEqPanel />
+                ) : locked ? (
                     <EqLockedCard
                         packName={selected.packName ?? ''}
                         onSwitchToCustom={() => selectEq(null)}
@@ -87,6 +134,10 @@ const styles = StyleSheet.create({
         paddingTop: space.sm,
         paddingBottom: space.md,
         gap: space.md,
+    },
+    modeRow: {
+        flexDirection: 'row',
+        gap: space.sm,
     },
     boost: {
         borderTopWidth: borderWidth.hairline,

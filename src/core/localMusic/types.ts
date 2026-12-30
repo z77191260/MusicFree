@@ -17,6 +17,9 @@ export const LOCAL_SORT_KEY = 'sort';
 /** library 结构版本（变更时 +1 并迁移/重扫） */
 export const LOCAL_LIBRARY_SCHEMA_VERSION = 1;
 
+/** 当前扫描写出的标签元数据版本（2 起含 genre / composer / year） */
+export const TAG_METADATA_VERSION = 2;
+
 /** 每个本地文件的旁路元数据（增量指纹 + 首次发现时间 + 封面 + 派生集合所需字段） */
 export interface LocalFileMeta {
     /** 增量指纹之一：修改时间毫秒 */
@@ -33,6 +36,14 @@ export interface LocalFileMeta {
     albumArtist: string;
     /** 所属目录 canonical 路径——派生「文件夹」集合 */
     folderPath: string;
+    /** 流派（原生多值以「; 」连接）——派生「流派」集合 */
+    genre?: string;
+    /** 作曲者（原生多值以「; 」连接）——派生「作曲者」集合 */
+    composer?: string;
+    /** 发行年份（0 / 缺省 = 未知）——派生「年份」集合 */
+    year?: number;
+    /** 标签旁路元数据版本：缺失 / 较旧的条目下次扫描重读（补流派 / 年份 / 作曲者） */
+    tagsVersion?: number;
     /**
      * 读这条时所用的旧标签修复码表（见 lib/legacyTagCharset）；缺失＝升级前入的库
      *
@@ -63,17 +74,37 @@ export interface LocalLibrary {
     files: Record<string, LocalFileMeta>;
 }
 
-/** 库浏览视图（顶部 Tab）：all=曲目列表；其余=集合概览 */
-export type LocalMusicView = 'all' | 'folders' | 'albums' | 'artists';
+/** 库浏览视图（顶部 Tab）：all=曲目列表；categories=流派/年份/作曲/专辑艺术家合集；其余=集合概览 */
+export type LocalMusicView =
+    | 'all'
+    | 'folders'
+    | 'albums'
+    | 'artists'
+    | 'categories';
 /** 集合概览视图（不含 all——all 是曲目列表不是集合） */
-export type LocalCollectionView = 'folders' | 'albums' | 'artists';
+export type LocalCollectionView =
+    | 'folders'
+    | 'albums'
+    | 'artists'
+    | 'genres'
+    | 'years'
+    | 'composers'
+    | 'albumArtists';
 
 /** 曲目排序字段（全局一份，作用于曲目列表：all 视图 + 各集合详情） */
-export type LocalSortBy = 'title' | 'artist' | 'addedAt' | 'duration';
+export type LocalSortBy =
+    | 'title'
+    | 'artist'
+    | 'album'
+    | 'year'
+    | 'addedAt'
+    | 'duration';
 /** 排序字段全集（运行时校验用） */
 export const SORT_BYS: readonly LocalSortBy[] = [
     'title',
     'artist',
+    'album',
+    'year',
     'addedAt',
     'duration',
 ];
@@ -118,6 +149,38 @@ export type LocalCollection =
           albumCount: number;
           count: number;
           coverRef?: Readonly<MediaRef>;
+      }
+    | {
+          kind: 'genre';
+          /** 流派名（空串 = 未知流派） */
+          genre: string;
+          count: number;
+          coverRef?: Readonly<MediaRef>;
+      }
+    | {
+          kind: 'year';
+          /** 年份（0 = 未知） */
+          year: number;
+          /** 稳定 key（年份十进制字符串；未知为空串） */
+          key: string;
+          count: number;
+          coverRef?: Readonly<MediaRef>;
+      }
+    | {
+          kind: 'composer';
+          /** 作曲者名（空串 = 未知） */
+          composer: string;
+          count: number;
+          coverRef?: Readonly<MediaRef>;
+      }
+    | {
+          kind: 'albumArtist';
+          /** 专辑艺术家（空串 = 未知） */
+          albumArtist: string;
+          /** 该专辑艺术家的专辑数 */
+          albumCount: number;
+          count: number;
+          coverRef?: Readonly<MediaRef>;
       };
 
 /** 视图 → 该视图的集合项类型；让 useLocalCollections(view) 精确返回、免 UI 层按 view 断言 kind */
@@ -125,6 +188,10 @@ export interface LocalCollectionByView {
     folders: Extract<LocalCollection, { kind: 'folder' }>;
     albums: Extract<LocalCollection, { kind: 'album' }>;
     artists: Extract<LocalCollection, { kind: 'artist' }>;
+    genres: Extract<LocalCollection, { kind: 'genre' }>;
+    years: Extract<LocalCollection, { kind: 'year' }>;
+    composers: Extract<LocalCollection, { kind: 'composer' }>;
+    albumArtists: Extract<LocalCollection, { kind: 'albumArtist' }>;
 }
 
 /** 扫描范围 + 过滤（持久化到 LOCAL_SCAN_SETTINGS_KEY） */

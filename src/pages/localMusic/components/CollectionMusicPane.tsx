@@ -37,6 +37,10 @@ const FALLBACK_ICON: Record<LocalCollectionView, IconName> = {
     folders: 'folder-open',
     albums: 'disc-3',
     artists: 'user-round',
+    genres: 'tags',
+    years: 'clock',
+    composers: 'pencil',
+    albumArtists: 'id-card',
 };
 
 export function CollectionMusicPane({

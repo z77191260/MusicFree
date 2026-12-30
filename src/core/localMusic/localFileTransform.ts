@@ -7,6 +7,8 @@ import CryptoJS from 'crypto-js';
 import { parseEmbeddedIdentity } from '@/utils/embeddedIdentity';
 import { LOCAL_MEDIA_PLATFORM, localPathToUri } from '@/utils/media';
 
+import { TAG_METADATA_VERSION } from './types';
+
 import type { LocalFileMeta } from './types';
 import type { AudioTagSnapshot } from '@/infra/audioTags';
 import type { ScannedAudioFile } from '@/native/mediaScanner';
@@ -103,7 +105,7 @@ export function toFileMeta(
     discoveredAt: number,
     tagCharset: string,
 ): LocalFileMeta {
-    return {
+    const meta: LocalFileMeta = {
         mtimeMs: f.mtimeMs,
         sizeBytes: f.sizeBytes,
         addedAt: prevAddedAt ?? discoveredAt,
@@ -112,7 +114,18 @@ export function toFileMeta(
         folderPath: f.folderPath,
         // 打戳「这条是按哪张码表读的」；只有真读过标签的文件才会走到这里
         tagCharset,
+        tagsVersion: TAG_METADATA_VERSION,
     };
+    if (f.genre) {
+        meta.genre = f.genre;
+    }
+    if (f.composer) {
+        meta.composer = f.composer;
+    }
+    if (typeof f.year === 'number' && Number.isFinite(f.year) && f.year > 0) {
+        meta.year = f.year;
+    }
+    return meta;
 }
 
 /**
@@ -143,7 +156,9 @@ export function serializeKnownFingerprints(
             duration > 0 &&
             duration < minDurationSec;
         map[path] =
-            meta.tagCharset === tagCharset && !tooShort
+            meta.tagCharset === tagCharset &&
+            meta.tagsVersion === TAG_METADATA_VERSION &&
+            !tooShort
                 ? `${meta.mtimeMs}:${meta.sizeBytes}`
                 : '';
     }

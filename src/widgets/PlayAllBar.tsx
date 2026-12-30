@@ -30,6 +30,9 @@ interface PlayAllBarProps {
     onPlayAll?(): void;
     /** 排序置灰（degraded 只读时） */
     sortDisabled?: boolean;
+    /** 有 → 渲染紧凑/标准视图切换；compact 为当前状态 */
+    compact?: boolean;
+    onToggleView?(): void;
 }
 
 /** 全部播放操作条：▶ 全部播放 · N 首（主、内部 player.playAll）+ 排序 / 批量管理（纯图标，按 prop 有无渲染）；跨页共享 */
@@ -39,6 +42,8 @@ export function PlayAllBar({
     onMultiSelect,
     sortDisabled,
     onPlayAll,
+    compact = false,
+    onToggleView,
 }: PlayAllBarProps) {
     const t = useT();
     const colors = useColors();
@@ -89,6 +94,17 @@ export function PlayAllBar({
                     accessibilityLabel={t('playAllBar.a11y.sort')}
                     onPress={onSort}
                     disabled={sortDisabled}
+                />
+            ) : null}
+            {onToggleView ? (
+                <IconButton
+                    icon={compact ? 'layout-grid' : 'list-music'}
+                    accessibilityLabel={t(
+                        compact
+                            ? 'localMusic.allView.normal'
+                            : 'localMusic.allView.compact',
+                    )}
+                    onPress={onToggleView}
                 />
             ) : null}
             {onMultiSelect ? (

@@ -9,6 +9,7 @@ import { cast } from '@/core/cast';
 import { dailyRecommend } from '@/core/dailyRecommend';
 import { download, downloadFileNameOf } from '@/core/download';
 import { floatingLyric } from '@/core/floatingLyric';
+import { headsetAutomation } from '@/core/headset';
 import { history } from '@/core/history';
 import { localMusic, migrateLegacyDownloads } from '@/core/localMusic';
 import { lyric } from '@/core/lyric';
@@ -246,6 +247,7 @@ export async function bootstrap(): Promise<void> {
     // 首份快照即是恢复后的队列。投放只镜像原生状态，不依赖播放器。均 Android-only，内部按平台守卫；互不牵连
     for (const start of [
         () => sessionLyric.setup(),
+        () => headsetAutomation.setup(),
         () => mediaLibrary.setup(),
         () => {
             cast.setup();
