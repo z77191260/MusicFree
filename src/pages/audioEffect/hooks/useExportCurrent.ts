@@ -7,7 +7,7 @@ import {
     useCurrentEffectId,
     useEffectPresets,
     useEqPresetId,
-    useEqPresets,
+    useEqPresetSummary,
 } from '@/core/audioEffect';
 import { useT } from '@/i18n';
 import { usePresetLabel } from '@/widgets/hooks/usePresetLabel';
@@ -21,13 +21,12 @@ function useExportCurrent(tab: AudioEffectTab): AppBarIconAction | undefined {
     const presetLabel = usePresetLabel();
     const share = useShareExport();
     const eqPresetId = useEqPresetId();
-    const eqPresets = useEqPresets();
+    const selected = useEqPresetSummary(eqPresetId);
     // 只订阅选中的 id 与列表：拖旋钮时顶栏不重渲染
     const effectId = useCurrentEffectId();
     const effectPresets = useEffectPresets();
 
     if (tab === 'equalizer') {
-        const selected = eqPresets.find(p => p.id === eqPresetId);
         const name = selected
             ? presetLabel(selected)
             : t('audioEffect.equalizer.customExportName');

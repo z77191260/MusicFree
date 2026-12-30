@@ -44,11 +44,26 @@ jest.mock('@/core/audioEffect', () => ({
         ),
     useAutoEqLibrary: () => mockLibrary,
     useEqPresetId: () => mockState.presetId,
+    useEqPresetSummary: (id: string | null) => {
+        if (!id) {
+            return null;
+        }
+        const curve = mockLibrary.find(p => `builtin/autoeq-${p.id}` === id);
+        if (curve) {
+            return { id, kind: 'eq', builtin: true, name: curve.name };
+        }
+        const local = mockLocalOptions.find(o => o.presetId === id);
+        return local
+            ? { id, kind: 'eq', builtin: true, name: local.label }
+            : null;
+    },
     useOutputDevice: () => ({ name: 'Sony WH-1000XM5' }),
 }));
 jest.mock('@/design', () => ({
     borderWidth: { hairline: 1 },
+    fontSize: { sm: 13 },
     layout: { screenGutter: 16 },
+    lineHeightMultiplier: { normal: 1.4 },
     opacity: { pressed: 0.7 },
     radius: { lg: 12 },
     space: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, '3xl': 40 },
@@ -68,6 +83,9 @@ jest.mock('@/widgets/autoEqPackTransfer', () => ({
 }));
 jest.mock('@/widgets/hooks/useEqPresetOptions', () => ({
     useEqPresetOptions: () => mockLocalOptions,
+}));
+jest.mock('@/widgets/hooks/usePresetLabel', () => ({
+    usePresetLabel: () => (preset: { name: string }) => preset.name,
 }));
 
 const Panel = showEqPresetPanel as unknown as React.ComponentType<{
@@ -142,8 +160,20 @@ it('默认展示为当前设备推荐与全部 AutoEq 曲线，点块即应用�
 it('当前选中曲线显示勾选态', () => {
     mockState.presetId = 'builtin/autoeq-sony-wh1000xm5';
     render();
+    // 曲线库里的曲线保持全量浏览（由列表滚动到所在行），不填搜索词
+    expect(searchInput().props.value).toBe('');
     const selected = renderer.root.findAll(
         node => node.props.accessibilityLabel === 'WH-1000XM5' && node.props.accessibilityRole === 'radio',
+    )[0]!;
+    expect(selected.props.accessibilityState).toEqual({ checked: true });
+});
+
+it('当前是内置风格预设时，打开即用预设名搜索定位到它并高亮', () => {
+    mockState.presetId = 'builtin/pop';
+    render();
+    expect(searchInput().props.value).toBe('pop');
+    const selected = renderer.root.findAll(
+        node => node.props.accessibilityLabel === 'pop' && node.props.accessibilityRole === 'radio',
     )[0]!;
     expect(selected.props.accessibilityState).toEqual({ checked: true });
 });

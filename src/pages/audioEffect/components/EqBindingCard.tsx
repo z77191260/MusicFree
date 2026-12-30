@@ -21,27 +21,23 @@ import {
 import { useCurrentMusic } from '@/core/player';
 import { borderWidth, space, useColors } from '@/design';
 import { useT } from '@/i18n';
+import {
+    OUTPUT_KIND_KEYS,
+    useEqBindingLabel,
+} from '@/widgets/hooks/useEqBindingLabel';
 
-import type { BindingScope, EqBinding, OutputKind } from '@/core/audioEffect';
-import type { PlainKey } from '@/i18n';
-
-const OUTPUT_KEYS: Record<OutputKind, PlainKey> = {
-    speaker: 'audioEffect.equalizer.binding.outputSpeaker',
-    wired: 'audioEffect.equalizer.binding.outputWired',
-    bluetooth: 'audioEffect.equalizer.binding.outputBluetooth',
-    usb: 'audioEffect.equalizer.binding.outputUsb',
-    other: 'audioEffect.equalizer.binding.outputOther',
-};
+import type { BindingScope } from '@/core/audioEffect';
 
 function EqBindingCard() {
     const t = useT();
     const colors = useColors();
+    const bindingLabel = useEqBindingLabel();
     const device = useOutputDevice();
     const bindings = useEqBindings();
     const activeKey = useActiveEqBindingKey();
     const current = useCurrentMusic();
 
-    const kindKey = OUTPUT_KEYS[device.kind];
+    const kindKey = OUTPUT_KIND_KEYS[device.kind];
     const kindText = t(kindKey);
     const deviceLabel =
         device.kind === 'speaker' || !device.name
@@ -60,20 +56,6 @@ function EqBindingCard() {
     const trackScopeKey = track ? scopeKey({ type: 'track', track }) : undefined;
 
     const active = bindings.find(b => scopeKey(b.scope) === activeKey);
-
-    const labelOf = (binding: EqBinding): string => {
-        if (binding.label) {
-            return binding.label;
-        }
-        switch (binding.scope.type) {
-            case 'device':
-                return binding.scope.device;
-            case 'track':
-                return binding.scope.track.replace(/\|/g, ' — ');
-            case 'output':
-                return t(OUTPUT_KEYS[binding.scope.output]);
-        }
-    };
 
     const saveDevice = () => {
         if (deviceName) {
@@ -118,7 +100,7 @@ function EqBindingCard() {
             {active ? (
                 <Text size="xs" color="primary" numberOfLines={1}>
                     {t('audioEffect.equalizer.binding.applied', {
-                        label: labelOf(active),
+                        label: bindingLabel(active),
                     })}
                 </Text>
             ) : (
@@ -174,7 +156,7 @@ function EqBindingCard() {
                             return (
                                 <Chip
                                     key={key}
-                                    label={labelOf(binding)}
+                                    label={bindingLabel(binding)}
                                     selected={key === activeKey}
                                     onRemove={() =>
                                         audioEffect.removeBinding(key)

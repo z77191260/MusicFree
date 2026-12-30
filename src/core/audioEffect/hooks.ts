@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 import { currentEffectOf } from './catalog';
 import { curveDb } from './curve';
 import { eqSlotNodes, isEffectActive, knobValueOf } from './spec/compose';
+import { isBuiltinPresetId } from './spec/presets';
 import {
     activeBindingKeyAtom,
     availableAtom,
@@ -85,6 +86,33 @@ const ZERO_ATOM = atom(0);
 /** 第 index 段（0..9）的增益（dB）：只在这一段变了时重渲染；越界按 0 */
 function useEqBandGain(index: number): number {
     return useAtomValue(eqBandGainAtoms[index] ?? ZERO_ATOM);
+}
+
+/**
+ * 任一均衡预设的摘要：内置 / 音效包里的直接取目录；AutoEq 大库 3900+ 条不在 catalog.eqPresets 里，按需解析
+ * 未选或查不到（如包已删）→ null
+ */
+function useEqPresetSummary(presetId: string | null): PresetSummary | null {
+    const catalog = useAtomValue(catalogAtom);
+    return useMemo(() => {
+        if (!presetId) {
+            return null;
+        }
+        const summary = catalog.summaries.get(presetId);
+        if (summary) {
+            return summary;
+        }
+        const preset = catalog.presets.get(presetId);
+        if (!preset || preset.kind !== 'eq') {
+            return null;
+        }
+        return {
+            id: preset.id,
+            kind: 'eq',
+            builtin: isBuiltinPresetId(preset.id),
+            name: preset.name,
+        };
+    }, [catalog, presetId]);
 }
 
 /** 可选的均衡预设（内置在前，音效包在后） */
@@ -256,6 +284,7 @@ export {
     useEqPresetCurve,
     useEqPresetId,
     useEqPresets,
+    useEqPresetSummary,
     useInstalledPacks,
     useKnobValue,
     useOutputDevice,

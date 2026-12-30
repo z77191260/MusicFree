@@ -11,7 +11,7 @@ import {
     useEffectPresets,
     useEngineStatus,
     useEqPresetId,
-    useEqPresets,
+    useEqPresetSummary,
     useVolumeBoost,
 } from '@/core/audioEffect';
 import { useT } from '@/i18n';
@@ -25,7 +25,7 @@ export function useAudioEffectSummary(): string | undefined {
     const status = useEngineStatus();
     const active = useAudioEffectActive();
     const eqPresetId = useEqPresetId();
-    const eqPresets = useEqPresets();
+    const eqPreset = useEqPresetSummary(eqPresetId);
     // 只订阅选中的 id 与列表：拖旋钮时入口行不重渲染
     const effectId = useCurrentEffectId();
     const effectPresets = useEffectPresets();
@@ -36,7 +36,6 @@ export function useAudioEffectSummary(): string | undefined {
     if (!active) {
         return t('media.audioEffect.off');
     }
-    const eqPreset = eqPresets.find(p => p.id === eqPresetId);
     const eqLabel = eqPreset
         ? presetLabel(eqPreset)
         : t('media.audioEffect.custom');

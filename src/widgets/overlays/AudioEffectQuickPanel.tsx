@@ -14,10 +14,13 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import {
+    scopeKey,
+    useActiveEqBindingKey,
     useCurrentEffectId,
     useEffectPresets,
+    useEqBindings,
     useEqPresetId,
-    useEqPresets,
+    useEqPresetSummary,
 } from '@/core/audioEffect';
 import { borderWidth, layout, space, useColors } from '@/design';
 import { useT } from '@/i18n';
@@ -26,6 +29,7 @@ import { effectIconOf } from '@/widgets/audioEffect/effectIcon';
 import { EqMiniCurve } from '@/widgets/audioEffect/EqMiniCurve';
 import { VolumeBoostRow } from '@/widgets/audioEffect/VolumeBoostRow';
 import { CastLatencyNotice } from '@/widgets/cast/CastLatencyNotice';
+import { useEqBindingLabel } from '@/widgets/hooks/useEqBindingLabel';
 import { usePresetLabel } from '@/widgets/hooks/usePresetLabel';
 import { showEffectPickerPanel } from '@/widgets/overlays/EffectPickerPanel';
 import { showEqPresetPanel } from '@/widgets/overlays/EqPresetPanel';
@@ -107,15 +111,24 @@ function AudioEffectQuickPanelView({ close }: OverlayProps<void, void>) {
     const t = useT();
     const colors = useColors();
     const presetLabel = usePresetLabel();
+    const bindingLabel = useEqBindingLabel();
     const eqPresetId = useEqPresetId();
-    const eqPresets = useEqPresets();
+    // 当前均衡预设：含 AutoEq 大库曲线（不在 catalog.eqPresets 里，需要按 id 解析）
+    const eqSummary = useEqPresetSummary(eqPresetId);
+    const activeBindingKey = useActiveEqBindingKey();
+    const bindings = useEqBindings();
+    const activeBinding = activeBindingKey
+        ? bindings.find(binding => scopeKey(binding.scope) === activeBindingKey)
+        : undefined;
     // 只订阅选中的 id 与列表：拖旋钮时面板不重渲染
     const effectId = useCurrentEffectId();
     const effectPresets = useEffectPresets();
 
-    const eqPreset = eqPresets.find(p => p.id === eqPresetId);
-    const eqName = eqPreset
-        ? presetLabel(eqPreset)
+    // 用的是哪个均衡：先显示具体曲线名；曲线已不可考（纯自定义）时退回正在生效的设备 / 歌曲预设名
+    const eqName = eqSummary
+        ? presetLabel(eqSummary)
+        : activeBinding
+        ? bindingLabel(activeBinding)
         : t('media.audioEffect.custom');
     const effect = effectPresets.find(p => p.id === effectId);
     const effectName = effect
