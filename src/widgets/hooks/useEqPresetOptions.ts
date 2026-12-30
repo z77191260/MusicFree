@@ -2,7 +2,11 @@
  * 均衡预设的可选项（预设条与全部预设网格共用，两处顺序必须一致）
  * 顺序：原声、其余内置预设、音效包里的均衡预设、自定义（最后）；包内预设只写预设名，不带包名
  */
-import { FLAT_EQ_PRESET_ID, useEqPresets } from '@/core/audioEffect';
+import {
+    AUTOEQ_CURVE_PACK_ID,
+    FLAT_EQ_PRESET_ID,
+    useEqPresets,
+} from '@/core/audioEffect';
 import { useT } from '@/i18n';
 
 import { usePresetLabel } from './usePresetLabel';
@@ -22,9 +26,12 @@ function useEqPresetOptions(includeAutoEq = true): readonly EqPresetOption[] {
     const presets = useEqPresets();
     // 十来项，每次渲染现算即可；目录里内置在前、音效包在后，只需把原声提到最前
     const flat = presets.filter(p => p.id === FLAT_EQ_PRESET_ID);
+    // 官方 AutoEq 曲线包里的预设有几千条，跟内置曲线库一一重复：不进预设条 / 全部预设，
+    // 曲线统一由「均衡预设」面板的曲线库 / 搜索选（避免几千个重复 chip 卡死界面）
     const rest = presets.filter(
         p =>
             p.id !== FLAT_EQ_PRESET_ID &&
+            p.packId !== AUTOEQ_CURVE_PACK_ID &&
             (includeAutoEq || !p.id.startsWith(AUTOEQ_BUILTIN_PREFIX)),
     );
     return [

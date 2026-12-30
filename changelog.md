@@ -23,6 +23,7 @@
 - 支持在音效设置里调高音量（仅 Android）（#780）
 - 支持调整桌面小部件的背景不透明度（#788）
 - 均衡预设面板支持导入 / 导出 AutoEq 曲线包，可把内置的 3915 条耳机曲线打包分享到其他设备（内置曲线保持不变）
+- 音效包导入放宽上限，支持官方 AutoEq 曲线包（.mfeffect，3915 条曲线、单个包最多 4096 个预设）；该包预设与内置曲线库一一重复，不在预设条 / 全部预设里重复列出
 
 ### 变更
 
@@ -55,6 +56,7 @@
 - You can now boost the volume in Sound Effects (Android only) (#780)
 - Adjustable background opacity for home screen widgets (#788)
 - Import / export AutoEq curve packs in the EQ presets panel to share the built-in 3,915 headphone curves with other devices (built-in curves stay unchanged)
+- Effect-pack import now accepts the official AutoEq curve pack (.mfeffect, 3,915 curves, up to 4,096 presets per pack); its presets mirror the built-in curve library and are not duplicated in the preset strip / all-presets list
 
 ### Changed
 

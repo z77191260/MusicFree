@@ -11,10 +11,18 @@ const mockPresets = [
     { id: 'builtin/pop', builtin: true, name: 'pop' },
     { id: 'builtin/flat', builtin: true, name: 'flat' },
     { id: 'builtin/rock', builtin: true, name: 'rock' },
-    { id: 'demo/warm', builtin: false, name: 'Warm', packName: 'Demo' },
+    { id: 'demo/warm', builtin: false, name: 'Warm', packName: 'Demo', packId: 'demo' },
+    {
+        id: 'starlisle-autoeq-curves/autoeq-sony-wh-1000xm5',
+        builtin: false,
+        name: 'Sony WH-1000XM5',
+        packName: 'StarIsle AutoEq',
+        packId: 'starlisle-autoeq-curves',
+    },
 ];
 
 jest.mock('@/core/audioEffect', () => ({
+    AUTOEQ_CURVE_PACK_ID: 'starlisle-autoeq-curves',
     FLAT_EQ_PRESET_ID: 'builtin/flat',
     useEqPresets: () => mockPresets,
 }));
@@ -34,6 +42,12 @@ function optionsOf(): readonly EqPresetOption[] {
     });
     return result;
 }
+
+it('官方 AutoEq 曲线包预设与内置曲线库重复，不进选项列表', () => {
+    expect(optionsOf().map(o => o.presetId)).not.toContain(
+        'starlisle-autoeq-curves/autoeq-sony-wh-1000xm5',
+    );
+});
 
 it('原声最前，其余内置、音效包预设随后，自定义最后', () => {
     expect(optionsOf()).toEqual([

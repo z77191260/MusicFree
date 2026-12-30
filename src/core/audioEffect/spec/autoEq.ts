@@ -316,7 +316,11 @@ function browseAutoEq(limit = 60, offset = 0): readonly AutoEqPreset[] {
     return current.sorted.slice(offset, offset + limit);
 }
 
+/** 官方 AutoEq 曲线包（.mfeffect）的包 id：包内预设与内置曲线库一一重复，预设列表里按它去重 */
+const AUTOEQ_CURVE_PACK_ID = 'starlisle-autoeq-curves';
+
 export {
+    AUTOEQ_CURVE_PACK_ID,
     AUTOEQ_LIBRARY,
     autoEqLibrary,
     browseAutoEq,

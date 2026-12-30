@@ -8,7 +8,11 @@ import { builtinPeakGainDb, parseBuiltinList } from './spec/builtins';
 import { sanitizeChain } from './spec/chain';
 import { composeChain, peakBoostDb } from './spec/compose';
 import { parseBoundedJson } from './spec/json';
-import { MAX_CHAIN_NODES, MAX_PRESET_NODES } from './spec/limits';
+import {
+    MAX_CHAIN_NODES,
+    MAX_PRESET_NODES,
+    PACK_LIMITS,
+} from './spec/limits';
 import { parseManifest, parseManifestObject } from './spec/manifest';
 import { builtinSupport } from './testFixtures';
 
@@ -73,10 +77,11 @@ describe('parseBoundedJson', () => {
         });
     });
 
-    it('manifest 文本按 UTF-8 字节卡 256 KB', () => {
-        const name = '中'.repeat(90 * 1024); // 码元 < 256 K，字节 > 256 KB
+    it('manifest 文本按 UTF-8 字节卡上限', () => {
+        // 码元数 < 上限，UTF-8 字节数 > 上限（中文 3 字节一个）
+        const name = '中'.repeat(3 * 1024 * 1024);
         const text = JSON.stringify(pack([preset([gain('g')])], { name }));
-        expect(text.length).toBeLessThan(256 * 1024);
+        expect(text.length).toBeLessThan(PACK_LIMITS.manifestBytes);
         expect(parseManifest(text)).toMatchObject({
             ok: false,
             error: 'tooLarge',

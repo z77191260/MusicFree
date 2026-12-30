@@ -56,8 +56,8 @@ const TEXT_MAX = {
     knobLabel: 64,
 } as const;
 
-/** 一个包最多几个预设 */
-const MAX_PACK_PRESETS = 32;
+/** 一个包最多几个预设：官方 AutoEq 曲线包约 3900 条，留余量 */
+const MAX_PACK_PRESETS = 4096;
 /** 一个预设最多几个旋钮 */
 const MAX_KNOBS = 2;
 /** 一个旋钮最多驱动几个参数 */
@@ -73,8 +73,8 @@ const PACK_LIMITS = {
     totalBytes: 50 * 1024 * 1024,
     /** 条目数 */
     entries: 32,
-    /** manifest.json */
-    manifestBytes: 256 * 1024,
+    /** manifest.json：官方 AutoEq 曲线包约 3 MB，留余量（纯文本 .txt 的 256 KB 上限见 APO_LIMITS） */
+    manifestBytes: 8 * 1024 * 1024,
     /** 单个 wav */
     wavBytes: 10 * 1024 * 1024,
     /** 单个 wav 时长（秒） */

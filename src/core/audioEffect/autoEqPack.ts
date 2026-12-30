@@ -4,7 +4,7 @@
  *
  * 文件格式（UTF-8 JSON）：{ format: 'starlisle-autoeq-pack', version: 1, name?, exportedAt?, curves: [...] }
  * 每条 curve = { id, brand?, name, curve: [10 个 dB] }，与内置 spec/autoEq 的模型一致
- * 现成的 .mfeffect 包一个最多 32 个预设、manifest ≤256KB，装不下整个库，所以单独用这个轻量格式
+ * 这是轻量的 JSON 交换格式；App 原生「导入音效包」用的 .mfeffect 大包由 spec/autoEq 的曲线库另行生成
  */
 import { useSyncExternalStore } from 'react';
 

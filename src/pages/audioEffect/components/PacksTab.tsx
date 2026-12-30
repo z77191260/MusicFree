@@ -24,6 +24,9 @@ import { useImportPack } from '../hooks/useImportPack';
 
 import type { InstalledPackSummary } from '@/core/audioEffect';
 
+/** 动作表最多列多少个「逐个导出预设」项：官方 AutoEq 曲线包几千条，全列出来会卡死，只留删除 */
+const MAX_LISTED_PRESET_EXPORTS = 32;
+
 function PacksTab() {
     const t = useT();
     const packs = useInstalledPacks();
@@ -46,10 +49,14 @@ function PacksTab() {
     };
 
     const openActions = (pack: InstalledPackSummary) => {
+        const exportable =
+            pack.presets.length <= MAX_LISTED_PRESET_EXPORTS
+                ? pack.presets
+                : [];
         showActionSheetPanel({
             title: pack.name,
             items: [
-                ...pack.presets.map(preset => ({
+                ...exportable.map(preset => ({
                     icon: 'share-2' as const,
                     label: t('audioEffect.pack.exportPreset', {
                         name: preset.name,
@@ -68,7 +75,7 @@ function PacksTab() {
                     icon: 'trash-2' as const,
                     label: t('audioEffect.pack.deleteAction'),
                     danger: true,
-                    separatorBefore: pack.presets.length > 0,
+                    separatorBefore: exportable.length > 0,
                     onPress: () => deletePack(pack),
                 },
             ],

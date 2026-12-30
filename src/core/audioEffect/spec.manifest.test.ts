@@ -1,6 +1,7 @@
 /**
  * spec/manifest：契约 §5.2 每一行——瞎写的 manifest 也要分类正确
  */
+import { MAX_PACK_PRESETS, PACK_LIMITS } from './spec/limits';
 import { parseManifest, parseManifestObject } from './spec/manifest';
 
 import type { ParseManifestResult } from './spec/types';
@@ -87,10 +88,10 @@ describe('整包级', () => {
         expect(parseManifest(`﻿${JSON.stringify(pack())}`).ok).toBe(true);
     });
 
-    it('文本超过 256 KB → tooLarge', () => {
-        expect(error(parseManifest(' '.repeat(256 * 1024 + 1)))).toBe(
-            'tooLarge',
-        );
+    it('文本超过 manifest 上限 → tooLarge', () => {
+        expect(
+            error(parseManifest(' '.repeat(PACK_LIMITS.manifestBytes + 1))),
+        ).toBe('tooLarge');
     });
 
     it.each([
@@ -115,9 +116,9 @@ describe('整包级', () => {
         ['presets 不是数组', { presets: {} }],
         ['presets 为空', { presets: [] }],
         [
-            'presets 超过 32 个',
+            'presets 超过上限个',
             {
-                presets: Array.from({ length: 33 }, (_, i) =>
+                presets: Array.from({ length: MAX_PACK_PRESETS + 1 }, (_, i) =>
                     preset({ id: `p${i}` }),
                 ),
             },
@@ -141,13 +142,13 @@ describe('整包级', () => {
         ).toBe('invalid');
     });
 
-    it('恰好 32 个预设可以', () => {
-        const presets = Array.from({ length: 32 }, (_, i) =>
+    it('恰好上限个预设可以（官方 AutoEq 曲线包有几千条）', () => {
+        const presets = Array.from({ length: MAX_PACK_PRESETS }, (_, i) =>
             preset({ id: `p${i}` }),
         );
         expect(
             ok(parseManifestObject(pack({ presets }))).manifest.presets,
-        ).toHaveLength(32);
+        ).toHaveLength(MAX_PACK_PRESETS);
     });
 
     it('超长文本截断；homepage 只认 http(s)；选填字段类型错就当没写', () => {
