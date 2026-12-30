@@ -1,8 +1,16 @@
 import { coerceMusicItem, mediaKey } from '@/utils/media';
 
-import { withTimeout } from './async';
 import { dedupeAcrossPlatforms } from './dedupe';
 import { cleanItemTags, strongTitleTags } from './features';
+import {
+    enumerateSweepSources,
+    fetchSweepChunk,
+    runPool,
+    sortSweepSources,
+    SWEEP_CHUNK_SOURCES,
+    type SweepSource,
+    type SweepState,
+} from './sweep';
 
 import type {
     Candidate,
@@ -12,21 +20,14 @@ import type {
 } from './types';
 import type { MusicItem } from '@/types';
 
-/** 候选缓存有效期（6 小时） */
-const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const MAX_CANDIDATES = 600;
 const MAX_PLUGINS = 3;
-/** 每个插件抓取的推荐分类数（曲风标签来源）：取 3 个，按时间轮换以逐步覆盖更多曲风 */
-const MAX_TAGS = 3;
-/** 每个插件抓取的榜单总数上限：按分组轮流取，聚合插件里每个子平台都能分到名额 */
-const MAX_TOP_LISTS = 4;
 /** 候选池里单个分组（子平台 / 无分组时按插件）的曲目上限 */
-const MAX_PER_GROUP = 200;
-const MAX_CANDIDATES_CEIL = 1600;
-/** 分组 / 分类 / 榜单的轮换周期：每 12 小时换一批起点，避免每次刷新都只看同一组 */
-const TAG_ROTATE_MS = 12 * 60 * 60 * 1000;
-const REQUEST_TIMEOUT_MS = 5000;
-const CONCURRENCY = 4;
+const MAX_PER_GROUP = 400;
+/** 单个来源（一张榜单 / 一个推荐歌单 / 历史 / 收藏）进池的曲目上限 */
+const MAX_PER_SOURCE = 400;
+/** 候选池总上限：各来源轮询后的池子大小，控制重排耗时与持久化体积 */
+const MAX_CANDIDATES_CEIL = 2000;
 
 export interface StoredCandidate {
     item: MusicItem;
@@ -49,6 +50,8 @@ export interface CandidatePool {
     sources?: CandidateSource[];
     sourceCount: number;
     pluginCount: number;
+    /** 后台分片扫描进度（旧版缓存没有，按尚未扫描处理） */
+    sweep?: SweepState;
 }
 
 /** 裁剪插件扩展字段，仅保留播放与展示必需字段 */
@@ -91,46 +94,50 @@ function cleanArtworkHeaders(
     return rec as Record<string, string>;
 }
 
-/** 有界并发执行，单个失败不影响其它任务 */
-export async function runPool<T>(
-    tasks: readonly (() => Promise<T>)[],
-    concurrency = CONCURRENCY,
-): Promise<T[]> {
-    const results: T[] = new Array(tasks.length);
-    let cursor = 0;
-    const workers = Array.from(
-        { length: Math.min(concurrency, tasks.length) },
-        async () => {
-            while (cursor < tasks.length) {
-                const idx = cursor++;
-                const task = tasks[idx];
-                if (!task) {
-                    continue;
-                }
-                try {
-                    results[idx] = await task();
-                } catch {
-                    // 单个来源失败不影响其它来源
-                }
-            }
-        },
-    );
-    await Promise.all(workers);
-    return results;
+/** mediaKey 缓存：候选池对象跨分片复用，避免每片对整池重复 JSON 序列化 */
+const keyCache = new WeakMap<MusicItem, string>();
+function keyOf(item: MusicItem): string {
+    let key = keyCache.get(item);
+    if (key === undefined) {
+        key = mediaKey(item);
+        keyCache.set(item, key);
+    }
+    return key;
 }
 
 /** 合并候选并保证身份唯一：重复出现提升热度，信息更全的条目优先 */
 export function mergeCandidates(
     batches: readonly (readonly Candidate[])[],
 ): Candidate[] {
+    return mergeInternal([], batches);
+}
+
+/**
+ * 增量合并：seed 为上一片已合并好的候选（可信、已清洗），只把新片批次合入，
+ * 不重新清洗 / 计数整池，后台分片扫描每片只做增量工作
+ */
+export function mergeCandidatesWithSeed(
+    seed: readonly Candidate[],
+    batches: readonly (readonly Candidate[])[],
+): Candidate[] {
+    return mergeInternal(seed, batches);
+}
+
+function mergeInternal(
+    seed: readonly Candidate[],
+    batches: readonly (readonly Candidate[])[],
+): Candidate[] {
     const map = new Map<string, Candidate>();
+    for (const candidate of seed) {
+        map.set(keyOf(candidate.item), candidate);
+    }
     for (const batch of batches) {
         for (const candidate of batch) {
             const clean = coerceMusicItem(candidate.item);
             if (!clean) {
                 continue;
             }
-            const key = mediaKey(clean);
+            const key = keyOf(clean);
             const incomingIds = [
                 ...(candidate.sourceIds ?? []),
                 ...(candidate.sourceId ? [candidate.sourceId] : []),
@@ -193,37 +200,50 @@ export function mergeCandidates(
             }
         }
     }
-    // 跨平台同曲去重后，按分组（子平台）轮流交错输出并各自限额：不让先到的分组把后面的整批挤掉
-    const byGroup = new Map<string, Candidate[]>();
+    // 跨平台同曲去重后，按「来源」轮询选取（来源内保持排名顺序），各分组再设硬上限：
+    // 榜单 / 推荐歌单 / 用户数据一视同仁，全部来源都能分到名额，不按抓取先后截断
+    const buckets = new Map<
+        string,
+        { group: string; items: Candidate[] }
+    >();
     for (const candidate of dedupeAcrossPlatforms([...map.values()])) {
         const group = candidate.group ?? candidate.item.platform ?? '';
-        let list = byGroup.get(group);
-        if (!list) {
-            list = [];
-            byGroup.set(group, list);
+        const sourceKey = candidate.sourceId ?? candidate.origin;
+        const bucketKey = `${group}\u0000${sourceKey}`;
+        let bucket = buckets.get(bucketKey);
+        if (!bucket) {
+            bucket = { group, items: [] };
+            buckets.set(bucketKey, bucket);
         }
-        if (list.length < MAX_PER_GROUP) {
-            list.push(candidate);
+        if (bucket.items.length < MAX_PER_SOURCE) {
+            bucket.items.push(candidate);
         }
     }
-    const groups = [...byGroup.values()];
+    const streams = [...buckets.values()];
+    const groupCount = new Set(streams.map(stream => stream.group)).size;
     const limit = Math.min(
         MAX_CANDIDATES_CEIL,
-        Math.max(MAX_CANDIDATES, groups.length * MAX_PER_GROUP),
+        Math.max(MAX_CANDIDATES, groupCount * MAX_PER_GROUP),
     );
+    const groupCounts = new Map<string, number>();
     const out: Candidate[] = [];
     for (let round = 0; out.length < limit; round += 1) {
         let added = false;
-        for (const list of groups) {
-            const candidate = list[round];
-            if (!candidate) {
-                continue;
-            }
-            out.push(candidate);
-            added = true;
+        for (const stream of streams) {
             if (out.length >= limit) {
                 break;
             }
+            const candidate = stream.items[round];
+            if (!candidate) {
+                continue;
+            }
+            const used = groupCounts.get(stream.group) ?? 0;
+            if (used >= MAX_PER_GROUP) {
+                continue;
+            }
+            groupCounts.set(stream.group, used + 1);
+            out.push(candidate);
+            added = true;
         }
         if (!added) {
             break;
@@ -251,148 +271,9 @@ function toBatch(
         }));
 }
 
-/** 分组标识：用分组标题（聚合插件里通常是平台名），缺省用序号兜底，保证各组可分 */
-function groupKeyOf(title: unknown, index: number): string {
-    if (typeof title === 'string') {
-        const trimmed = title.trim();
-        if (trimmed.length > 0) {
-            return trimmed;
-        }
-    }
-    return `group-${index}`;
-}
-
-/** 按桶轮流取前 limit 项（起点随 rotate 轮换）：分组多时每一组都能分到名额 */
-function pickRoundRobin<T>(
-    buckets: readonly (readonly T[])[],
-    limit: number,
-    rotate: number,
-): T[] {
-    if (buckets.length === 0) {
-        return [];
-    }
-    const maxLen = buckets.reduce(
-        (most, bucket) => Math.max(most, bucket.length),
-        0,
-    );
-    const picked: T[] = [];
-    for (let depth = 0; depth < maxLen && picked.length < limit; depth += 1) {
-        for (
-            let step = 0;
-            step < buckets.length && picked.length < limit;
-            step += 1
-        ) {
-            const bucket = buckets[(rotate + step) % buckets.length];
-            const item = bucket?.[depth];
-            if (item !== undefined) {
-                picked.push(item);
-            }
-        }
-    }
-    return picked;
-}
-
-interface TagBucket<T> {
-    key: string;
-    tags: readonly T[];
-}
-
-/** 按分组轮流选标签：分组内再按轮换下标取，长期覆盖全部分类 */
-function pickTagsRoundRobin<T extends { id: string }>(
-    buckets: readonly TagBucket<T>[],
-    limit: number,
-    rotate: number,
-): { tag: T; group: string }[] {
-    if (buckets.length === 0) {
-        return [];
-    }
-    const seen = new Set<string>();
-    const picked: { tag: T; group: string }[] = [];
-    const maxLen = buckets.reduce(
-        (most, bucket) => Math.max(most, bucket.tags.length),
-        0,
-    );
-    for (let depth = 0; depth < maxLen && picked.length < limit; depth += 1) {
-        for (
-            let step = 0;
-            step < buckets.length && picked.length < limit;
-            step += 1
-        ) {
-            const bucket = buckets[(rotate + step) % buckets.length];
-            if (!bucket || bucket.tags.length === 0) {
-                continue;
-            }
-            const tag = bucket.tags[(rotate + depth) % bucket.tags.length];
-            if (!tag || seen.has(tag.id)) {
-                continue;
-            }
-            seen.add(tag.id);
-            picked.push({ tag, group: bucket.key });
-        }
-    }
-    return picked;
-}
-
-/** 候选池是否仍新鲜 */
-export function isPoolFresh(pool: CandidatePool | null, now: number): boolean {
-    return pool !== null && now - pool.generatedAt < CACHE_TTL_MS;
-}
-
-/**
- * 抓取候选池：本地（历史 / 收藏 / 自建歌单）+ 插件（榜单 / 推荐歌单里的曲目）
- *
- * 插件榜单与推荐歌单只是「平台内容」，只用来补充候选曲目，不当作你的口味：
- * 它们不进入 playlists（共现图只由你的会话 + 自建歌单构成），也不进偏好画像。
- * 全部失败时也至少返回本地数据；不阻塞首屏，由调用方异步触发
- */
-export async function collectCandidates(input: {
-    history: readonly MusicItem[];
-    favorite: readonly MusicItem[];
-    localPlaylists: readonly { id: string; title: string }[];
-    loadLocalPlaylist(
-        id: string,
-    ): Promise<{ musicList: readonly MusicItem[] } | null>;
-    plugins: readonly PluginPort[];
-    now: number;
-}): Promise<CandidatePool> {
-    const {
-        history,
-        favorite,
-        localPlaylists,
-        loadLocalPlaylist,
-        plugins,
-        now,
-    } = input;
-    const batches: Candidate[][] = [
-        toBatch(history, 'history'),
-        toBatch(favorite, 'favorite'),
-    ];
-    const playlists: MusicItem[][] = [];
-    const sources: CandidateSource[] = [];
-
-    // 本地自建歌单：优先加载前 20 张，够建共现图
-    const loadedLocal = await runPool(
-        localPlaylists.slice(0, 20).map(p => () => loadLocalPlaylist(p.id)),
-    );
-    for (let i = 0; i < loadedLocal.length; i++) {
-        const list = loadedLocal[i]?.musicList;
-        if (list && list.length > 0) {
-            const sourceId = `local:${localPlaylists[i]?.id ?? i}`;
-            batches.push(toBatch(list, 'playlist', sourceId));
-            sources.push({
-                id: sourceId,
-                kind: 'playlist',
-                platform: 'local',
-                // 本地歌单标题里明确的曲风 / 语种词也升级为来源标签
-                tags: strongTitleTags(localPlaylists[i]?.title),
-                title: localPlaylists[i]?.title,
-            });
-            playlists.push(list.map(slimMusicItem));
-        }
-    }
-
-    // 插件：挑能力最全的前 3 个启用源
-    const rankedPlugins = [...plugins]
+/** 挑能力最全的前几个启用源（与原来的插件优先级一致） */
+function rankPlugins(plugins: readonly PluginPort[]): PluginPort[] {
+    return [...plugins]
         .filter(
             p =>
                 p.supportedMethods.has('getTopLists') ||
@@ -405,182 +286,195 @@ export async function collectCandidates(input: {
             return score(b) - score(a);
         })
         .slice(0, MAX_PLUGINS);
+}
 
-    const rotate = Math.floor(now / TAG_ROTATE_MS);
-    const tasks: (() => Promise<void>)[] = [];
-    for (const plugin of rankedPlugins) {
-        // 榜单：按分组轮流取（聚合插件每个分组通常是一个子平台），总数上限 MAX_TOP_LISTS
-        if (
-            plugin.supportedMethods.has('getTopLists') &&
-            plugin.supportedMethods.has('getTopListDetail')
-        ) {
-            tasks.push(async () => {
-                const groups = await withTimeout(
-                    plugin.methods.getTopLists(),
-                    REQUEST_TIMEOUT_MS,
-                );
-                const buckets = (groups ?? []).map((group, gi) => {
-                    const key = groupKeyOf(group.title, gi);
-                    return (group.data ?? []).map(top => ({
-                        top,
-                        group: key,
-                    }));
-                });
-                const rotateGroups =
-                    buckets.length > 0 ? rotate % buckets.length : 0;
-                const pickedTops = pickRoundRobin(
-                    buckets,
-                    MAX_TOP_LISTS,
-                    rotateGroups,
-                );
-                const detailTasks = pickedTops.map(
-                    ({ top, group }, rank) =>
-                        async () => {
-                            const detail = await withTimeout(
-                                plugin.methods.getTopListDetail(top, 1),
-                                REQUEST_TIMEOUT_MS,
-                            );
-                            const list = detail?.musicList ?? [];
-                            if (list.length > 0) {
-                                // 只进候选池，不进 playlists（榜单不是你的口味）
-                                const sourceId = `${
-                                    plugin.platform
-                                }:top:${group}:${top.id ?? rank}`;
-                                batches.push(
-                                    toBatch(list, 'topList', sourceId, group),
-                                );
-                                sources.push({
-                                    id: sourceId,
-                                    kind: 'topList',
-                                    platform: plugin.platform,
-                                    group,
-                                    // 榜单标题里的曲风 / 语种词（如「摇滚榜」）直接当来源标签
-                                    tags: strongTitleTags(
-                                        typeof top.title === 'string'
-                                            ? top.title
-                                            : undefined,
-                                    ),
-                                    title: top.title,
-                                });
-                            }
-                        },
-                );
-                await runPool(detailTasks);
-            });
+/**
+ * 抓取候选池：本地（历史 / 收藏 / 自建歌单）+ 插件（榜单 / 推荐歌单分类）
+ *
+ * 插件榜单与推荐歌单只是「平台内容」，只用来补充候选曲目，不当作你的口味：
+ * 它们不进入 playlists（共现图只由你的会话 + 自建歌单构成），也不进偏好画像。
+ *
+ * 全量来源（聚合插件下可达上百个榜单 / 分类）按分片增量扫描：每次调用只抓一片，
+ * 未刷新的来源沿用 previous 里的旧候选；多轮扫描覆盖全部来源，推荐分类每轮轮换歌单。
+ * 全部失败时也至少返回本地数据；不阻塞首屏，由调用方异步触发
+ */
+export async function collectCandidates(input: {
+    history: readonly MusicItem[];
+    favorite: readonly MusicItem[];
+    localPlaylists: readonly { id: string; title: string }[];
+    loadLocalPlaylist(
+        id: string,
+    ): Promise<{ musicList: readonly MusicItem[] } | null>;
+    plugins: readonly PluginPort[];
+    now: number;
+    /** 上一份候选池：增量扫描时保留未刷新来源的旧候选 */
+    previous?: CandidatePool | null;
+    /** 同一次后台扫描的分片间复用目录枚举结果，避免反复请求目录接口 */
+    sweepCache?: { round?: number; sources?: SweepSource[] };
+}): Promise<CandidatePool> {
+    const {
+        history,
+        favorite,
+        localPlaylists,
+        loadLocalPlaylist,
+        plugins,
+        now,
+        previous,
+    } = input;
+    const prevSweep = previous?.sweep;
+    const resume = Boolean(prevSweep && prevSweep.cursor < prevSweep.totalChunks);
+    const freshBatches: Candidate[][] = [
+        toBatch(history, 'history'),
+        toBatch(favorite, 'favorite'),
+    ];
+    const playlists: MusicItem[][] = [];
+    const freshSources: CandidateSource[] = [];
+
+    // 本地自建歌单：优先加载前 20 张，够建共现图；
+    // 后台续扫的后续分片沿用上一份本地结果，不重复读本地库（旧候选里也会保留它们）
+    if (resume && previous) {
+        for (const list of previous.playlists ?? []) {
+            playlists.push(list);
         }
-        // 推荐歌单：按分组（子平台）轮流取分类，每个分类前 2 个歌单的曲目
-        if (
-            plugin.supportedMethods.has('getRecommendPlaylistTags') &&
-            plugin.supportedMethods.has('getRecommendPlaylistsByTag') &&
-            plugin.supportedMethods.has('getPlaylistInfo')
-        ) {
-            tasks.push(async () => {
-                const tagsResult = await withTimeout(
-                    plugin.methods.getRecommendPlaylistTags(),
-                    REQUEST_TIMEOUT_MS,
-                );
-                const dedupeTags = <T extends { id: string }>(
-                    list: readonly T[],
-                ): T[] =>
-                    list.filter(
-                        (tag, idx, arr) =>
-                            tag && arr.findIndex(t => t.id === tag.id) === idx,
-                    );
-                const tagBuckets: TagBucket<{ id: string; title?: string }>[] =
-                    [];
-                const pinned = dedupeTags(
-                    (tagsResult?.pinned ?? []).filter(
-                        (tag): tag is { id: string; title?: string } =>
-                            Boolean(tag),
-                    ),
-                );
-                if (pinned.length > 0) {
-                    tagBuckets.push({ key: 'pinned', tags: pinned });
-                }
-                const rawGroups = tagsResult?.data ?? [];
-                for (let gi = 0; gi < rawGroups.length; gi += 1) {
-                    const group = rawGroups[gi];
-                    const tags = dedupeTags(
-                        (group?.data ?? []).filter(
-                            (tag): tag is { id: string; title?: string } =>
-                                Boolean(tag),
-                        ),
-                    );
-                    if (tags.length > 0) {
-                        tagBuckets.push({
-                            key: groupKeyOf(group?.title, gi),
-                            tags,
-                        });
-                    }
-                }
-                const pickedTags = pickTagsRoundRobin(
-                    tagBuckets,
-                    MAX_TAGS,
-                    tagBuckets.length > 0 ? rotate % tagBuckets.length : 0,
-                );
-                const listTasks = pickedTags.map(
-                    ({ tag, group }) =>
-                        async () => {
-                            const res = await withTimeout(
-                                plugin.methods.getRecommendPlaylistsByTag(
-                                    tag,
-                                    1,
-                                ),
-                                REQUEST_TIMEOUT_MS,
-                            );
-                            const plTasks = (res?.data ?? [])
-                                .slice(0, 2)
-                                .map((pl, rank) => async () => {
-                                    const info = await withTimeout(
-                                        plugin.methods.getPlaylistInfo(pl, 1),
-                                        REQUEST_TIMEOUT_MS,
-                                    );
-                                    const list = info?.musicList ?? [];
-                                    if (list.length > 0) {
-                                        const sourceId = `${
-                                            plugin.platform
-                                        }:tag:${group}:${tag.id}:${
-                                            pl.id ?? rank
-                                        }`;
-                                        batches.push(
-                                            toBatch(
-                                                list,
-                                                'recommend',
-                                                sourceId,
-                                                group,
-                                            ),
-                                        );
-                                        const playlistTitle =
-                                            typeof pl.title === 'string'
-                                                ? pl.title
-                                                : undefined;
-                                        const sourceTags = [
-                                            ...(tag.title ? [tag.title] : []),
-                                            ...strongTitleTags(playlistTitle),
-                                        ].filter(
-                                            (item, idx, arr) =>
-                                                arr.indexOf(item) === idx,
-                                        );
-                                        sources.push({
-                                            id: sourceId,
-                                            kind: 'recommend',
-                                            platform: plugin.platform,
-                                            group,
-                                            tags: sourceTags,
-                                            title: playlistTitle,
-                                        });
-                                    }
-                                });
-                            await runPool(plTasks);
-                        },
-                );
-                await runPool(listTasks);
-            });
+    } else {
+        const loadedLocal = await runPool(
+            localPlaylists.slice(0, 20).map(p => () => loadLocalPlaylist(p.id)),
+        );
+        for (let i = 0; i < loadedLocal.length; i++) {
+            const list = loadedLocal[i]?.musicList;
+            if (list && list.length > 0) {
+                const sourceId = `local:${localPlaylists[i]?.id ?? i}`;
+                freshBatches.push(toBatch(list, 'playlist', sourceId));
+                freshSources.push({
+                    id: sourceId,
+                    kind: 'playlist',
+                    platform: 'local',
+                    tags: strongTitleTags(localPlaylists[i]?.title),
+                    title: localPlaylists[i]?.title,
+                });
+                playlists.push(list.map(slimMusicItem));
+            }
         }
     }
-    await runPool(tasks, 2);
 
-    const candidates = mergeCandidates(batches);
+    // 插件来源：榜单 / 推荐歌单分类，按轮次背景分片扫描
+    const rankedPlugins = rankPlugins(plugins);
+    const round = resume
+        ? (prevSweep as SweepState).round
+        : prevSweep
+        ? prevSweep.round + 1
+        : 0;
+
+    let sources: SweepSource[] = [];
+    if (rankedPlugins.length > 0) {
+        const cache = input.sweepCache;
+        if (cache && cache.round === round && cache.sources) {
+            sources = cache.sources;
+        } else {
+            sources = await enumerateSweepSources(rankedPlugins);
+            if (cache) {
+                cache.round = round;
+                cache.sources = sources;
+            }
+        }
+    }
+    const sorted = sortSweepSources(sources);
+    const validKeys = new Set(sorted.map(s => s.key));
+    const totalChunks = Math.ceil(sorted.length / SWEEP_CHUNK_SOURCES);
+    const startCursor = resume
+        ? Math.min((prevSweep as SweepState).cursor, totalChunks)
+        : 0;
+    const refreshedKeys = new Set<string>();
+    if (startCursor < totalChunks) {
+        const chunk = sorted.slice(
+            startCursor * SWEEP_CHUNK_SOURCES,
+            (startCursor + 1) * SWEEP_CHUNK_SOURCES,
+        );
+        const results = await fetchSweepChunk(chunk, round);
+        for (const result of results) {
+            if (!result.ok || result.items.length === 0) {
+                continue;
+            }
+            refreshedKeys.add(result.key);
+            if (result.source) {
+                freshSources.push(result.source);
+            }
+            freshBatches.push(
+                toBatch(
+                    result.items,
+                    result.kind === 'topList' ? 'topList' : 'recommend',
+                    result.key,
+                    result.source?.group,
+                ),
+            );
+        }
+    }
+    const cursor = startCursor < totalChunks ? startCursor + 1 : startCursor;
+    const done = cursor >= totalChunks;
+
+    // 上一片已合并好的候选直接作增量底子：只摘掉被本次刷新覆盖的来源与已失效来源，
+    // 未刷新的插件来源 / 续扫沿用中的本地歌单候选原样保留（增量扫描的累积效应）
+    const seed: Candidate[] = [];
+    if (previous?.sweep) {
+        for (const candidate of previous.candidates) {
+            const isPluginOrigin =
+                candidate.origin === 'topList' ||
+                candidate.origin === 'recommend';
+            if (!isPluginOrigin) {
+                // 历史 / 收藏 / 本地歌单每片重新读；续扫分片不读本地库，本地歌单候选沿用
+                if (candidate.origin === 'playlist' && resume) {
+                    seed.push(candidate);
+                }
+                continue;
+            }
+            const ids =
+                candidate.sourceIds ??
+                (candidate.sourceId ? [candidate.sourceId] : []);
+            const keptIds = ids.filter(
+                id =>
+                    !refreshedKeys.has(id) &&
+                    (validKeys.size === 0 || validKeys.has(id)),
+            );
+            if (keptIds.length === 0) {
+                continue;
+            }
+            if (keptIds.length === ids.length) {
+                seed.push(candidate);
+            } else {
+                seed.push({
+                    ...candidate,
+                    sourceIds: keptIds,
+                    sourceId: keptIds[0],
+                });
+            }
+        }
+    }
+
+    const candidates = mergeCandidatesWithSeed(seed, freshBatches);
+    const sourceMap = new Map<string, CandidateSource>();
+    for (const source of previous?.sources ?? []) {
+        sourceMap.set(source.id, source);
+    }
+    for (const source of freshSources) {
+        sourceMap.set(source.id, source);
+    }
+    const usedSourceIds = new Set<string>();
+    for (const candidate of candidates) {
+        const ids =
+            candidate.sourceIds ??
+            (candidate.sourceId ? [candidate.sourceId] : []);
+        for (const id of ids) {
+            usedSourceIds.add(id);
+        }
+    }
+    const sweep: SweepState = {
+        round,
+        cursor,
+        totalChunks,
+        totalSources: sorted.length,
+        startedAt: resume ? (prevSweep as SweepState).startedAt : now,
+        ...(done ? { doneAt: now } : {}),
+    };
     return {
         generatedAt: now,
         candidates: candidates.map(c => ({
@@ -593,8 +487,11 @@ export async function collectCandidates(input: {
             ...(c.group ? { group: c.group } : {}),
         })),
         playlists,
-        sources,
-        sourceCount: batches.length,
+        sources: [...sourceMap.values()].filter(source =>
+            usedSourceIds.has(source.id),
+        ),
+        sourceCount: freshBatches.length,
         pluginCount: rankedPlugins.length,
+        sweep,
     };
 }

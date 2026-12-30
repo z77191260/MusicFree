@@ -1,6 +1,7 @@
 import { normField } from './text';
 
 import type { Candidate, CandidateOrigin } from './types';
+import type { MusicItem } from '@/types';
 
 /** 来源优先级：用户自己的条目（收藏 > 历史 > 本地）优先保留，其次推荐歌单，最后榜单 */
 const ORIGIN_PRIORITY: Record<CandidateOrigin, number> = {
@@ -12,14 +13,21 @@ const ORIGIN_PRIORITY: Record<CandidateOrigin, number> = {
     topList: 0,
 };
 
+/** 跨平台同曲身份缓存：候选池对象跨分片复用，归一化正则不必每片重算 */
+const identityCache = new WeakMap<MusicItem, string>();
+
 /** 跨平台同曲识别键：歌名 + 歌手（归一化后）；缺项返回空串表示不参与去重 */
 function identityOf(candidate: Candidate): string {
-    const title = normField(candidate.item.title);
-    const artist = normField(candidate.item.artist);
-    if (!title || !artist) {
-        return '';
+    const item = candidate.item;
+    const cached = identityCache.get(item);
+    if (cached !== undefined) {
+        return cached;
     }
-    return `${title}|${artist}`;
+    const title = normField(item.title);
+    const artist = normField(item.artist);
+    const identity = title && artist ? `${title}|${artist}` : '';
+    identityCache.set(item, identity);
+    return identity;
 }
 
 function isBetter(a: Candidate, b: Candidate): boolean {

@@ -12,12 +12,17 @@ const STOP_WORDS = new Set([
     'feat', 'ft', 'live', 'remix', 'version', 'official', 'mv',
 ]);
 
+/** 文本清洗用到的正则提到模块级复用，分词在每次刷新会对上千首歌跑很多次 */
+const SPACES_RE = /[\s]+/g;
+const NON_WORD_RE = /[^\p{L}\p{N} ]/gu;
+const HAN_ONLY_RE = /^[\p{Script=Han}]+$/u;
+
 /** 中文按 2-gram + 单字兜底，英文数字按词切；全角转半角、去标点 */
 export function tokenize(text: string): string[] {
     const clean = text
         .toLowerCase()
-        .replace(/[\s]+/g, ' ')
-        .replace(/[^\p{L}\p{N} ]/gu, ' ')
+        .replace(SPACES_RE, ' ')
+        .replace(NON_WORD_RE, ' ')
         .trim();
     if (!clean) {
         return [];
@@ -27,7 +32,7 @@ export function tokenize(text: string): string[] {
         if (!chunk) {
             continue;
         }
-        if (/^[\p{Script=Han}]+$/u.test(chunk)) {
+        if (HAN_ONLY_RE.test(chunk)) {
             // 中文：bigram 为主，单字在短词时补充，避免「七里香」与「七里」完全无关
             if (chunk.length === 1) {
                 if (!STOP_WORDS.has(chunk)) {
@@ -54,13 +59,20 @@ export function tokenize(text: string): string[] {
     return tokens;
 }
 
+/** 单曲文本特征缓存：同一份候选池在多次刷新里对象不变，分词（含正则）不必反复做 */
+const tokenCache = new WeakMap<MusicItem, string[]>();
+
 /** 单曲的文本特征：标题与歌手权重更高，专辑次之，平台仅作为弱特征 */
 export function itemTokens(item: MusicItem): string[] {
+    const cached = tokenCache.get(item);
+    if (cached) {
+        return cached;
+    }
     const title = typeof item.title === 'string' ? item.title : '';
     const alias = typeof item.alias === 'string' ? item.alias : '';
     const artist = typeof item.artist === 'string' ? item.artist : '';
     const album = typeof item.album === 'string' ? item.album : '';
-    return [
+    const tokens = [
         ...tokenize(title),
         ...tokenize(title),
         ...tokenize(alias),
@@ -68,6 +80,8 @@ export function itemTokens(item: MusicItem): string[] {
         ...tokenize(artist),
         ...tokenize(album),
     ];
+    tokenCache.set(item, tokens);
+    return tokens;
 }
 
 /** 归一化文本字段，缺失按空串处理 */
@@ -117,19 +131,19 @@ export function tfidfVector(
     return raw;
 }
 
-/** 稀疏向量余弦相似度 */
+/** 稀疏向量余弦相似度（用 forEach 迭代 Map：比 for...of 解构条目快约一个数量级） */
 export function cosine(a: SparseVector, b: SparseVector): number {
     if (a.size === 0 || b.size === 0) {
         return 0;
     }
     const [small, large] = a.size <= b.size ? [a, b] : [b, a];
     let sum = 0;
-    for (const [term, w] of small) {
+    small.forEach((w, term) => {
         const other = large.get(term);
         if (other !== undefined) {
             sum += w * other;
         }
-    }
+    });
     return Math.min(1, Math.max(0, sum));
 }
 

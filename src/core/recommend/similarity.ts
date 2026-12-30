@@ -271,9 +271,9 @@ function tagNormSquared(map: ReadonlyMap<string, number>): number {
         return cached;
     }
     let sum = 0;
-    for (const weight of map.values()) {
+    map.forEach(weight => {
         sum += weight * weight;
-    }
+    });
     tagNormCache.set(map, sum);
     return sum;
 }
@@ -287,12 +287,12 @@ function weightedTagCosine(
         return 0;
     }
     let dot = 0;
-    for (const [tag, weight] of a) {
+    a.forEach((weight, tag) => {
         const other = b.get(tag);
         if (other !== undefined) {
             dot += weight * other;
         }
-    }
+    });
     if (dot === 0) {
         return 0;
     }
@@ -306,11 +306,11 @@ function setCosine(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
     }
     const [small, large] = a.size <= b.size ? [a, b] : [b, a];
     let shared = 0;
-    for (const value of small) {
+    small.forEach(value => {
         if (large.has(value)) {
             shared++;
         }
-    }
+    });
     if (shared === 0) {
         return 0;
     }

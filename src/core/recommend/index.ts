@@ -8,80 +8,50 @@ import {
 import { createUiNotifier } from '@/infra/uiMirror';
 import { mediaKey } from '@/utils/media';
 
-import {
-    collectCandidates,
-    isPoolFresh,
-    type CandidatePool,
-    type StoredCandidate,
-} from './candidates';
+import { collectCandidates, type CandidatePool } from './candidates';
 import { dislikeIdOf } from './dislike';
 import {
     generateRankingsAsync,
     profileFrom,
     type ExploreOptions,
 } from './engine';
+import { groupSourcePlaylists, latestEvents } from './helpers';
 import { buildProfile, completionScore } from './profile';
+import {
+    collectInputOf,
+    emptyPool,
+    poolFresh,
+    raceTimeout,
+    SweepScheduler,
+    sweepPending,
+} from './scheduler';
 import { createRecommendStore } from './store';
 import { getStoredTags, learnTagsFromPool } from './tagStore';
 import { attachFeedbackTracker } from './tracker';
 
-import type { FeedbackEvent, RecommendDeps, RecommendSnapshot } from './types';
+import type { RecommendDeps, RecommendSnapshot } from './types';
 import type { MusicItem } from '@/types';
 
 /** 推荐快照有效期（2 小时，或反馈事件出现后标记过期） */
 const SNAPSHOT_TTL_MS = 2 * 60 * 60 * 1000;
+/** 候选池明显变大（超过这么多首）就标记快照过期，下次刷新重排 */
+const POOL_GROWTH_MARK_DIRTY = 30;
+/** 刷新时最多等候选分片多久（超时就先用现有池子重排，分片继续在后台完成） */
+const FOREGROUND_SLICE_WAIT_MS = 400;
+/**
+ * 参与重排的候选上限：候选池按来源轮询输出（每轮每个来源取一首），
+ * 取前这么多首仍覆盖全部榜单 / 推荐歌单来源的头部，同时控制重排耗时
+ */
+const RANKED_CANDIDATE_LIMIT = 600;
 /** 输出条数 */
 const RESULT_LIMIT = 40;
 /** 探索位默认比例与降频比例 */
 const EXPLORE_RATE = 0.1;
 const EXPLORE_RATE_LOW = 0.05;
-/** 每个来源歌单进共现图的最多曲目数 */
-const MAX_SOURCE_PLAYLIST_ITEMS = 40;
-/** 进共现图的来源歌单数量上限（控制图规模） */
-const MAX_SOURCE_PLAYLISTS = 30;
 /** 探索歌被判「失败」的完成比例上限 */
 const EXPLORE_FAIL_RATIO = 0.2;
 /** 连续失败多少首探索歌后降频 */
 const EXPLORE_FAIL_THRESHOLD = 2;
-
-/** 从候选池按来源分组，供共现图低权重使用（只影响候选相似度，不进用户画像） */
-function groupSourcePlaylists(
-    candidates: readonly StoredCandidate[],
-): MusicItem[][] {
-    const map = new Map<string, MusicItem[]>();
-    for (const candidate of candidates) {
-        const ids =
-            candidate.sourceIds ??
-            (candidate.sourceId ? [candidate.sourceId] : []);
-        for (const id of ids) {
-            let list = map.get(id);
-            if (!list) {
-                list = [];
-                map.set(id, list);
-            }
-            if (list.length < MAX_SOURCE_PLAYLIST_ITEMS) {
-                list.push(candidate.item);
-            }
-        }
-    }
-    return [...map.values()]
-        .filter(list => list.length >= 3)
-        .slice(0, MAX_SOURCE_PLAYLISTS);
-}
-
-/** 每个 key 最近一次反馈事件 */
-function latestEvents(
-    feedback: readonly FeedbackEvent[],
-): Map<string, FeedbackEvent> {
-    const latest = new Map<string, FeedbackEvent>();
-    for (const event of feedback) {
-        const prev = latest.get(event.key);
-        if (!prev || event.at >= prev.at) {
-            latest.set(event.key, event);
-        }
-    }
-    return latest;
-}
 
 export class Recommend {
     readonly #deps: RecommendDeps;
@@ -91,11 +61,35 @@ export class Recommend {
     #detachTracker: (() => void) | null = null;
     #dirty = false;
     #lastFeedbackCount = 0;
+    /** 候选池后台分片调度（全量来源渐进扫描，平时零网络；见 scheduler.ts） */
+    readonly #scheduler: SweepScheduler;
+    /** 最近一次「换一批」前的快照曲目 key：force 重排时优先排除 */
+    #shownKeys: Set<string> | null = null;
     /** 上次构建画像时读到的听歌统计特征（清空统计 / 新统计写入后据此标记过期） */
     #statsSig = '';
 
     constructor(deps: RecommendDeps) {
         this.#deps = deps;
+        this.#scheduler = new SweepScheduler({
+            isActive: () => this.#started,
+            now: () => this.#deps.now(),
+            getPool: () => this.#store.getPool(),
+            collect: (now, previous, cache) =>
+                collectCandidates(
+                    collectInputOf({ deps: this.#deps, now, previous, cache }),
+                ),
+            onSlice: (pool, persist, done) => {
+                this.#store.setPool(pool, persist);
+                if (done) {
+                    // 整轮候选齐了再写持久「歌曲→标签」字典（每片都写整份字典太重）
+                    learnTagsFromPool(pool.candidates, pool.sources ?? []);
+                }
+            },
+            onRoundDone: () => {
+                this.#dirty = true;
+                return this.refresh({ rerank: true }).then(() => undefined);
+            },
+        });
         this.#lastFeedbackCount = this.#store.getFeedback().length;
         this.#statsSig = this.#statsSignature();
         this.#store.subscribe(() => {
@@ -144,6 +138,7 @@ export class Recommend {
     stop(): void {
         this.#detachTracker?.();
         this.#detachTracker = null;
+        this.#scheduler.stop();
         this.#started = false;
     }
 
@@ -165,7 +160,16 @@ export class Recommend {
         };
     }
 
+    /**
+     * 清探索位并准备「换一批」：候选池与扫描进度保留，force 重排时排除上一批已展示过的歌
+     * （旧实现清空整个池子重抓网络；全量来源改完后池子很大，不必丢）
+     */
     clearCache(): void {
+        const snapshot = this.#store.getSnapshot();
+        this.#shownKeys =
+            snapshot && snapshot.items.length > 0
+                ? new Set(snapshot.items.map(rec => mediaKey(rec.item)))
+                : null;
         this.#dirty = true;
         this.#store.clearCache();
     }
@@ -195,8 +199,9 @@ export class Recommend {
 
     /**
      * 生成 / 刷新推荐（异步、可并发复用同一在途请求）
-     * - force = true：跳过缓存并重新抓候选池（会发网络请求）
-     * - rerank = true：跳过快照缓存但尽量复用现有候选池，只按最新反馈重排（推荐流无限续接用）
+     * - force = true：抓下一片候选（整轮未扫完则续扫；扫完则开新一轮）并按最新池子重排
+     * - rerank = true：只按现有候选池重排，不发网络请求（推荐流无限续接 / 后台扫完一轮后重排用）
+     * 候选池按全量来源后台分片扫描，平时刷新只读现有池子，不会一次抓完所有榜单与歌单
      */
     refresh(options?: {
         force?: boolean;
@@ -215,6 +220,16 @@ export class Recommend {
             this.#dirty = true;
         }
         const cached = this.#store.getSnapshot();
+        const poolNow = this.#store.getPool();
+        if (
+            cached &&
+            poolNow &&
+            poolNow.candidates.length >
+                cached.candidateCount + POOL_GROWTH_MARK_DIRTY
+        ) {
+            // 后台扫描让候选池明显变大：下次刷新重排一次，让新候选生效
+            this.#dirty = true;
+        }
         if (
             !force &&
             !rerank &&
@@ -222,10 +237,11 @@ export class Recommend {
             !this.#dirty &&
             now - cached.generatedAt < SNAPSHOT_TTL_MS
         ) {
+            this.#scheduler.schedule();
             return Promise.resolve(cached);
         }
 
-        const task = this.#compute(force, now)
+        const task = this.#compute(force, rerank, now)
             .then(snapshot => {
                 this.#dirty = false;
                 this.#store.setSnapshot(snapshot);
@@ -250,6 +266,7 @@ export class Recommend {
                 if (this.#inflight === task) {
                     this.#inflight = null;
                 }
+                this.#scheduler.schedule();
             });
         this.#inflight = task;
         return task;
@@ -286,46 +303,37 @@ export class Recommend {
         return out;
     }
 
-    async #compute(force: boolean, now: number): Promise<RecommendSnapshot> {
+    async #compute(
+        force: boolean,
+        rerank: boolean,
+        now: number,
+    ): Promise<RecommendSnapshot> {
         const history = this.#deps.getHistory();
         const favorite = this.#deps.getFavorite();
         const feedback = this.#store.getFeedback();
-        const localPlaylists = this.#deps.getLocalPlaylists();
 
         let pool: CandidatePool | null = this.#store.getPool();
-        if (force || !isPoolFresh(pool, now)) {
-            try {
-                pool = await collectCandidates({
-                    history,
-                    favorite,
-                    localPlaylists,
-                    loadLocalPlaylist: this.#deps.loadLocalPlaylist,
-                    plugins: this.#deps.getEnabledPlugins(),
-                    now,
-                });
-                this.#store.setPool(pool);
-                // 把本次抓到的强标签写进持久「歌曲→标签」字典（只写来源分类 / 曲目自带标签）
-                learnTagsFromPool(pool.candidates, pool.sources ?? []);
-            } catch {
-                // 网络抓取整体失败时退回本地候选
-                pool = pool ?? {
-                    generatedAt: now,
-                    candidates: [],
-                    playlists: [],
-                    sources: [],
-                    sourceCount: 0,
-                    pluginCount: 0,
-                };
+        const needsCollect =
+            force ||
+            !pool ||
+            (!rerank && !sweepPending(pool) && !poolFresh(pool, now));
+        const slice = needsCollect
+            ? this.#scheduler.collectSlice(now)
+            : Promise.resolve(pool);
+        if (pool && pool.candidates.length > 0) {
+            // 已有候选池：最多等分片一小会儿，慢来源不拖住本次重排（分片仍在后台完成）
+            const next = await raceTimeout(slice, FOREGROUND_SLICE_WAIT_MS);
+            if (next) {
+                pool = next;
             }
+        } else {
+            // 冷启动没有任何候选：等第一片回来再排序
+            pool = await slice;
         }
-        const effectivePool = pool ?? {
-            generatedAt: now,
-            candidates: [],
-            playlists: [],
-            sources: [],
-            sourceCount: 0,
-            pluginCount: 0,
-        };
+        const effectivePool = pool ?? emptyPool(now);
+        const excludeKeys =
+            force && this.#shownKeys ? this.#shownKeys : undefined;
+        this.#shownKeys = null;
         // 画像只吃本人的数据：历史 / 收藏 / 自建歌单 / 播放反馈 / 听歌统计的长期重听
         const profile = profileFrom({
             history,
@@ -367,15 +375,20 @@ export class Recommend {
             rate: exploreRate,
             excludeKeys: excludeExploreKeys,
         };
+        const rankPool =
+            effectivePool.candidates.length > RANKED_CANDIDATE_LIMIT
+                ? effectivePool.candidates.slice(0, RANKED_CANDIDATE_LIMIT)
+                : effectivePool.candidates;
         const ranked = await generateRankingsAsync({
             profile,
-            candidates: effectivePool.candidates,
+            candidates: rankPool,
             playlists: effectivePool.playlists,
             sources: effectivePool.sources ?? [],
             lookupStoredTags: getStoredTags,
             now,
             limit: RESULT_LIMIT,
             explore,
+            ...(excludeKeys ? { excludeKeys } : {}),
             sourcePlaylists: groupSourcePlaylists(effectivePool.candidates),
         });
         // 记录本批探索曲目，7 天内不再重复探索同一首

@@ -2,12 +2,7 @@ import { mediaKey } from '@/utils/media';
 
 import { languageOf } from './features';
 import { tagSimilarity, type TagIndex } from './similarity';
-import {
-    contentSimilarity,
-    cosine,
-    normField,
-    type SparseVector,
-} from './text';
+import { cosine, normField, type SparseVector } from './text';
 
 import type { ArtistGraph, CoplayGraph } from './graph';
 import type {
@@ -75,8 +70,12 @@ function songIdentity(item: MusicItem): string {
  * 单曲的归一化字段与键缓存：打分时同一首歌会作为种子被成百上千个候选反复比较，
  * 字段归一化、mediaKey 序列化与语种正则判定只算一次
  */
+/** 复用同一个空向量：余弦对空向量返回 0，避免每个缺失项都新建 Map */
+const EMPTY_VECTOR: SparseVector = new Map<string, number>();
+
 interface ItemInfo {
     key: string;
+    title: string;
     artist: string;
     album: string;
     identity: string;
@@ -95,6 +94,7 @@ function itemInfoOf(item: MusicItem): ItemInfo {
     const title = normField(item.title);
     const info: ItemInfo = {
         key: mediaKey(item),
+        title,
         artist,
         album,
         identity: `${title}|${artist}`,
@@ -225,7 +225,7 @@ export function scoreOne(input: {
         };
     }
 
-    const vec = vectors.get(key) ?? new Map<string, number>();
+    const vec = vectors.get(key) ?? EMPTY_VECTOR;
     const artist = itemInfo.artist;
     const album = itemInfo.album;
     const identity = itemInfo.identity;
@@ -262,7 +262,7 @@ export function scoreOne(input: {
             lang !== 'unknown' && seedLang !== 'unknown' && lang === seedLang
                 ? 1
                 : 0;
-        const text = cosine(vec, vectors.get(seedKey) ?? new Map());
+        const text = cosine(vec, vectors.get(seedKey) ?? EMPTY_VECTOR);
         const sim =
             SIM_WEIGHTS.tag * tag +
             SIM_WEIGHTS.artist * sameArtist +
@@ -307,6 +307,7 @@ export function scoreOne(input: {
     const typeAnchor = top[0]?.seed.item.title;
 
     // 3) 会话序列：最近听过的 8 首，共现与内容各半，越近权重越高（短期口味）
+    // 直接用缓存好的归一化字段算，避免逐候选 × 逐最近曲反复做正则归一
     let session = 0;
     const recent = profile.recent.slice(0, 8);
     for (let i = 0; i < recent.length; i++) {
@@ -314,16 +315,25 @@ export function scoreOne(input: {
         if (!r) {
             continue;
         }
-        const rKey = itemInfoOf(r).key;
+        const rInfo = itemInfoOf(r);
         const recency = 1 / (1 + i * 0.25);
-        const co = graph.similarity(key, rKey);
-        const text = contentSimilarity(
-            vec,
-            vectors.get(rKey) ?? new Map<string, number>(),
-            item,
-            r,
+        const co = graph.similarity(key, rInfo.key);
+        let bonus = 0;
+        if (artist && artist === rInfo.artist) {
+            bonus += 0.35;
+        }
+        if (album && album === rInfo.album && itemInfo.title !== rInfo.title) {
+            bonus += 0.12;
+        }
+        if (item.platform === r.platform) {
+            bonus += 0.04;
+        }
+        const content = Math.min(
+            1,
+            cosine(vec, vectors.get(rInfo.key) ?? EMPTY_VECTOR) * 0.72 +
+                bonus,
         );
-        session = Math.max(session, (0.55 * co + 0.45 * text) * recency);
+        session = Math.max(session, (0.55 * co + 0.45 * content) * recency);
     }
 
     // 4) 全画像的歌手 / 专辑亲和度（整体口味分布，不是单首种子）

@@ -7,8 +7,8 @@ import type { FeedbackEvent, RecommendSnapshot } from './types';
 const STORE_ID = 'recommend';
 /** 反馈事件保留上限 */
 const MAX_FEEDBACK = 500;
-/** 候选池缓存上限 */
-const MAX_CACHED_CANDIDATES = 600;
+/** 候选池缓存上限（与 candidates 的全量来源池上限一致） */
+const MAX_CACHED_CANDIDATES = 2000;
 
 const FEEDBACK_KEY = 'feedback.v1';
 const POOL_KEY = 'pool.v3';
@@ -34,7 +34,8 @@ export interface RecommendStore {
     getFeedback(): readonly FeedbackEvent[];
     addFeedback(event: FeedbackEvent): void;
     getPool(): CandidatePool | null;
-    setPool(pool: CandidatePool): void;
+    /** 写入候选池；persist=false 时只更新内存（后台分片扫描中按批落盘） */
+    setPool(pool: CandidatePool, persist?: boolean): void;
     getSnapshot(): RecommendSnapshot | null;
     setSnapshot(snapshot: RecommendSnapshot): void;
     /** 近 7 天内探索过的曲目 key */
@@ -129,11 +130,14 @@ export function createRecommendStore(): RecommendStore {
             notify();
         },
         getPool: () => pool,
-        setPool(next) {
+        setPool(next, persist = true) {
             pool = {
                 ...next,
                 candidates: next.candidates.slice(0, MAX_CACHED_CANDIDATES),
             };
+            if (!persist) {
+                return;
+            }
             try {
                 setObject(mmkv, POOL_KEY, pool);
             } catch {
@@ -203,12 +207,10 @@ export function createRecommendStore(): RecommendStore {
             return on;
         },
         clearCache() {
-            pool = null;
-            snapshot = null;
+            // 只清探索位：候选池（含后台扫描进度）与快照保留，直到新快照覆盖；
+            // 换一批 = 按最新池子排除旧快照重排，不再清空池子从头抓网络
             explored = [];
             try {
-                mmkv.remove(POOL_KEY);
-                mmkv.remove(SNAPSHOT_KEY);
                 mmkv.remove(EXPLORE_KEY);
             } catch {
                 // 仅内存

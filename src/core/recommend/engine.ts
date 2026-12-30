@@ -41,6 +41,12 @@ const GROUP_SOFT_CAP = 6;
 /** 子平台均衡惩罚的基准值与超出后的递增值（封顶 6 档） */
 const GROUP_PENALTY_BASE = 0.12;
 const GROUP_PENALTY_STEP = 0.05;
+/**
+ * MMR 多样性精排只比较基础分最高的一批候选：全量候选池可到 2000 首，
+ * 每轮对全部剩余候选做相似度比较太慢；头部这么多首足够挑出 40 首且差异极小
+ */
+const MMR_POOL_MIN = 200;
+const MMR_POOL_PER_LIMIT = 6;
 
 /** 候选所属子平台 / 分组：聚合插件按来源分组，本地及无分组条目退回条目自身的 platform */
 function groupOf(candidate: Candidate): string {
@@ -68,10 +74,26 @@ type RankInput = {
     now?: number;
     limit?: number;
     explore?: ExploreOptions;
+    /** 换一批时排除上一批已展示过的曲目（剩余候选足够时才生效） */
+    excludeKeys?: ReadonlySet<string>;
 };
 
 /** 单次同步片段的时长预算（ms）：刷新推荐在后台以协作方式跑，不长时间占住 JS 线程 */
 const SLICE_BUDGET_MS = 8;
+
+/**
+ * 让出一拍：优先 setImmediate（RN 里跑在本轮 JS 之后，不按帧等待），
+ * 没有时退回 setTimeout(0)；不能用会等下一帧显示的调度，否则几十次让出会把刷新拖到十几秒
+ */
+function yieldToEventLoop(): Promise<void> {
+    return new Promise<void>(resolve => {
+        if (typeof setImmediate === 'function') {
+            setImmediate(resolve);
+        } else {
+            setTimeout(resolve, 0);
+        }
+    });
+}
 
 /**
  * 排序主体写成生成器：耗时阶段按时间片主动让出，同步入口一路跑完、异步入口在让出点等一拍，
@@ -201,6 +223,16 @@ function* rankCandidatesSteps(
     pool = pool.filter(
         c => allowHeard || !profile.heardKeys.has(mediaKey(c.item)),
     );
+    // 换一批：排除上一批已展示过的歌，候选池足够大时才排除（不然宁可重复也不把结果打空）
+    const excludeKeys = input.excludeKeys;
+    if (excludeKeys && excludeKeys.size > 0) {
+        const withoutShown = pool.filter(
+            c => !excludeKeys.has(mediaKey(c.item)),
+        );
+        if (withoutShown.length >= limit) {
+            pool = withoutShown;
+        }
+    }
 
     const scored: {
         candidate: Candidate;
@@ -247,13 +279,17 @@ function* rankCandidatesSteps(
         }
     }
     scored.sort((a, b) => b.base - a.base);
+    const mmrPoolSize = Math.min(
+        scored.length,
+        Math.max(MMR_POOL_MIN, limit * MMR_POOL_PER_LIMIT),
+    );
 
     // MMR 贪心挑选：与已选曲目的相似度越高，边际分越低
     const picked: Recommendation[] = [];
     const pickedFamilies = new Set<string>();
     const artistCounts = new Map<string, number>();
     const groupCounts = new Map<string, number>();
-    const remaining = [...scored];
+    const remaining = scored.slice(0, mmrPoolSize);
 
     while (picked.length < limit && remaining.length > 0) {
         // 同歌手硬上限 + 同版本族去重：候选池足够大时最多取 2 首同歌手，宁缺毋滥
@@ -411,7 +447,7 @@ async function drainRankingAsync(
 ): Promise<Recommendation[]> {
     let step = steps.next();
     while (!step.done) {
-        await new Promise<void>(resolve => setTimeout(resolve, 0));
+        await yieldToEventLoop();
         step = steps.next();
     }
     return step.value;
@@ -441,6 +477,8 @@ type GenerateRankingsInput = {
     explore?: ExploreOptions;
     /** 推荐歌单 / 榜单来源分组（低权重进共现图，只用于候选相似度，不进用户画像） */
     sourcePlaylists?: readonly (readonly MusicItem[])[];
+    /** 换一批时排除上一批已展示过的曲目 */
+    excludeKeys?: ReadonlySet<string>;
 };
 
 function buildRankingGraphs(input: GenerateRankingsInput): {
@@ -485,6 +523,7 @@ function rankingInput(
         now: input.now,
         limit: input.limit,
         explore: input.explore,
+        excludeKeys: input.excludeKeys,
     };
 }
 
@@ -499,7 +538,7 @@ export function generateRankings(
 export async function generateRankingsAsync(
     input: GenerateRankingsInput,
 ): Promise<Recommendation[]> {
-    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    await yieldToEventLoop();
     return rankCandidatesAsync(rankingInput(input, buildRankingGraphs(input)));
 }
 
