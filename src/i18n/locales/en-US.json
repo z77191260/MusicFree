@@ -541,7 +541,9 @@
     "title": "EQ presets",
     "hint": "Dragging any band switches to Custom.",
     "openMixer": "Open mixer",
-    "autoEq": "AutoEq headphone library"
+    "autoEq": "AutoEq headphone library",
+    "searchPlaceholder": "Search presets or models (e.g. Sony WH-1000XM5)",
+    "resultCount": "{count} results"
   },
   "effectParamsPanel": {
     "export": "Export",

@@ -1,18 +1,27 @@
 /**
- * 全部均衡预设（底部 Panel）：除自定义外的预设排 3 列等大网格（迷你曲线 + 单行名称），「自定义」放最后单独占一行
- * 选中的块 primary 描边；网格块右上角加 ✓，自定义行右侧给「去调音台调节 ›」
- * 点块即切换、面板不收：选预设要边听边比，由用户自己关
- * 已选中自定义时再点一次 = 去调音台：面板收起并跳到音效页的均衡器 tab；本来就在音效页时只收起面板
- * 顺序与音效页的预设条一致（useEqPresetOptions）
- * 面板渲染在 OverlayHost 里（导航树之外），跳页走 navigationRef
+ * 均衡预设面板（底部 Panel）：顶部搜索框 + 3 列网格浏览 / 搜索均衡曲线
+ * - 未输入关键词：为当前设备推荐（有匹配时）+ 按品牌 / 型号排序的全部 AutoEq 耳机曲线（3900+ 条，虚拟化列表）
+ * - 输入关键词：同时匹配内置风格预设、音效包预设与 AutoEq 耳机曲线（品牌 / 型号），点块即应用、面板不收
+ * - 均衡器顶部预设条只放常用内置风格预设与自定义；耳机曲线统一在这里找，避免两处重复
+ * 渲染在 OverlayHost 里（导航树之外）
  */
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { definePanel } from '@/components/overlay';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton, iconButtonEdgeInset } from '@/components/ui/IconButton';
+import { Input } from '@/components/ui/Input';
 import { Text } from '@/components/ui/Text';
-import { audioEffect, useEqPresetId } from '@/core/audioEffect';
+import {
+    AUTOEQ_LIBRARY,
+    audioEffect,
+    browseAutoEq,
+    recommendAutoEq,
+    searchAutoEq,
+    useEqPresetId,
+    useOutputDevice,
+} from '@/core/audioEffect';
 import {
     borderWidth,
     layout,
@@ -22,34 +31,40 @@ import {
     useColors,
 } from '@/design';
 import { useT } from '@/i18n';
-import { navigationRef } from '@/infra/navigation';
 import { EqMiniCurve } from '@/widgets/audioEffect/EqMiniCurve';
 import { useEqPresetOptions } from '@/widgets/hooks/useEqPresetOptions';
 
-import { showAutoEqPanel } from './AutoEqPanel';
-
 import type { OverlayProps } from '@/components/overlay';
-import type { EqPresetOption } from '@/widgets/hooks/useEqPresetOptions';
 
 interface EqPresetPanelOptions {
-    /** 调音台（音效页）就在面板下面：已选中自定义时再点只收起面板，也不显示「打开调音台」提示 */
+    /** 旧调用（音效页传入）仍可传；面板行为一致 */
     mixerOnScreen?: boolean;
 }
 
+const AUTOEQ_PREFIX = 'builtin/autoeq-';
 const COLUMNS = 3;
 const SELECTED_BORDER = borderWidth.hairline * 2;
-/** 自定义行的迷你曲线宽：与快捷面板行首小图同宽 */
-const CUSTOM_CURVE_WIDTH = space['3xl'];
 
-function chunk<T>(items: readonly T[], size: number): T[][] {
-    const rows: T[][] = [];
-    for (let i = 0; i < items.length; i += size) {
-        rows.push(items.slice(i, i + size));
+interface CurveOption {
+    presetId: string;
+    label: string;
+}
+
+function chunkRows(
+    items: readonly CurveOption[],
+): (CurveOption | null)[][] {
+    const rows: (CurveOption | null)[][] = [];
+    for (let i = 0; i < items.length; i += COLUMNS) {
+        const row: (CurveOption | null)[] = items.slice(i, i + COLUMNS);
+        while (row.length < COLUMNS) {
+            row.push(null);
+        }
+        rows.push(row);
     }
     return rows;
 }
 
-/** 选中 / 未选中的底色与描边（网格块与自定义行共用） */
+/** 选中 / 未选中的底色与描边 */
 function useTileColors(selected: boolean) {
     const colors = useColors();
     return selected
@@ -65,7 +80,7 @@ function PresetTile({
     selected,
     onPress,
 }: {
-    option: EqPresetOption;
+    option: CurveOption;
     selected: boolean;
     onPress: () => void;
 }) {
@@ -105,85 +120,125 @@ function PresetTile({
     );
 }
 
-function CustomRow({
-    label,
-    selected,
-    leadsToMixer,
-    onPress,
+function TileRows({
+    rows,
+    presetId,
+    onSelect,
 }: {
-    label: string;
-    selected: boolean;
-    /** 再点会跳到调音台：选中时给提示 */
-    leadsToMixer: boolean;
-    onPress: () => void;
+    rows: readonly (CurveOption | null)[][];
+    presetId: string | null;
+    onSelect: (presetId: string) => void;
 }) {
-    const t = useT();
-    const tileColors = useTileColors(selected);
-    const hint = t('eqPresetPanel.openMixer');
     return (
-        <Pressable
-            onPress={onPress}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
-            accessibilityLabel={label}
-            accessibilityHint={selected && leadsToMixer ? hint : undefined}
-            style={({ pressed }) => [
-                styles.card,
-                styles.customRow,
-                tileColors,
-                pressed ? styles.pressed : null,
-            ]}
-        >
-            <EqMiniCurve
-                presetId={null}
-                width={CUSTOM_CURVE_WIDTH}
-                tone={selected ? 'primary' : 'textSecondary'}
-            />
-            <Text
-                size="sm"
-                color={selected ? 'primary' : 'text'}
-                numberOfLines={1}
-                style={styles.customLabel}
-            >
-                {label}
-            </Text>
-            {selected && leadsToMixer ? (
-                <>
-                    <Text size="xs" color="primary" numberOfLines={1}>
-                        {hint}
-                    </Text>
-                    <Icon name="chevron-right" size="sm" color="primary" />
-                </>
-            ) : null}
-        </Pressable>
+        <View style={styles.grid}>
+            {rows.map((row, r) => (
+                <View key={r} style={styles.row}>
+                    {row.map((option, c) =>
+                        option ? (
+                            <PresetTile
+                                key={option.presetId}
+                                option={option}
+                                selected={option.presetId === presetId}
+                                onPress={() => onSelect(option.presetId)}
+                            />
+                        ) : (
+                            // 末行补空位：与块同样的内距与描边宽，flex 等分时宽度才一致
+                            <View
+                                key={`pad-${c}`}
+                                style={[styles.card, styles.tile, styles.filler]}
+                            />
+                        ),
+                    )}
+                </View>
+            ))}
+        </View>
     );
 }
 
-function EqPresetPanelView({
-    payload,
-    close,
-}: OverlayProps<EqPresetPanelOptions | void, void>) {
+function EqPresetPanelView({ close }: OverlayProps<EqPresetPanelOptions | void, void>) {
     const t = useT();
-    const colors = useColors();
-    const options = useEqPresetOptions();
     const presetId = useEqPresetId();
-    const mixerOnScreen = payload ? payload.mixerOnScreen === true : false;
+    const device = useOutputDevice();
+    const localOptions = useEqPresetOptions(false);
+    const [query, setQuery] = useState('');
+    const trimmed = query.trim();
 
-    const presets = options.filter(o => o.presetId !== null);
-    const custom = options.find(o => o.presetId === null);
-    const rows = chunk(presets, COLUMNS);
-    const customSelected = presetId === null;
+    const recommendations = useMemo(
+        () => (device.name ? recommendAutoEq(device.name, 5) : []),
+        [device.name],
+    );
+    const recommendRows = useMemo(
+        () =>
+            chunkRows(
+                recommendations.map(preset => ({
+                    presetId: AUTOEQ_PREFIX + preset.id,
+                    label: preset.name,
+                })),
+            ),
+        [recommendations],
+    );
 
-    const pressCustom = () => {
-        if (!customSelected) {
-            audioEffect.selectEqCustom();
-            return;
+    const items = useMemo<CurveOption[]>(() => {
+        if (!trimmed) {
+            return browseAutoEq(AUTOEQ_LIBRARY.length).map(preset => ({
+                presetId: AUTOEQ_PREFIX + preset.id,
+                label: preset.name,
+            }));
         }
-        close();
-        if (!mixerOnScreen) {
-            navigationRef.navigate('AudioEffect', { tab: 'equalizer' });
-        }
+        const q = trimmed.toLowerCase();
+        const locals = localOptions
+            .filter(
+                option =>
+                    option.presetId !== null &&
+                    option.label.toLowerCase().includes(q),
+            )
+            .map(option => ({
+                presetId: option.presetId as string,
+                label: option.label,
+            }));
+        const localIds = new Set(locals.map(option => option.presetId));
+        const autoEq = searchAutoEq(trimmed, AUTOEQ_LIBRARY.length)
+            .map(preset => ({
+                presetId: AUTOEQ_PREFIX + preset.id,
+                label: preset.name,
+            }))
+            .filter(option => !localIds.has(option.presetId));
+        return [...locals, ...autoEq];
+    }, [trimmed, localOptions]);
+    const rows = useMemo(() => chunkRows(items), [items]);
+
+    const apply = (id: string) => {
+        audioEffect.selectEqPreset(id);
     };
+
+    const header = (
+        <View style={styles.headerBlock}>
+            <Text size="xs" color="textSecondary">
+                {trimmed
+                    ? t('eqPresetPanel.resultCount', { count: items.length })
+                    : t('autoEqPanel.browseHint', {
+                          count: AUTOEQ_LIBRARY.length,
+                      })}
+            </Text>
+            {trimmed === '' && recommendRows.length > 0 ? (
+                <View style={styles.section}>
+                    <Text size="sm" weight="bold" color="primary">
+                        {t('autoEqPanel.recommended')}
+                    </Text>
+                    {device.name ? (
+                        <Text size="xs" color="textSecondary">
+                            {t('autoEqPanel.device', { name: device.name })}
+                        </Text>
+                    ) : null}
+                    <TileRows
+                        rows={recommendRows}
+                        presetId={presetId}
+                        onSelect={apply}
+                    />
+                </View>
+            ) : null}
+        </View>
+    );
 
     return (
         <View style={styles.root}>
@@ -204,88 +259,47 @@ function EqPresetPanelView({
                     accessibilityLabel={t('common.close')}
                 />
             </View>
-            <ScrollView
+            <View style={styles.search}>
+                <Input
+                    value={query}
+                    onChangeText={setQuery}
+                    placeholder={t('eqPresetPanel.searchPlaceholder')}
+                    leadingIcon="search"
+                    clearable
+                    size="md"
+                />
+            </View>
+            <FlatList
                 style={styles.body}
                 contentContainerStyle={styles.content}
-            >
-                <Pressable
-                    onPress={() => showAutoEqPanel()}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('eqPresetPanel.autoEq')}
-                    style={({ pressed }) => [
-                        styles.autoEq,
-                        {
-                            backgroundColor: colors.surfaceVariant,
-                            borderColor: colors.border,
-                        },
-                        pressed ? styles.pressed : null,
-                    ]}
-                >
-                    <Icon name="audio-lines" size="sm" color="primary" />
-                    <Text size="sm" weight="medium" style={styles.autoEqLabel}>
-                        {t('eqPresetPanel.autoEq')}
+                data={rows}
+                keyExtractor={(row, index) =>
+                    `${row[0]?.presetId ?? 'pad'}-${index}`
+                }
+                renderItem={({ item }) => (
+                    <TileRows rows={[item]} presetId={presetId} onSelect={apply} />
+                )}
+                extraData={presetId}
+                ListHeaderComponent={header}
+                ListEmptyComponent={
+                    <Text size="sm" color="textSecondary">
+                        {t('autoEqPanel.empty')}
                     </Text>
-                    <Icon
-                        name="chevron-right"
-                        size="sm"
-                        color="textSecondary"
-                    />
-                </Pressable>
-                <View
-                    style={styles.grid}
-                    accessibilityRole="radiogroup"
-                    accessibilityLabel={t('eqPresetPanel.title')}
-                >
-                    {rows.map((row, r) => (
-                        <View key={r} style={styles.row}>
-                            {row.map(option => (
-                                <PresetTile
-                                    key={option.presetId ?? ''}
-                                    option={option}
-                                    selected={option.presetId === presetId}
-                                    onPress={() => {
-                                        if (option.presetId !== null) {
-                                            audioEffect.selectEqPreset(
-                                                option.presetId,
-                                            );
-                                        }
-                                    }}
-                                />
-                            ))}
-                            {/* 末行补空位：与块同样的内距与描边宽，flex 等分时宽度才一致 */}
-                            {Array.from(
-                                { length: COLUMNS - row.length },
-                                (_, i) => (
-                                    <View
-                                        key={`pad-${i}`}
-                                        style={[
-                                            styles.card,
-                                            styles.tile,
-                                            styles.filler,
-                                        ]}
-                                    />
-                                ),
-                            )}
-                        </View>
-                    ))}
-                    {custom ? (
-                        <CustomRow
-                            label={custom.label}
-                            selected={customSelected}
-                            leadsToMixer={!mixerOnScreen}
-                            onPress={pressCustom}
-                        />
-                    ) : null}
-                </View>
-                <Text size="xs" color="textSecondary">
-                    {t('eqPresetPanel.hint')}
-                </Text>
-            </ScrollView>
+                }
+                ListFooterComponent={
+                    <Text size="xs" color="textSecondary" style={styles.footer}>
+                        {t('eqPresetPanel.hint')}
+                    </Text>
+                }
+                initialNumToRender={12}
+                windowSize={7}
+                keyboardShouldPersistTaps="handled"
+            />
         </View>
     );
 }
 
-/** 打开全部均衡预设面板 */
+/** 打开「均衡预设」面板 */
 const showEqPresetPanel = definePanel<EqPresetPanelOptions | void, void>(
     EqPresetPanelView,
 );
@@ -307,6 +321,10 @@ const styles = StyleSheet.create({
         flex: 1,
         marginRight: space.sm,
     },
+    search: {
+        paddingHorizontal: layout.screenGutter,
+        marginBottom: space.sm,
+    },
     body: {
         flexGrow: 1,
         flexShrink: 1,
@@ -314,7 +332,13 @@ const styles = StyleSheet.create({
     content: {
         paddingHorizontal: layout.screenGutter,
         paddingBottom: space.lg,
-        gap: space.md,
+        gap: space.sm,
+    },
+    headerBlock: {
+        gap: space.sm,
+    },
+    section: {
+        gap: space.xs,
     },
     grid: {
         gap: space.sm,
@@ -323,7 +347,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         gap: space.sm,
     },
-    // 网格块与自定义行共用的卡片：未选中时描边透明但宽度照留，选中不改变尺寸
+    // 网格块与推荐块共用的卡片：未选中时描边透明但宽度照留，选中不改变尺寸
     card: {
         alignItems: 'center',
         gap: space.xs,
@@ -341,25 +365,8 @@ const styles = StyleSheet.create({
     filler: {
         borderColor: 'transparent',
     },
-    autoEq: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.sm,
-        paddingHorizontal: space.md,
-        minHeight: layout.hitTarget,
-        borderRadius: radius.md,
-        borderWidth: borderWidth.hairline,
-    },
-    autoEqLabel: {
-        flex: 1,
-    },
-    customRow: {
-        flexDirection: 'row',
-        gap: space.sm,
-        paddingHorizontal: space.md,
-    },
-    customLabel: {
-        flex: 1,
+    footer: {
+        marginTop: space.md,
     },
     check: {
         position: 'absolute',

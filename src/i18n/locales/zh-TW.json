@@ -531,7 +531,9 @@
     "title": "等化器預設",
     "hint": "拖曳任一頻段就會切換至自訂。",
     "openMixer": "開啟調音台",
-    "autoEq": "AutoEq 耳機曲線庫"
+    "autoEq": "AutoEq 耳機曲線庫",
+    "searchPlaceholder": "搜尋預設或耳機型號（如 Sony WH-1000XM5）",
+    "resultCount": "找到 {count} 條"
   },
   "effectParamsPanel": {
     "export": "匯出預設",

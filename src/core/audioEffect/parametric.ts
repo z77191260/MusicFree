@@ -21,6 +21,10 @@ function enableParametric(eq: EqState): EqState | undefined {
         gains: [...eq.gains],
         parametric: defaultParametricBands(),
     };
+    // 只切换模式，不改曲线身份：预设名（presetId）与自定义快照都保留
+    if (eq.presetId !== undefined) {
+        next.presetId = eq.presetId;
+    }
     if (eq.customGains !== undefined) {
         next.customGains = [...eq.customGains];
     }
@@ -33,6 +37,9 @@ function disableParametric(eq: EqState): EqState | undefined {
         return undefined;
     }
     const next: EqState = { gains: [...eq.gains] };
+    if (eq.presetId !== undefined) {
+        next.presetId = eq.presetId;
+    }
     if (eq.customGains !== undefined) {
         next.customGains = [...eq.customGains];
     }

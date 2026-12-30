@@ -531,7 +531,9 @@
     "title": "均衡预设",
     "hint": "拖动任意频段会自动切换为自定义。",
     "openMixer": "打开调音台",
-    "autoEq": "AutoEq 耳机曲线库"
+    "autoEq": "AutoEq 耳机曲线库",
+    "searchPlaceholder": "搜索预设或耳机型号（如 Sony WH-1000XM5）",
+    "resultCount": "找到 {count} 条"
   },
   "effectParamsPanel": {
     "export": "导出预设",

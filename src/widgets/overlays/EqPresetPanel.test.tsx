@@ -1,0 +1,166 @@
+/**
+ * 均衡预设面板：顶部搜索框 + 网格浏览全部 AutoEq 曲线；搜索同时匹配内置 / 音效包预设
+ */
+import React from 'react';
+import {
+    act,
+    create,
+    type ReactTestRenderer,
+    type ReactTestRendererJSON,
+} from 'react-test-renderer';
+
+import { showEqPresetPanel } from './EqPresetPanel';
+
+import type { EqPresetPanelOptions } from './EqPresetPanel';
+
+const mockFx = { selectEqPreset: jest.fn() };
+const mockState = { presetId: null as string | null };
+const mockLibrary = [
+    { id: 'sony-wh1000xm5', brand: 'Sony', name: 'WH-1000XM5' },
+    { id: 'sennheiser-hd650', brand: 'Sennheiser', name: 'HD 650' },
+];
+const mockLocalOptions = [
+    { presetId: 'builtin/pop', label: 'pop' },
+    { presetId: null, label: 'custom' },
+];
+
+jest.mock('@/components/overlay', () => ({ definePanel: (view: unknown) => view }));
+jest.mock('@/components/ui/Icon', () => ({ Icon: 'Icon' }));
+jest.mock('@/components/ui/IconButton', () => ({
+    IconButton: 'IconButton',
+    iconButtonEdgeInset: (n: number) => n,
+}));
+jest.mock('@/components/ui/Input', () => ({ Input: 'Input' }));
+jest.mock('@/components/ui/Text', () => ({ Text: 'Text' }));
+jest.mock('@/core/audioEffect', () => ({
+    get AUTOEQ_LIBRARY() {
+        return mockLibrary;
+    },
+    get audioEffect() {
+        return mockFx;
+    },
+    browseAutoEq: (limit: number) => mockLibrary.slice(0, limit),
+    recommendAutoEq: () => [mockLibrary[0]],
+    searchAutoEq: (query: string) =>
+        mockLibrary.filter(p =>
+            `${p.brand} ${p.name}`.toLowerCase().includes(query.toLowerCase()),
+        ),
+    useEqPresetId: () => mockState.presetId,
+    useOutputDevice: () => ({ name: 'Sony WH-1000XM5' }),
+}));
+jest.mock('@/design', () => ({
+    borderWidth: { hairline: 1 },
+    layout: { screenGutter: 16 },
+    opacity: { pressed: 0.7 },
+    radius: { lg: 12 },
+    space: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, '3xl': 40 },
+    useColors: () => ({
+        primary: '#00f',
+        primarySoft: '#ccf',
+        surfaceVariant: '#eee',
+    }),
+}));
+jest.mock('@/i18n', () => ({ useT: () => (key: string) => key }));
+jest.mock('@/widgets/audioEffect/EqMiniCurve', () => ({
+    EqMiniCurve: 'EqMiniCurve',
+}));
+jest.mock('@/widgets/hooks/useEqPresetOptions', () => ({
+    useEqPresetOptions: () => mockLocalOptions,
+}));
+
+const Panel = showEqPresetPanel as unknown as React.ComponentType<{
+    payload: EqPresetPanelOptions | undefined;
+    close: () => void;
+}>;
+
+type JsonNode = ReactTestRendererJSON;
+
+let renderer!: ReactTestRenderer;
+
+function render(payload?: EqPresetPanelOptions) {
+    act(() => {
+        renderer = create(<Panel payload={payload} close={jest.fn()} />);
+    });
+}
+
+/** 某个可点的曲线块（按无障碍名找 Pressable） */
+function tile(label: string) {
+    return renderer.root.findAll(
+        node =>
+            node.props.accessibilityLabel === label &&
+            typeof node.props.onPress === 'function',
+    )[0];
+}
+
+function hasText(text: string): boolean {
+    const tree = renderer.toJSON();
+    const walk = (node: JsonNode | JsonNode[] | null | string): boolean => {
+        if (!node) {
+            return false;
+        }
+        if (typeof node === 'string') {
+            return node === text;
+        }
+        if (Array.isArray(node)) {
+            return node.some(walk);
+        }
+        if (node.type === 'Text' && node.children?.join('') === text) {
+            return true;
+        }
+        return (node.children ?? []).map(c => walk(c as JsonNode)).some(Boolean);
+    };
+    return walk(tree);
+}
+
+function searchInput() {
+    return renderer.root.findByProps({
+        placeholder: 'eqPresetPanel.searchPlaceholder',
+    });
+}
+
+beforeEach(() => {
+    jest.clearAllMocks();
+    mockState.presetId = null;
+});
+
+afterEach(() => {
+    act(() => renderer.unmount());
+});
+
+it('默认展示为当前设备推荐与全部 AutoEq 曲线，点块即应用对应预设', () => {
+    render();
+    expect(hasText('autoEqPanel.recommended')).toBe(true);
+    const hd650 = tile('HD 650')!;
+    act(() => hd650.props.onPress());
+    expect(mockFx.selectEqPreset).toHaveBeenCalledWith(
+        'builtin/autoeq-sennheiser-hd650',
+    );
+});
+
+it('当前选中曲线显示勾选态', () => {
+    mockState.presetId = 'builtin/autoeq-sony-wh1000xm5';
+    render();
+    const selected = renderer.root.findAll(
+        node => node.props.accessibilityLabel === 'WH-1000XM5' && node.props.accessibilityRole === 'radio',
+    )[0]!;
+    expect(selected.props.accessibilityState).toEqual({ checked: true });
+});
+
+it('搜索同时匹配内置预设与耳机曲线', () => {
+    render();
+    act(() => searchInput().props.onChangeText('pop'));
+    expect(tile('pop')).toBeTruthy();
+    expect(tile('HD 650')).toBeUndefined();
+    act(() => tile('pop')!.props.onPress());
+    expect(mockFx.selectEqPreset).toHaveBeenCalledWith('builtin/pop');
+
+    act(() => searchInput().props.onChangeText('hd 650'));
+    expect(tile('HD 650')).toBeTruthy();
+    expect(hasText('eqPresetPanel.resultCount')).toBe(true);
+});
+
+it('没有匹配时显示空态', () => {
+    render();
+    act(() => searchInput().props.onChangeText('zzz'));
+    expect(hasText('autoEqPanel.empty')).toBe(true);
+});

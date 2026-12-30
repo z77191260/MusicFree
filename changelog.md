@@ -32,6 +32,8 @@
 
 - 修复暂停时调整均衡器或音效，继续播放后听到的效果和设置不符的问题
 - 修复按住音效参数的滑块不动再松手，数值跳回旧值的问题
+- 修复在图形 / 参数均衡模式间切换后，预设名丢失、显示成「自定义」的问题
+- 修复均衡预设面板与预设条内容重复、AutoEq 曲线列表只显示前 60 条的问题；预设面板顶部新增搜索框，可搜索全部 3915 条耳机曲线
 
 ### Added
 
@@ -59,6 +61,8 @@
 
 - Playback could resume with the wrong EQ or effects after changes made while paused
 - Effect sliders could jump back to an old value when released after a long press
+- Preset name was lost (shown as Custom) after switching between graphic and parametric EQ modes
+- The Equalizer Presets panel duplicated the preset strip and the AutoEq list showed only the first 60 curves; the panel now has a top search box covering all 3,915 headphone curves
 
 ## [1.0.2] - 2026-12-20
 
