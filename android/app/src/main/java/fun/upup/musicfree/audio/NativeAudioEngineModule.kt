@@ -143,6 +143,10 @@ class NativeAudioEngineModule(private val reactContext: ReactApplicationContext)
         AudioEngine.setMixWithOthers(enabled)
     }
 
+    override fun setPauseOnDisconnect(enabled: Boolean) {
+        AudioEngine.setPauseOnDisconnect(enabled)
+    }
+
     override fun getProgress(promise: Promise) {
         AudioEngine.getProgress { pos, dur, buf ->
             val m = Arguments.createMap()

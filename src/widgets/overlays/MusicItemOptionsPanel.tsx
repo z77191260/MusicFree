@@ -13,6 +13,7 @@ import { mediaMeta } from '@/core/mediaMeta';
 import { player } from '@/core/player';
 import { playlist } from '@/core/playlist';
 import { usePlugin } from '@/core/plugin';
+import { useRating } from '@/core/ratings';
 import { layout, space } from '@/design';
 import { useT } from '@/i18n';
 import { copyText } from '@/infra/clipboard';
@@ -31,6 +32,7 @@ import {
     PlaybackRateQuickAction,
     SleepTimerQuickAction,
 } from './MusicItemQuickActions';
+import { showRatingPanel } from './RatingPanel';
 import { showSharePosterPanel } from './SharePosterPanel';
 
 import type { OverlayProps } from '@/components/overlay';
@@ -92,6 +94,7 @@ function MusicItemOptionsPanelView({
     })[0];
     const hasLocalFile = localFile !== undefined;
     const plugin = usePlugin(item.platform);
+    const rating = useRating(item);
     const requestDownload = useRequestDownload();
     const supportsComment =
         plugin?.supportedMethods.has('getMusicComments') ?? false;
@@ -159,6 +162,14 @@ function MusicItemOptionsPanelView({
     const editLyric = () => {
         close();
         navigationRef.navigate('EditLyric', { ticket: stash(item) });
+    };
+    const editTags = () => {
+        close();
+        navigationRef.navigate('TagEditor', { ticket: stash(item) });
+    };
+    const openAudioInfo = () => {
+        close();
+        navigationRef.navigate('AudioInfo', { ticket: stash(item) });
     };
     const addToQueue = () => {
         player.enqueue(item).catch(failed);
@@ -446,6 +457,27 @@ function MusicItemOptionsPanelView({
                     icon="pencil"
                     label={t('musicItemOptionsPanel.actions.editLyric')}
                     onPress={editLyric}
+                />
+                <PanelRow
+                    icon="star"
+                    label={t('musicItemOptionsPanel.actions.rating.label')}
+                    value={rating > 0 ? '★'.repeat(rating) : undefined}
+                    onPress={() => {
+                        close();
+                        showRatingPanel({ item });
+                    }}
+                />
+                {isLocal || hasLocalFile ? (
+                    <PanelRow
+                        icon="tags"
+                        label={t('musicItemOptionsPanel.actions.editTags.label')}
+                        onPress={editTags}
+                    />
+                ) : null}
+                <PanelRow
+                    icon="info"
+                    label={t('musicItemOptionsPanel.actions.audioInfo.label')}
+                    onPress={openAudioInfo}
                 />
 
                 {/* 信息行：放在操作之后（查得少）；标签自带值，点按复制该值，不离开面板 */}

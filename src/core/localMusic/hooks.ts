@@ -65,6 +65,25 @@ export function useLocalSort(): LocalSort {
     return useMemo(() => validateSort(raw), [raw]);
 }
 
+/** 最近添加的本地曲目（按首次发现时间倒序，供自动分类「最近添加」） */
+export function useRecentlyAddedMusic(limit = 100): readonly MusicItem[] {
+    const library = useLazyLibrary();
+    return useMemo(() => {
+        if (!library) {
+            return EMPTY;
+        }
+        const entries: { item: MusicItem; addedAt: number }[] = [];
+        for (const [path, item] of Object.entries(library.musicByPath)) {
+            entries.push({
+                item,
+                addedAt: library.files[path]?.addedAt ?? 0,
+            });
+        }
+        entries.sort((a, b) => b.addedAt - a.addedAt);
+        return entries.slice(0, limit).map(entry => entry.item);
+    }, [library, limit]);
+}
+
 /** 全部本地曲目（按全局排序）；响应扫描完成 + 排序变更 */
 export function useLocalMusicList(): readonly MusicItem[] {
     const library = useLazyLibrary();

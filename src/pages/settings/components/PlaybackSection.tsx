@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 
 import { Section } from '@/components/ui/Section';
+import { useConfig } from '@/core/config';
 import { useT } from '@/i18n';
 import { useAudioEffectSummary } from '@/widgets/hooks/useAudioEffectSummary';
 
@@ -28,6 +29,7 @@ export function PlaybackSection() {
     const t = useT();
     const navigation = useNavigation();
     const audioEffectSummary = useAudioEffectSummary();
+    const replayGain = useConfig('playback.replayGain') ?? false;
     return (
         <Section title={t('settings.playback.section')}>
             <SwitchRow
@@ -95,6 +97,63 @@ export function PlaybackSection() {
                         label: t('settings.qualityFallbackOption.desc'),
                     },
                 ]}
+            />
+            <SwitchRow
+                configKey="playback.replayGain"
+                label={t('settings.playback.replayGain')}
+                description={t('settings.playback.replayGainHint')}
+            />
+            {replayGain ? (
+                <ChoiceRow
+                    configKey="playback.replayGainMode"
+                    label={t('settings.playback.replayGainMode')}
+                    options={[
+                        {
+                            value: 'track',
+                            label: t(
+                                'settings.playback.replayGainModeOption.track',
+                            ),
+                        },
+                        {
+                            value: 'album',
+                            label: t(
+                                'settings.playback.replayGainModeOption.album',
+                            ),
+                        },
+                    ]}
+                />
+            ) : null}
+            {replayGain ? (
+                <ChoiceRow
+                    configKey="playback.replayGainPreamp"
+                    label={t('settings.playback.replayGainPreamp')}
+                    options={[-6, -3, 0, 3, 6].map(value => ({
+                        value,
+                        label: `${value > 0 ? '+' : ''}${value} dB`,
+                    }))}
+                />
+            ) : null}
+            {replayGain ? (
+                <SwitchRow
+                    configKey="playback.replayGainPreventClip"
+                    label={t('settings.playback.replayGainPreventClip')}
+                />
+            ) : null}
+            <ChoiceRow
+                configKey="playback.crossfadeSeconds"
+                label={t('settings.playback.crossfade')}
+                options={[0, 2, 4, 6, 8, 12].map(value => ({
+                    value,
+                    label:
+                        value === 0
+                            ? t('settings.playback.crossfadeOff')
+                            : `${value}s`,
+                }))}
+            />
+            <SwitchRow
+                configKey="playback.rememberPosition"
+                label={t('settings.playback.rememberPosition')}
+                description={t('settings.playback.rememberPositionHint')}
             />
             <ActionRow
                 label={t('media.audioEffect.title')}

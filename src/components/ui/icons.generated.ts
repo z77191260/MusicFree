@@ -7,6 +7,7 @@ import ArrowUpDownIcon from '@/assets/icons/arrow-up-down.svg';
 import ArrowUpToLineIcon from '@/assets/icons/arrow-up-to-line.svg';
 import AudioLinesIcon from '@/assets/icons/audio-lines.svg';
 import BookOpenIcon from '@/assets/icons/book-open.svg';
+import BookmarkIcon from '@/assets/icons/bookmark.svg';
 import BrandBilibiliIcon from '@/assets/icons/brand-bilibili.svg';
 import BrandWechatIcon from '@/assets/icons/brand-wechat.svg';
 import BrandXiaohongshuIcon from '@/assets/icons/brand-xiaohongshu.svg';
@@ -101,8 +102,10 @@ import SkipBackIcon from '@/assets/icons/skip-back.svg';
 import SkipForwardIcon from '@/assets/icons/skip-forward.svg';
 import SlidersVerticalIcon from '@/assets/icons/sliders-vertical.svg';
 import SmartphoneIcon from '@/assets/icons/smartphone.svg';
+import StarIcon from '@/assets/icons/star.svg';
 import SunIcon from '@/assets/icons/sun.svg';
 import SunMoonIcon from '@/assets/icons/sun-moon.svg';
+import TagsIcon from '@/assets/icons/tags.svg';
 import TimerIcon from '@/assets/icons/timer.svg';
 import Trash2Icon from '@/assets/icons/trash-2.svg';
 import TriangleAlertIcon from '@/assets/icons/triangle-alert.svg';
@@ -120,6 +123,7 @@ export type IconName =
     | 'arrow-up-to-line'
     | 'audio-lines'
     | 'book-open'
+    | 'bookmark'
     | 'brand-bilibili'
     | 'brand-wechat'
     | 'brand-xiaohongshu'
@@ -214,8 +218,10 @@ export type IconName =
     | 'skip-forward'
     | 'sliders-vertical'
     | 'smartphone'
+    | 'star'
     | 'sun'
     | 'sun-moon'
+    | 'tags'
     | 'timer'
     | 'trash-2'
     | 'triangle-alert'
@@ -233,6 +239,7 @@ export const iconMap: Record<IconName, FC<SvgProps>> = {
     'arrow-up-to-line': ArrowUpToLineIcon,
     'audio-lines': AudioLinesIcon,
     'book-open': BookOpenIcon,
+    'bookmark': BookmarkIcon,
     'brand-bilibili': BrandBilibiliIcon,
     'brand-wechat': BrandWechatIcon,
     'brand-xiaohongshu': BrandXiaohongshuIcon,
@@ -327,8 +334,10 @@ export const iconMap: Record<IconName, FC<SvgProps>> = {
     'skip-forward': SkipForwardIcon,
     'sliders-vertical': SlidersVerticalIcon,
     'smartphone': SmartphoneIcon,
+    'star': StarIcon,
     'sun': SunIcon,
     'sun-moon': SunMoonIcon,
+    'tags': TagsIcon,
     'timer': TimerIcon,
     'trash-2': Trash2Icon,
     'triangle-alert': TriangleAlertIcon,

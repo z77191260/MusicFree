@@ -1229,6 +1229,7 @@ export {
     useLocalCollections,
     useLocalMusicList,
     useLocalSort,
+    useRecentlyAddedMusic,
     useScanProgress,
     useScanStatus,
 } from './hooks';

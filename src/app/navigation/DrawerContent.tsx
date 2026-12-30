@@ -44,6 +44,7 @@ type DrawerRoute =
     | 'Library'
     | 'SearchPage'
     | 'PlayStats'
+    | 'SmartLists'
     | 'PluginManager'
     | 'BackupRestore'
     | 'Appearance'
@@ -269,6 +270,11 @@ export function DrawerContent(props: DrawerContentComponentProps) {
                         icon="chart-column"
                         label={t('playStats.title')}
                         onPress={() => go('PlayStats')}
+                    />
+                    <DrawerRow
+                        icon="list-music"
+                        label={t('smartLists.title')}
+                        onPress={() => go('SmartLists')}
                     />
 
                     <View style={styles.gap} />

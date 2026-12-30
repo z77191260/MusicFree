@@ -227,6 +227,8 @@ export const audioEngine = {
     setVolume: (volume: number): Promise<void> => Native.setVolume(volume),
     setMixWithOthers: (enabled: boolean): void =>
         Native.setMixWithOthers(enabled),
+    setPauseOnDisconnect: (enabled: boolean): void =>
+        Native.setPauseOnDisconnect(enabled),
     getProgress: (): Promise<Progress> => Native.getProgress(),
     getState: async (): Promise<PlaybackState> =>
         (await Native.getState()) as PlaybackState,

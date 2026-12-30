@@ -62,6 +62,7 @@ jest.mock('@/core/playlist', () => ({
     playlist: {},
 }));
 jest.mock('@/core/plugin', () => ({ usePlugin: () => undefined }));
+jest.mock('@/core/ratings', () => ({ useRating: () => 0, setRating: jest.fn() }));
 jest.mock('@/design', () => {
     const token = new Proxy({}, { get: () => 8 });
     return { layout: token, space: token };
@@ -208,6 +209,8 @@ describe('默认场景（歌单 / 搜索等）', () => {
             'musicItemOptionsPanel.actions.viewComment',
             'musicItemOptionsPanel.actions.searchLyric',
             'musicItemOptionsPanel.actions.editLyric',
+            'musicItemOptionsPanel.actions.rating.label',
+            'musicItemOptionsPanel.actions.audioInfo.label',
             'musicItemOptionsPanel.info.artist',
             'musicItemOptionsPanel.info.album',
             'musicItemOptionsPanel.info.source',

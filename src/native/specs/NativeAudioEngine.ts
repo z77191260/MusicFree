@@ -273,6 +273,8 @@ export interface Spec extends TurboModule {
     /** 线性音量 0..1 */
     setVolume(volume: number): Promise<void>;
     setMixWithOthers(enabled: boolean): void;
+    /** 蓝牙 / 耳机断开（audio becoming noisy）时是否自动暂停；默认开 */
+    setPauseOnDisconnect(enabled: boolean): void;
 
     getProgress(): Promise<Progress>;
     /** 返回 PlaybackState */

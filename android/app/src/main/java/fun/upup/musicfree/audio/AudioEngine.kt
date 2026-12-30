@@ -161,6 +161,7 @@ object AudioEngine {
     private var player: ExoPlayer? = null
     private var mixWithOthers = false
     private var castActive = false
+    private var pauseOnDisconnect = true
     private var session: MediaLibrarySession? = null
 
     /** resolver 在 loader 后台线程读，write 在主线程，需 volatile 保可见性。 */
@@ -326,7 +327,7 @@ object AudioEngine {
         // 音效处理器插在默认 AudioSink 的处理链首位（见 audio/fx）
         val p = ExoPlayer.Builder(appCtx, FxRenderersFactory(appCtx))
             .setAudioAttributes(attrs, true)
-            .setHandleAudioBecomingNoisy(true)
+            .setHandleAudioBecomingNoisy(pauseOnDisconnect)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
         p.addListener(playerListener)
@@ -687,6 +688,13 @@ object AudioEngine {
         currentPlayer.setAudioAttributes(currentPlayer.audioAttributes, !enabled && !castActive)
     }
 
+    /** 蓝牙 / 耳机断开自动暂停：关掉后拔耳机或蓝牙断连不再暂停 */
+    fun setPauseOnDisconnect(enabled: Boolean) = runOnMain {
+        pauseOnDisconnect = enabled
+        val currentPlayer = player ?: return@runOnMain
+        currentPlayer.setHandleAudioBecomingNoisy(enabled && !castActive)
+    }
+
     /** 投放：在主线程拿 ExoPlayer 做输出切换与播放意图监听；播放器还没建时传 null */
     internal fun withPlayer(block: (ExoPlayer?) -> Unit) = runOnMain { block(player) }
 
@@ -701,7 +709,7 @@ object AudioEngine {
         castActive = active
         val p = player ?: return@runOnMain
         p.setAudioAttributes(p.audioAttributes, !active && !mixWithOthers)
-        p.setHandleAudioBecomingNoisy(!active)
+        p.setHandleAudioBecomingNoisy(pauseOnDisconnect && !active)
     }
 
     fun reset() = runOnMain {

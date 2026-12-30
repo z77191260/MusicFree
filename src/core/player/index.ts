@@ -6,6 +6,7 @@
  */
 import { AppState, type AppStateStatus } from 'react-native';
 
+import { decodeCueId } from '@/core/localMusic/cueItem';
 import { delay } from '@/infra/timer';
 import {
     audioEngine,
@@ -14,6 +15,8 @@ import {
 } from '@/native/audioEngine';
 import { isLocalPlatform, isSameMediaRef, mediaKey } from '@/utils/media';
 
+import { flushBookmarks, getBookmark, saveBookmark } from './bookmarks';
+import { OutputGain } from './outputGain';
 import { PlayQueue } from './queue';
 import { PlayerSession } from './session';
 import { SlotController } from './slots';
@@ -79,6 +82,13 @@ export class Player implements IPlayer {
     readonly #resolver: SourceResolver;
     readonly #queue = new PlayQueue();
     readonly #slots: SlotController;
+    readonly #gain: OutputGain;
+    /** 当前 CUE 虚拟曲目的区间（绝对秒，相对整轨文件）；普通曲目为 null */
+    #cueRange: { startSec: number; endSec: number } | null = null;
+    /** CUE 曲目已触达区间终点并触发切歌的防重入标志 */
+    #cueEnded = false;
+    /** 已在本曲播完时清过书签的曲目 key，避免每个进度 tick 重复写 */
+    #bookmarkClearedKey: string | null = null;
     /** getMusicInfo 补充过的显示信息缓存（by mediaKey，会话级 FIFO 有界）：同曲重播直接复用、不重复拉取 */
     readonly #musicInfoCache = new Map<string, Partial<MusicItem>>();
     /** 当前曲由原生内嵌封面补上的地址；只用于下发原生元数据时把它剥掉，不代表任何持久状态 */
@@ -141,6 +151,10 @@ export class Player implements IPlayer {
                 onError: this.#handleError,
             },
         });
+        this.#gain = new OutputGain({
+            config: deps.config,
+            mediaMeta: deps.mediaMeta,
+        });
     }
 
     setup(): Promise<void> {
@@ -162,6 +176,20 @@ export class Player implements IPlayer {
                 ? { maxCacheBytes }
                 : {}),
         });
+        const applyPauseOnDisconnect = (): void => {
+            try {
+                audioEngine.setPauseOnDisconnect(
+                    this.#config.get('playback.autoPauseOnDisconnect') ?? true,
+                );
+            } catch {
+                // 旧原生 / 测试替身无此方法：忽略，保持默认断开暂停
+            }
+        };
+        this.#config.subscribe(
+            ['playback.autoPauseOnDisconnect'],
+            applyPauseOnDisconnect,
+        );
+        applyPauseOnDisconnect();
         // 订阅先于 hydrate：反过来的话，「读完到装上」之间被别处（设置页 / 备份恢复）改掉就收不到，
         // 会一直用旧音质直到下次再改或重启。两步都排在会话恢复之前，恢复抛错也不影响音质就位
         this.#config.subscribe(['basic.defaultPlayQuality'], () => {
@@ -244,9 +272,26 @@ export class Player implements IPlayer {
 
     /** 内部 seek（setup 已完成）：下发 seek、同步 #lastPosition 并保存 checkpoint；不再 await setup，避免嵌套门控打乱命令顺序 */
     async #seekTo(seconds: number): Promise<void> {
-        await this.#slots.seekTo(seconds);
+        const target = this.#cueRange
+            ? this.#cueRange.startSec + Math.max(0, seconds)
+            : seconds;
+        if (this.#cueRange) {
+            this.#cueEnded = false;
+        }
+        await this.#slots.seekTo(target);
         this.#lastPosition = seconds;
         this.#persistPosition(seconds);
+    }
+
+    /** 开播时静默续播到书签位置（不抛错、不打断开播流程） */
+    #seekToSilently(seconds: number): void {
+        void this.#slots
+            .seekTo(seconds)
+            .then(() => {
+                this.#lastPosition = seconds;
+                this.#persistPosition(seconds);
+            })
+            .catch(() => undefined);
     }
 
     async replaceQueueAndPlay(
@@ -647,7 +692,11 @@ export class Player implements IPlayer {
             buffered: 0,
         });
         if (restored.position > 0) {
-            await this.#slots.seekTo(restored.position);
+            await this.#slots.seekTo(
+                this.#cueRange
+                    ? this.#cueRange.startSec + restored.position
+                    : restored.position,
+            );
             this.#lastPosition = restored.position;
             this.#persistPosition(restored.position);
         }
@@ -656,9 +705,29 @@ export class Player implements IPlayer {
     // —— SlotController 回调 ——
 
     #handleCurrentChange = (item: MusicItem | null): void => {
+        // 切歌前先把上一首的播放位置写成书签（落盘并通知 UI）
+        if (
+            this.#currentMusic &&
+            (item === null || !isSameMediaRef(this.#currentMusic, item))
+        ) {
+            this.#savePositionBookmark(
+                this.#currentMusic,
+                this.#lastPosition,
+                this.#lastSavedDuration,
+                true,
+            );
+        }
         this.#currentMusic = item;
         this.#embeddedArtworkUri = null;
         this.#lastPosition = 0;
+        this.#bookmarkClearedKey = null;
+        const cue = item ? decodeCueId(item.id) : null;
+        this.#cueRange =
+            cue && item && isLocalPlatform(item.platform)
+                ? { startSec: cue.startMs / 1000, endSec: cue.endMs / 1000 }
+                : null;
+        this.#cueEnded = false;
+        void this.#gain.setCurrent(item);
         publishCurrentMusic(item); // 进度镜像立即归零，否则切歌瞬间 UI 仍显示上一首位置，直到下个 onProgress
         // 时长基准跟随新曲（等引擎 tick 补真实值）；用规范化落盘值同步镜像与基准
         const nextDuration = this.#session.saveDuration(item?.duration ?? 0);
@@ -682,6 +751,30 @@ export class Player implements IPlayer {
 
     #handlePlaybackStarted = (item: MusicItem): void => {
         this.#startedListeners.forEach(cb => cb(item));
+        this.#gain.onStarted(item);
+        const current = this.#currentMusic;
+        if (this.#cueRange && current && isSameMediaRef(current, item)) {
+            // CUE 虚拟曲目：跳到分轨区间起点
+            if (this.#cueRange.startSec > 0) {
+                void this.#slots
+                    .seekTo(this.#cueRange.startSec)
+                    .catch(() => undefined);
+            }
+        } else if (
+            (this.#config.get('playback.rememberPosition') ?? true) &&
+            this.#lastPosition < 0.5 &&
+            !item.id.startsWith('cue:')
+        ) {
+            // 位置书签：从上次停下的位置续播（极短 / 已近结尾的书签忽略）
+            const saved = getBookmark(item);
+            if (
+                saved &&
+                saved.position >= 10 &&
+                (saved.duration <= 0 || saved.position < saved.duration - 5)
+            ) {
+                this.#seekToSilently(saved.position);
+            }
+        }
         // 真正开播后异步补充显示信息（封面 / 歌手 / 专辑等），失败不影响播放
         this.#enrichNowPlaying(item);
     };
@@ -717,13 +810,31 @@ export class Player implements IPlayer {
 
     #handleStateChange = (state: PlaybackState): void => {
         publishPlaybackState(state);
+        this.#gain.onState(state);
         this.#stateListeners.forEach(cb => cb(state));
         if (state === PlaybackState.Paused) {
             this.#persistPosition(this.#lastPosition); // 暂停 checkpoint
+            flushBookmarks();
         }
     };
 
-    #handleProgress = (progress: Progress): void => {
+    /** 把原生绝对进度映射为相对 CUE 分轨区间的进度；到达区间终点时切下一首 */
+    #mapCueProgress(raw: Progress): Progress {
+        const cue = this.#cueRange;
+        if (!cue) {
+            return raw;
+        }
+        const duration = Math.max(0, cue.endSec - cue.startSec);
+        const position = Math.max(0, raw.position - cue.startSec);
+        if (!this.#cueEnded && raw.position >= cue.endSec - 0.15) {
+            this.#cueEnded = true;
+            void this.skipToNext().catch(() => undefined);
+        }
+        return { ...raw, position, duration };
+    }
+
+    #handleProgress = (rawProgress: Progress): void => {
+        const progress = this.#mapCueProgress(rawProgress);
         this.#lastPosition = progress.position;
         // 时长首次已知 / 变化时落盘：恢复暂停态没有 tick，靠它显示正确总时长（每曲一次，值不变不重复写）
         if (
@@ -741,6 +852,7 @@ export class Player implements IPlayer {
                 ? progress
                 : { ...progress, duration: this.#lastSavedDuration };
         publishProgress(resolved);
+        this.#gain.onProgress(resolved);
         // 节流 checkpoint：连续播放每前进约 POSITION_SAVE_INTERVAL_SEC 落盘一次
         // 兜住崩溃 / 被杀 / 长后台自动推进丢失曲内进度（暂停 / seek / 切歌 / 切后台仍即时落盘）
         if (
@@ -748,6 +860,21 @@ export class Player implements IPlayer {
             POSITION_SAVE_INTERVAL_SEC
         ) {
             this.#persistPosition(progress.position);
+        }
+        // 接近曲终：清掉这首歌的书签（下次从头播放）
+        if (
+            this.#currentMusic &&
+            progress.duration > 0 &&
+            progress.position >= progress.duration - 1.5 &&
+            this.#bookmarkClearedKey !== mediaKey(this.#currentMusic)
+        ) {
+            this.#bookmarkClearedKey = mediaKey(this.#currentMusic);
+            saveBookmark(
+                this.#currentMusic,
+                progress.duration,
+                progress.duration,
+                true,
+            );
         }
         this.#progressListeners.forEach(cb => cb(resolved));
     };
@@ -843,6 +970,29 @@ export class Player implements IPlayer {
     /** 落盘播放位置并同步节流基准：所有位置持久化（checkpoint + 节流）的单一入口；基准取实际落盘值，避免非有限输入毒化节流判断 */
     #persistPosition(seconds: number): void {
         this.#lastSavedPosition = this.#session.savePosition(seconds);
+        if (this.#currentMusic && !this.#cueRange) {
+            this.#savePositionBookmark(
+                this.#currentMusic,
+                seconds,
+                this.#lastSavedDuration,
+                false,
+            );
+        }
+    }
+
+    /** 写一条位置书签（开关关闭时只在 flush 时把挂起更新落盘） */
+    #savePositionBookmark(
+        item: MusicItem,
+        position: number,
+        duration: number,
+        flush: boolean,
+    ): void {
+        if (this.#config.get('playback.rememberPosition') ?? true) {
+            saveBookmark(item, position, duration, flush);
+        }
+        if (flush) {
+            flushBookmarks();
+        }
     }
 
     /** 队列变更后的统一处理：推送 atom 并落盘（前台去抖、后台直落） */

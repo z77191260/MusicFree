@@ -23,6 +23,16 @@ export function CarSection(): ReactElement | null {
                 label={t('settings.car.showLyric')}
                 description={t('settings.car.showLyricHint')}
             />
+            <SwitchRow
+                configKey="playback.autoPauseOnDisconnect"
+                label={t('settings.car.autoPauseOnDisconnect')}
+                description={t('settings.car.autoPauseOnDisconnectHint')}
+            />
+            <SwitchRow
+                configKey="playback.carOpenPlayer"
+                label={t('settings.car.carOpenPlayer')}
+                description={t('settings.car.carOpenPlayerHint')}
+            />
         </Section>
     );
 }

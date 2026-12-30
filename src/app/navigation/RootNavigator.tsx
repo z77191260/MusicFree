@@ -15,6 +15,7 @@ import AboutScreen from '@/pages/about';
 import AppearanceScreen from '@/pages/appearance';
 import ArtistDetailScreen from '@/pages/artistDetail';
 import AudioEffectScreen from '@/pages/audioEffect';
+import AudioInfoScreen from '@/pages/audioInfo';
 import BackupRestoreScreen from '@/pages/backupRestore';
 import DailyRecommendScreen from '@/pages/dailyRecommend';
 import DirectoryBrowserScreen from '@/pages/directoryBrowser';
@@ -44,6 +45,8 @@ import ScanSettingsScreen from '@/pages/scanSettings';
 import SearchInListScreen from '@/pages/searchInList';
 import SearchPageScreen from '@/pages/searchPage';
 import SettingsScreen from '@/pages/settings';
+import SmartListsScreen from '@/pages/smartLists';
+import TagEditorScreen from '@/pages/tagEditor';
 import ThemeEditorScreen from '@/pages/themeEditor';
 import TopListScreen from '@/pages/topList';
 import TopListDetailScreen from '@/pages/topListDetail';
@@ -79,6 +82,9 @@ export function RootNavigator() {
             <Stack.Screen name="SearchPage" component={SearchPageScreen} />
             <Stack.Screen name="History" component={HistoryScreen} />
             <Stack.Screen name="PlayStats" component={PlayStatsScreen} />
+            <Stack.Screen name="SmartLists" component={SmartListsScreen} />
+            <Stack.Screen name="AudioInfo" component={AudioInfoScreen} />
+            <Stack.Screen name="TagEditor" component={TagEditorScreen} />
             <Stack.Screen name="LocalMusic" component={LocalMusicScreen} />
             <Stack.Screen
                 name="LocalCollectionDetail"

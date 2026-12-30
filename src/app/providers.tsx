@@ -7,7 +7,7 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BlurTargetView } from 'expo-blur';
 import { type ReactNode, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { ReduceMotion, ReducedMotionConfig } from 'react-native-reanimated';
@@ -20,6 +20,7 @@ import {
     showToast,
     useHasBlockingOverlay,
 } from '@/components/overlay';
+import { config } from '@/core/config';
 import { errorLog } from '@/core/errorLog';
 import { useColors } from '@/design';
 import { useScreenReaderEnabled } from '@/hooks/useScreenReaderEnabled';
@@ -127,11 +128,29 @@ export function Providers({ children }: { children: ReactNode }) {
                                     <NavigationContainer
                                         ref={navigationRef}
                                         theme={navTheme}
-                                        onReady={() =>
+                                        onReady={() => {
                                             navigationFocus.sync(
                                                 navigationRef.getRootState(),
-                                            )
-                                        }
+                                            );
+                                            // 车机 / 车载场景：启动后自动进入正在播放页
+                                            if (
+                                                Platform.OS === 'android' &&
+                                                (config.get(
+                                                    'playback.carOpenPlayer',
+                                                ) ??
+                                                    false)
+                                            ) {
+                                                setTimeout(() => {
+                                                    if (
+                                                        navigationRef.isReady()
+                                                    ) {
+                                                        navigationRef.navigate(
+                                                            'MusicDetail',
+                                                        );
+                                                    }
+                                                }, 400);
+                                            }
+                                        }}
                                         onStateChange={
                                             navigationFocus.onStateChange
                                         }

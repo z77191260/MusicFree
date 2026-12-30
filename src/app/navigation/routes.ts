@@ -1,5 +1,6 @@
 import type { ArtistDetailParams } from '@/pages/artistDetail';
 import type { AudioEffectParams } from '@/pages/audioEffect';
+import type { AudioInfoParams } from '@/pages/audioInfo';
 import type { DirectoryBrowserParams } from '@/pages/directoryBrowser';
 import type { EditLyricParams } from '@/pages/editLyric';
 import type { EditPlaylistInfoParams } from '@/pages/editPlaylistInfo';
@@ -14,6 +15,7 @@ import type { RestoreResultParams } from '@/pages/restoreResult';
 import type { ScanSettingsParams } from '@/pages/scanSettings';
 import type { SearchInListParams } from '@/pages/searchInList';
 import type { SettingsParams } from '@/pages/settings';
+import type { TagEditorParams } from '@/pages/tagEditor';
 import type { ThemeEditorParams } from '@/pages/themeEditor';
 import type { TopListDetailParams } from '@/pages/topListDetail';
 
@@ -24,6 +26,9 @@ type RootStackParamList = {
     SearchPage: undefined;
     History: undefined;
     PlayStats: undefined;
+    SmartLists: undefined;
+    AudioInfo: AudioInfoParams;
+    TagEditor: TagEditorParams;
     LocalMusic: undefined;
     LocalCollectionDetail: LocalCollectionDetailParams;
     DirectoryBrowser: DirectoryBrowserParams;

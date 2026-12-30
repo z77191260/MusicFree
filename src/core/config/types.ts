@@ -67,6 +67,24 @@ export interface ConfigSchema {
     /** 界面：首页模板（入口区与推荐卡片排布）；空串 = 未手动指定，跟随当前主题绑定的模板 */
     'appearance.homeTemplate': HomeTemplate | '';
 
+    // —— 播放增强（响度 / 过渡 / 续播 / 车机自动化）——
+    /** 响度对齐（ReplayGain）：读本地文件内嵌 ReplayGain 标签，或插件的积分响度，按增益缩放播放音量 */
+    'playback.replayGain': boolean;
+    /** 响度对齐取曲目增益还是专辑增益 */
+    'playback.replayGainMode': 'track' | 'album';
+    /** 响度对齐预放大（dB，-12 ~ +12）；正增益受播放器音量上限 1 截断 */
+    'playback.replayGainPreamp': number;
+    /** 响度对齐防削波：峰值过载时把增益压到不削波 */
+    'playback.replayGainPreventClip': boolean;
+    /** 交叉淡入淡出时长（秒，0 = 关闭/无缝切换；0.5 ~ 12） */
+    'playback.crossfadeSeconds': number;
+    /** 记住每首歌的播放位置，再次播放时从上次位置继续 */
+    'playback.rememberPosition': boolean;
+    /** 蓝牙 / 耳机断开时自动暂停（Android） */
+    'playback.autoPauseOnDisconnect': boolean;
+    /** 车机 / 车机版启动时自动进入正在播放页（Android） */
+    'playback.carOpenPlayer': boolean;
+
     // —— 下载 ——
     /** 下载：最大并发下载数（1–5） */
     'basic.maxDownload': number;
@@ -236,6 +254,14 @@ export const configDefaults: Partial<ConfigSchema> = {
     'basic.playQualityOrder': 'asc',
     'basic.tryChangeSourceWhenPlayFail': false,
     'basic.maxCacheSize': 512 * 1024 * 1024,
+    'playback.replayGain': false,
+    'playback.replayGainMode': 'track',
+    'playback.replayGainPreamp': 0,
+    'playback.replayGainPreventClip': true,
+    'playback.crossfadeSeconds': 0,
+    'playback.rememberPosition': true,
+    'playback.autoPauseOnDisconnect': true,
+    'playback.carOpenPlayer': false,
     'basic.maxHistoryLen': 50,
     /** 歌单默认按加入时间倒序：第一首=最近加入、封面随之 */
     'playlist.defaultMusicSortMode': 'addedAtDesc',
@@ -349,6 +375,14 @@ export const configRules = {
     'basic.tryChangeSourceWhenPlayFail': isBoolean,
     // 沿用 legacy 设置页的产品区间 100MB–8192MB（落库单位为字节）
     'basic.maxCacheSize': integerInRange(100 * 1024 * 1024, 8192 * 1024 * 1024),
+    'playback.replayGain': isBoolean,
+    'playback.replayGainMode': oneOf('track', 'album'),
+    'playback.replayGainPreamp': numberInRange(-12, 12),
+    'playback.replayGainPreventClip': isBoolean,
+    'playback.crossfadeSeconds': numberInRange(0, 12),
+    'playback.rememberPosition': isBoolean,
+    'playback.autoPauseOnDisconnect': isBoolean,
+    'playback.carOpenPlayer': isBoolean,
     // legacy 选项最大 500，此处放宽上限、只挡会撑爆内存的量级
     'basic.maxHistoryLen': integerInRange(1, 1000),
     'playlist.defaultMusicSortMode': oneOf(
