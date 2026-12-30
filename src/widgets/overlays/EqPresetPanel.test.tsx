@@ -14,7 +14,13 @@ import { showEqPresetPanel } from './EqPresetPanel';
 import type { EqPresetPanelOptions } from './EqPresetPanel';
 
 const mockFx = { selectEqPreset: jest.fn() };
-const mockState = { presetId: null as string | null };
+const mockRecordRecent = jest.fn();
+const mockToggleFavorite = jest.fn();
+const mockState = {
+    presetId: null as string | null,
+    recents: [] as string[],
+    favorites: [] as string[],
+};
 const mockLibrary = [
     { id: 'sony-wh1000xm5', brand: 'Sony', name: 'WH-1000XM5' },
     { id: 'sennheiser-hd650', brand: 'Sennheiser', name: 'HD 650' },
@@ -43,6 +49,10 @@ jest.mock('@/core/audioEffect', () => ({
             `${p.brand} ${p.name}`.toLowerCase().includes(query.toLowerCase()),
         ),
     useAutoEqLibrary: () => mockLibrary,
+    recordAutoEqRecent: (id: string) => mockRecordRecent(id),
+    toggleAutoEqFavorite: (id: string) => mockToggleFavorite(id),
+    useAutoEqRecents: () => mockState.recents,
+    useAutoEqFavorites: () => mockState.favorites,
     useEqPresetId: () => mockState.presetId,
     useEqPresetSummary: (id: string | null) => {
         if (!id) {
@@ -141,6 +151,8 @@ function searchInput() {
 beforeEach(() => {
     jest.clearAllMocks();
     mockState.presetId = null;
+    mockState.recents = [];
+    mockState.favorites = [];
 });
 
 afterEach(() => {
@@ -195,4 +207,41 @@ it('没有匹配时显示空态', () => {
     render();
     act(() => searchInput().props.onChangeText('zzz'));
     expect(hasText('autoEqPanel.empty')).toBe(true);
+});
+
+it('有收藏与最近使用时列表头显示对应区块，点块应用并记入最近使用', () => {
+    mockState.recents = ['sennheiser-hd650'];
+    mockState.favorites = ['sony-wh1000xm5'];
+    render();
+    expect(hasText('autoEqPanel.favorites')).toBe(true);
+    expect(hasText('autoEqPanel.recent')).toBe(true);
+    act(() => tile('HD 650')!.props.onPress());
+    expect(mockFx.selectEqPreset).toHaveBeenCalledWith(
+        'builtin/autoeq-sennheiser-hd650',
+    );
+    expect(mockRecordRecent).toHaveBeenCalledWith('sennheiser-hd650');
+});
+
+it('点曲线左上角星标切换收藏', () => {
+    render();
+    const star = renderer.root.findAll(
+        node =>
+            node.props.accessibilityLabel === 'autoEqPanel.a11y.favoriteAdd' &&
+            typeof node.props.onPress === 'function',
+    )[0]!;
+    expect(star.props.accessibilityState).toEqual({ selected: false });
+    act(() => star.props.onPress());
+    expect(mockToggleFavorite).toHaveBeenCalledWith('sony-wh1000xm5');
+});
+
+it('已收藏的曲线星标显示为选中态', () => {
+    mockState.favorites = ['sennheiser-hd650'];
+    render();
+    const stars = renderer.root.findAll(
+        node =>
+            node.props.accessibilityLabel === 'autoEqPanel.a11y.favoriteRemove' &&
+            typeof node.props.onPress === 'function',
+    );
+    expect(stars.length).toBeGreaterThan(0);
+    expect(stars[0]!.props.accessibilityState).toEqual({ selected: true });
 });

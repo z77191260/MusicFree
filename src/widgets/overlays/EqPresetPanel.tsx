@@ -1,6 +1,7 @@
 /**
  * 均衡预设面板（底部 Panel）：顶部搜索框 + 3 列网格浏览 / 搜索均衡曲线
- * - 未输入关键词：为当前设备推荐（有匹配时）+ 按品牌 / 型号排序的全部 AutoEq 耳机曲线（3900+ 条，虚拟化列表）
+ * - 未输入关键词：收藏 + 最近使用 + 为当前设备推荐（有匹配时）+ 按品牌 / 型号排序的全部 AutoEq 耳机曲线（3900+ 条，虚拟化列表）
+ * - 每块曲线左上角星标切换收藏；点块即应用并记入最近使用
  * - 输入关键词：同时匹配内置风格预设、音效包预设与 AutoEq 耳机曲线（品牌 / 型号），点块即应用、面板不收
  * - 均衡器顶部预设条只放常用内置风格预设与自定义；耳机曲线统一在这里找，避免两处重复
  * - 打开时定位当前在用的预设：AutoEq 曲线库里的曲线自动滚到所在行并高亮；风格 / 音效包预设不在浏览列表里，
@@ -8,16 +9,9 @@
  * 渲染在 OverlayHost 里（导航树之外）
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-    FlatList,
-    Pressable,
-    StyleSheet,
-    View,
-    type LayoutChangeEvent,
-} from 'react-native';
+import { FlatList, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 import { definePanel } from '@/components/overlay';
-import { Icon } from '@/components/ui/Icon';
 import { IconButton, iconButtonEdgeInset } from '@/components/ui/IconButton';
 import { Input } from '@/components/ui/Input';
 import { Text } from '@/components/ui/Text';
@@ -25,24 +19,18 @@ import {
     audioEffect,
     browseAutoEq,
     recommendAutoEq,
+    recordAutoEqRecent,
     searchAutoEq,
+    toggleAutoEqFavorite,
+    useAutoEqFavorites,
     useAutoEqLibrary,
+    useAutoEqRecents,
     useEqPresetId,
     useEqPresetSummary,
     useOutputDevice,
 } from '@/core/audioEffect';
-import {
-    borderWidth,
-    fontSize,
-    layout,
-    lineHeightMultiplier,
-    opacity,
-    radius,
-    space,
-    useColors,
-} from '@/design';
+import { layout, space } from '@/design';
 import { useT } from '@/i18n';
-import { EqMiniCurve } from '@/widgets/audioEffect/EqMiniCurve';
 import {
     exportAutoEqPackToFile,
     importAutoEqPackFromFile,
@@ -50,6 +38,16 @@ import {
 import { useEqPresetOptions } from '@/widgets/hooks/useEqPresetOptions';
 import { usePresetLabel } from '@/widgets/hooks/usePresetLabel';
 
+import {
+    AUTOEQ_PREFIX,
+    chunkRows,
+    optionsFromIds,
+    ROW_GAP,
+    ROW_HEIGHT,
+    TileRows,
+} from './EqPresetTiles';
+
+import type { CurveOption } from './EqPresetTiles';
 import type { OverlayProps } from '@/components/overlay';
 
 interface EqPresetPanelOptions {
@@ -57,134 +55,10 @@ interface EqPresetPanelOptions {
     mixerOnScreen?: boolean;
 }
 
-const AUTOEQ_PREFIX = 'builtin/autoeq-';
-const COLUMNS = 3;
-const SELECTED_BORDER = borderWidth.hairline * 2;
-/** 网格行高：卡片上下边框 + 内距 + 迷你曲线 + 间距 + 单行标签行高（固定值，供列表按行定位） */
-const ROW_HEIGHT =
-    SELECTED_BORDER * 2 +
-    space.sm * 2 +
-    space.xl +
-    space.xs +
-    fontSize.sm * lineHeightMultiplier.normal;
-/** 行与行 / 列表头与首行之间的间距，与 styles.content 的 gap 保持一致 */
-const ROW_GAP = space.sm;
+/** 顶部「最近使用 / 收藏」区块最多展示几块（更多内容仍可用搜索找到） */
+const MAX_SHORTCUT_TILES = 12;
 /** 定位当前曲线时目标行停在可视区约 1/3 高度处，上方留几行上下文 */
 const SCROLL_TARGET_POSITION = 0.3;
-
-interface CurveOption {
-    presetId: string;
-    label: string;
-}
-
-function chunkRows(
-    items: readonly CurveOption[],
-): (CurveOption | null)[][] {
-    const rows: (CurveOption | null)[][] = [];
-    for (let i = 0; i < items.length; i += COLUMNS) {
-        const row: (CurveOption | null)[] = items.slice(i, i + COLUMNS);
-        while (row.length < COLUMNS) {
-            row.push(null);
-        }
-        rows.push(row);
-    }
-    return rows;
-}
-
-/** 选中 / 未选中的底色与描边 */
-function useTileColors(selected: boolean) {
-    const colors = useColors();
-    return selected
-        ? { backgroundColor: colors.primarySoft, borderColor: colors.primary }
-        : {
-              backgroundColor: colors.surfaceVariant,
-              borderColor: 'transparent',
-          };
-}
-
-function PresetTile({
-    option,
-    selected,
-    onPress,
-}: {
-    option: CurveOption;
-    selected: boolean;
-    onPress: () => void;
-}) {
-    const tileColors = useTileColors(selected);
-    return (
-        <Pressable
-            onPress={onPress}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
-            accessibilityLabel={option.label}
-            style={({ pressed }) => [
-                styles.card,
-                styles.tile,
-                tileColors,
-                pressed ? styles.pressed : null,
-            ]}
-        >
-            <EqMiniCurve
-                presetId={option.presetId}
-                tone={selected ? 'primary' : 'textSecondary'}
-            />
-            {/* 单行省略：固定行高，任何名称长度都不改变块的大小（列表按行定位依赖固定行高） */}
-            <Text
-                size="sm"
-                lineHeight="normal"
-                color={selected ? 'primary' : 'text'}
-                numberOfLines={1}
-                style={styles.tileLabel}
-            >
-                {option.label}
-            </Text>
-            {selected ? (
-                <View style={styles.check}>
-                    <Icon name="check" size="xs" color="primary" />
-                </View>
-            ) : null}
-        </Pressable>
-    );
-}
-
-function TileRows({
-    rows,
-    presetId,
-    onSelect,
-    onLayout,
-}: {
-    rows: readonly (CurveOption | null)[][];
-    presetId: string | null;
-    onSelect: (presetId: string) => void;
-    /** 仅数据行传入：用于上报固定行高（列表头里的推荐块不传） */
-    onLayout?: (e: LayoutChangeEvent) => void;
-}) {
-    return (
-        <View style={styles.grid} onLayout={onLayout}>
-            {rows.map((row, r) => (
-                <View key={r} style={styles.row}>
-                    {row.map((option, c) =>
-                        option ? (
-                            <PresetTile
-                                key={option.presetId}
-                                option={option}
-                                selected={option.presetId === presetId}
-                                onPress={() => onSelect(option.presetId)}
-                            />
-                        ) : (
-                            // 末行补空位：与块同样的内距与描边宽，flex 等分时宽度才一致
-                            <View
-                                key={`pad-${c}`}
-                                style={[styles.card, styles.tile, styles.filler]}
-                            />
-                        ),
-                    )}
-                </View>
-            ))}
-        </View>
-    );
-}
 
 function EqPresetPanelView({ close }: OverlayProps<EqPresetPanelOptions | void, void>) {
     const t = useT();
@@ -193,8 +67,15 @@ function EqPresetPanelView({ close }: OverlayProps<EqPresetPanelOptions | void, 
     const currentSummary = useEqPresetSummary(presetId);
     const currentLabel = currentSummary ? presetLabel(currentSummary) : '';
     const device = useOutputDevice();
-    const localOptions = useEqPresetOptions(false);
+    // 面板搜索包含参数版音效包预设（几千条）；预设条不列它们
+    const localOptions = useEqPresetOptions(false, true);
     const library = useAutoEqLibrary();
+    const recentIds = useAutoEqRecents();
+    const favoriteIds = useAutoEqFavorites();
+    const favoriteSet = useMemo(
+        () => new Set(favoriteIds.map(id => AUTOEQ_PREFIX + id)),
+        [favoriteIds],
+    );
     const isLibraryCurve = useMemo(
         () =>
             presetId !== null &&
@@ -215,6 +96,26 @@ function EqPresetPanelView({ close }: OverlayProps<EqPresetPanelOptions | void, 
             presetId: AUTOEQ_PREFIX + preset.id,
             label: preset.name,
         })),
+    );
+    const recentRows = useMemo(
+        () =>
+            chunkRows(
+                optionsFromIds(
+                    recentIds.slice(0, MAX_SHORTCUT_TILES),
+                    library,
+                ),
+            ),
+        [library, recentIds],
+    );
+    const favoriteRows = useMemo(
+        () =>
+            chunkRows(
+                optionsFromIds(
+                    favoriteIds.slice(0, MAX_SHORTCUT_TILES),
+                    library,
+                ),
+            ),
+        [favoriteIds, library],
     );
 
     const items = useMemo<CurveOption[]>(() => {
@@ -302,7 +203,21 @@ function EqPresetPanelView({ close }: OverlayProps<EqPresetPanelOptions | void, 
 
     const apply = (id: string) => {
         audioEffect.selectEqPreset(id);
+        if (id.startsWith(AUTOEQ_PREFIX)) {
+            recordAutoEqRecent(id.slice(AUTOEQ_PREFIX.length));
+        }
     };
+
+    const toggleFavorite = (id: string) => {
+        if (id.startsWith(AUTOEQ_PREFIX)) {
+            toggleAutoEqFavorite(id.slice(AUTOEQ_PREFIX.length));
+        }
+    };
+
+    const shortcutSections = [
+        { key: 'favorites', title: t('autoEqPanel.favorites'), rows: favoriteRows },
+        { key: 'recent', title: t('autoEqPanel.recent'), rows: recentRows },
+    ].filter(section => section.rows.length > 0);
 
     const header = (
         <View
@@ -321,21 +236,45 @@ function EqPresetPanelView({ close }: OverlayProps<EqPresetPanelOptions | void, 
                           count: library.length,
                       })}
             </Text>
-            {trimmed === '' && recommendRows.length > 0 ? (
+            {trimmed === ''
+                ? shortcutSections.map(section => (
+                      <View key={section.key} style={styles.section}>
+                          <Text size="sm" weight="bold" color="primary">
+                              {section.title}
+                          </Text>
+                          <TileRows
+                              rows={section.rows}
+                              presetId={presetId}
+                              favoriteIds={favoriteSet}
+                              onSelect={apply}
+                              onToggleFavorite={toggleFavorite}
+                          />
+                      </View>
+                  ))
+                : null}
+            {trimmed === '' && device.name ? (
                 <View style={styles.section}>
                     <Text size="sm" weight="bold" color="primary">
                         {t('autoEqPanel.recommended')}
                     </Text>
-                    {device.name ? (
+                    <Text size="xs" color="textSecondary">
+                        {t('autoEqPanel.device', { name: device.name })}
+                    </Text>
+                    {recommendRows.length > 0 ? (
+                        <TileRows
+                            rows={recommendRows}
+                            presetId={presetId}
+                            favoriteIds={favoriteSet}
+                            onSelect={apply}
+                            onToggleFavorite={toggleFavorite}
+                        />
+                    ) : (
                         <Text size="xs" color="textSecondary">
-                            {t('autoEqPanel.device', { name: device.name })}
+                            {t('autoEqPanel.notMatched', {
+                                name: device.name,
+                            })}
                         </Text>
-                    ) : null}
-                    <TileRows
-                        rows={recommendRows}
-                        presetId={presetId}
-                        onSelect={apply}
-                    />
+                    )}
                 </View>
             ) : null}
         </View>
@@ -399,7 +338,9 @@ function EqPresetPanelView({ close }: OverlayProps<EqPresetPanelOptions | void, 
                     <TileRows
                         rows={[item]}
                         presetId={presetId}
+                        favoriteIds={favoriteSet}
                         onSelect={apply}
+                        onToggleFavorite={toggleFavorite}
                         onLayout={onItemRowLayout}
                     />
                 )}
@@ -464,41 +405,8 @@ const styles = StyleSheet.create({
     section: {
         gap: space.xs,
     },
-    grid: {
-        gap: space.sm,
-    },
-    row: {
-        flexDirection: 'row',
-        gap: space.sm,
-    },
-    // 网格块与推荐块共用的卡片：未选中时描边透明但宽度照留，选中不改变尺寸
-    card: {
-        alignItems: 'center',
-        gap: space.xs,
-        padding: space.sm,
-        borderRadius: radius.lg,
-        borderWidth: SELECTED_BORDER,
-    },
-    // flex 1 = 基准 0 等分整行：宽度与名称长短无关
-    tile: {
-        flex: 1,
-    },
-    tileLabel: {
-        maxWidth: '100%',
-    },
-    filler: {
-        borderColor: 'transparent',
-    },
     footer: {
         marginTop: space.md,
-    },
-    check: {
-        position: 'absolute',
-        top: space.xs,
-        right: space.xs,
-    },
-    pressed: {
-        opacity: opacity.pressed,
     },
 });
 

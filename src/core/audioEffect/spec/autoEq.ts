@@ -201,6 +201,135 @@ function autoeqById(id: string): AutoEqPreset | undefined {
     return currentView().byId.get(id);
 }
 
+/** 品牌别名（中文 / 常见英文叫法）：键为数据里品牌名的小写形式，搜索与设备推荐都靠它转成英文品牌再匹配 */
+const BRAND_ALIASES: Record<string, readonly string[]> = {
+    sennheiser: ['森海塞尔', '森海', '声海'],
+    sony: ['索尼'],
+    apple: ['苹果'],
+    samsung: ['三星'],
+    xiaomi: ['小米', '米家'],
+    redmi: ['红米'],
+    huawei: ['华为'],
+    oneplus: ['一加'],
+    oppo: ['欧珀'],
+    vivo: ['维沃'],
+    realme: ['真我'],
+    meizu: ['魅族'],
+    lenovo: ['联想'],
+    motorola: ['摩托罗拉'],
+    google: ['谷歌'],
+    microsoft: ['微软'],
+    amazon: ['亚马逊'],
+    jabra: ['捷波朗'],
+    plantronics: ['缤特力'],
+    anker: ['安克', '声阔', 'soundcore'],
+    baseus: ['倍思'],
+    edifier: ['漫步者'],
+    '1more': ['万魔'],
+    fiil: ['斐耳'],
+    soundpeats: ['泥炭'],
+    haylou: ['嘿喽'],
+    skullcandy: ['骷髅头'],
+    monster: ['魔声'],
+    marshall: ['马歇尔'],
+    razer: ['雷蛇'],
+    logitech: ['罗技'],
+    steelseries: ['赛睿'],
+    corsair: ['海盗船'],
+    hyperx: ['极度未知'],
+    creative: ['创新'],
+    philips: ['飞利浦'],
+    moondrop: ['水月雨'],
+    fiio: ['飞傲'],
+    hifiman: ['海菲曼', '男人家'],
+    audeze: ['奥蒂兹'],
+    dunu: ['达音科'],
+    simgot: ['兴戈'],
+    'kiwi ears': ['奇异果'],
+    tanchjim: ['天使吉米'],
+    '7hz': ['七赫兹', '七赫'],
+    tfz: ['锦瑟香也'],
+    'audio-technica': ['铁三角'],
+    beyerdynamic: ['拜亚动力', '拜雅', '拜亚', 'beyer'],
+    akg: ['爱科技'],
+    grado: ['歌德'],
+    shure: ['舒尔'],
+    bose: ['博士'],
+    'bowers & wilkins': ['宝华韦健', 'b&w'],
+    'bang & olufsen': ['b&o'],
+    koss: ['高斯'],
+    focal: ['劲浪'],
+    denon: ['天龙'],
+    yamaha: ['雅马哈'],
+    pioneer: ['先锋'],
+    onkyo: ['安桥'],
+    panasonic: ['松下'],
+    etymotic: ['音特美'],
+    westone: ['威士顿'],
+    'campfire audio': ['篝火'],
+    shokz: ['韶音'],
+    aftershokz: ['韶音'],
+    fostex: ['丰达'],
+    ultrasone: ['极致'],
+    'soundmagic': ['声美'],
+    superlux: ['舒伯乐'],
+    takstar: ['得胜'],
+    somic: ['硕美科'],
+    aune: ['奥莱尔'],
+    shanling: ['山灵'],
+    hiby: ['海贝'],
+    cayin: ['凯音'],
+    ibasso: ['艾巴索'],
+    meze: ['梅泽'],
+};
+
+/** 别名表反向索引：长别名优先替换，避免「拜亚」先命中「拜亚动力」 */
+const ALIAS_ENTRIES: readonly { alias: string; brand: string }[] = Object.entries(
+    BRAND_ALIASES,
+)
+    .flatMap(([brand, aliases]) =>
+        aliases.map(alias => ({
+            alias: alias.toLowerCase(),
+            brand: brand.replace(/[^a-z0-9]+/g, ''),
+        })),
+    )
+    .filter(entry => entry.brand.length > 0)
+    .sort((a, b) => b.alias.length - a.alias.length);
+
+/** 设备名里的中文 / 别名先换成英文品牌（如「小米 Buds 5」→ xiaomi buds 5） */
+function translateDeviceAliases(text: string): string {
+    let out = text.toLowerCase();
+    for (const entry of ALIAS_ENTRIES) {
+        if (out.includes(entry.alias)) {
+            out = out.split(entry.alias).join(` ${entry.brand} `);
+        }
+    }
+    return out;
+}
+
+/** 品牌的别名文本（拼到搜索索引里，中文品牌名也能搜到） */
+function brandAliasText(brand: string | undefined): string {
+    if (!brand) {
+        return '';
+    }
+    const aliases = BRAND_ALIASES[brand.toLowerCase()];
+    return aliases ? aliases.join(' ') : '';
+}
+
+/** 型号搜索里没实际意义的通用词（只输入它们时忽略，搭配品牌一起输入时不影响） */
+const CJK_GENERIC_TERMS = new Set([
+    '耳机',
+    '蓝牙',
+    '耳塞',
+    '头戴',
+    '入耳',
+    '音箱',
+    '音响',
+    '无线',
+    '有线',
+    '耳麦',
+]);
+
 /** 归一成可比较的紧凑串（小写、去标点空格） */
 function compactText(text: string): string {
     return text.toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -211,7 +340,7 @@ function getSearchIndex() {
     if (!current.search) {
         current.search = current.list.map(preset => ({
             preset,
-            haystack: `${preset.brand ?? ''} ${preset.name}`.toLowerCase(),
+            haystack: `${preset.brand ?? ''} ${preset.name} ${brandAliasText(preset.brand)}`.toLowerCase(),
         }));
     }
     return current.search;
@@ -222,14 +351,16 @@ function getSearchIndex() {
  * 空关键词返回空数组；已按品牌 + 型号排好序，前缀命中的排前面
  */
 function searchAutoEq(query: string, limit = 80): readonly AutoEqPreset[] {
-    const terms = query
+    const rawTerms = query
         .trim()
         .toLowerCase()
         .split(/\s+/)
         .filter(term => term.length > 0);
-    if (terms.length === 0) {
+    if (rawTerms.length === 0) {
         return [];
     }
+    const specific = rawTerms.filter(term => !CJK_GENERIC_TERMS.has(term));
+    const terms = specific.length > 0 ? specific : rawTerms;
     const prefix = terms[0]!;
     const matched: { preset: AutoEqPreset; rank: number }[] = [];
     for (const row of getSearchIndex()) {
@@ -238,10 +369,15 @@ function searchAutoEq(query: string, limit = 80): readonly AutoEqPreset[] {
         }
         const name = row.preset.name.toLowerCase();
         const brand = (row.preset.brand ?? '').toLowerCase();
+        const alias = brandAliasText(row.preset.brand).toLowerCase();
         const rank =
-            name.startsWith(prefix) || brand.startsWith(prefix)
+            name.startsWith(prefix) ||
+            brand.startsWith(prefix) ||
+            alias.startsWith(prefix)
                 ? 0
-                : name.includes(prefix) || brand.includes(prefix)
+                : name.includes(prefix) ||
+                  brand.includes(prefix) ||
+                  alias.includes(prefix)
                 ? 1
                 : 2;
         matched.push({ preset: row.preset, rank });
@@ -255,16 +391,87 @@ function searchAutoEq(query: string, limit = 80): readonly AutoEqPreset[] {
     return matched.slice(0, limit).map(row => row.preset);
 }
 
+/** 设备名里不代表型号的通用词（"Buds"/"Pro"/"Bluetooth" 等）：不能只靠它们推荐 */
+const DEVICE_GENERIC_TOKENS = new Set([
+    'bluetooth',
+    'audio',
+    'headset',
+    'headphones',
+    'headphone',
+    'earbuds',
+    'earbud',
+    'earphone',
+    'earphones',
+    'bt',
+    'a2dp',
+    'handsfree',
+    'handfree',
+    'wireless',
+    'stereo',
+    'speaker',
+    'speakers',
+    'bud',
+    'buds',
+    'pro',
+    'plus',
+    'max',
+    'anc',
+    'on',
+    'off',
+    'le',
+    'ldac',
+    'aptx',
+    'sbc',
+    'aac',
+    'hd',
+    'mini',
+    'lite',
+    'se',
+    'sound',
+    'music',
+    'gen',
+    'generation',
+    'edition',
+    'version',
+    'usb',
+    'pair',
+    'new',
+]);
+
+/** 拆成小写字母数字词 */
+function textTokens(text: string): string[] {
+    return text
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter(token => token.length > 0);
+}
+
+/** 型号名去掉通用词后剩下的有区分度的词 */
+function distinctNameTokens(name: string): string[] {
+    return textTokens(name).filter(
+        token => token.length >= 2 && !DEVICE_GENERIC_TOKENS.has(token),
+    );
+}
+
 /**
- * 按当前输出设备名推荐 AutoEq 型号（蓝牙名常带品牌前缀 / 后缀噪声）
- * 匹配：归一后的完整「品牌+型号」或「型号」彼此包含；命中数不足时返回空数组
+ * 按当前输出设备名推荐 AutoEq 型号（蓝牙名常带品牌前缀 / 后缀噪声，也可能是中文设备名）
+ * 匹配顺序：归一后的完整「品牌+型号」或「型号」互相包含；其次型号的区分词全部出现在设备名里
+ * 只在通用词（Buds / Pro / Speaker 等）上重合不算命中；找不到时返回空数组，由界面提示未匹配
  */
 function recommendAutoEq(
     deviceName: string,
     limit = 5,
 ): readonly AutoEqPreset[] {
-    const device = compactText(deviceName);
-    if (device.length < 4) {
+    const translated = translateDeviceAliases(deviceName);
+    const device = compactText(translated);
+    if (device.length < 3) {
+        return [];
+    }
+    // 设备名只有通用词（"Bluetooth Speaker" / "Buds Pro"）时没有可匹配的型号
+    const deviceDistinct = textTokens(translated).filter(
+        token => token.length >= 2 && !DEVICE_GENERIC_TOKENS.has(token),
+    );
+    if (deviceDistinct.length === 0) {
         return [];
     }
     const scored: { preset: AutoEqPreset; score: number }[] = [];
@@ -276,12 +483,18 @@ function recommendAutoEq(
         const fullCompact = compactText(
             `${preset.brand ?? ''}${preset.name}`,
         );
+        // 只有通用词的型号（"Buds" / "Buds Pro"）不能靠型号名直接命中
+        const hasDistinctName = distinctNameTokens(preset.name).length > 0;
         let score = 0;
-        if (device === fullCompact || device === nameCompact) {
+        if (device === fullCompact || (device === nameCompact && hasDistinctName)) {
             score = 1000;
         } else if (fullCompact.length >= 4 && device.includes(fullCompact)) {
             score = 900 - (device.length - fullCompact.length);
-        } else if (nameCompact.length >= 4 && device.includes(nameCompact)) {
+        } else if (
+            nameCompact.length >= 5 &&
+            hasDistinctName &&
+            device.includes(nameCompact)
+        ) {
             score = 850 - (device.length - nameCompact.length);
         } else if (
             device.length >= 5 &&
@@ -318,9 +531,12 @@ function browseAutoEq(limit = 60, offset = 0): readonly AutoEqPreset[] {
 
 /** 官方 AutoEq 曲线包（.mfeffect）的包 id：包内预设与内置曲线库一一重复，预设列表里按它去重 */
 const AUTOEQ_CURVE_PACK_ID = 'starlisle-autoeq-curves';
+/** AutoEq 参数版曲线包的包 id：几千条参数曲线不进预设条，只在「均衡预设」面板里搜索 */
+const AUTOEQ_PARAMETRIC_PACK_ID = 'starlisle-autoeq-parametric';
 
 export {
     AUTOEQ_CURVE_PACK_ID,
+    AUTOEQ_PARAMETRIC_PACK_ID,
     AUTOEQ_LIBRARY,
     autoEqLibrary,
     browseAutoEq,

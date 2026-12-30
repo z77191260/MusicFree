@@ -2431,12 +2431,19 @@
   },
   "autoEqPanel": {
     "title": "AutoEq headphone curves",
-    "searchPlaceholder": "Search brand or model (e.g. Sony WH-1000XM5)",
+    "searchPlaceholder": "Search brand or model (e.g. Sony WH-1000XM5, 小米)",
     "browseHint": "{count} curves · scroll or type a brand / model",
     "empty": "No matching models",
     "device": "Current device: {name}",
     "recommended": "Recommended for this device",
-    "selected": "Applied"
+    "recent": "Recently used",
+    "favorites": "Favorites",
+    "notMatched": "No curve matched “{name}”. Search a brand or model (Chinese brands like 小米 / 华为 also work).",
+    "selected": "Applied",
+    "a11y": {
+      "favoriteAdd": "Add {name} to favorites",
+      "favoriteRemove": "Remove {name} from favorites"
+    }
   },
   "smartListSettings": {
     "title": "Smart list settings",

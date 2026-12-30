@@ -56,8 +56,8 @@ const TEXT_MAX = {
     knobLabel: 64,
 } as const;
 
-/** 一个包最多几个预设：官方 AutoEq 曲线包约 3900 条，留余量 */
-const MAX_PACK_PRESETS = 4096;
+/** 一个包最多几个预设：AutoEq 参数版全量包约 6800 条，留余量 */
+const MAX_PACK_PRESETS = 8192;
 /** 一个预设最多几个旋钮 */
 const MAX_KNOBS = 2;
 /** 一个旋钮最多驱动几个参数 */

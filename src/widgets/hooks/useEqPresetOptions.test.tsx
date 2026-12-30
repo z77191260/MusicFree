@@ -19,10 +19,18 @@ const mockPresets = [
         packName: 'StarIsle AutoEq',
         packId: 'starlisle-autoeq-curves',
     },
+    {
+        id: 'starlisle-autoeq-parametric/peq-1',
+        builtin: false,
+        name: 'Sony WH-1000XM5 (参数版)',
+        packName: 'StarIsle AutoEq Parametric',
+        packId: 'starlisle-autoeq-parametric',
+    },
 ];
 
 jest.mock('@/core/audioEffect', () => ({
     AUTOEQ_CURVE_PACK_ID: 'starlisle-autoeq-curves',
+    AUTOEQ_PARAMETRIC_PACK_ID: 'starlisle-autoeq-parametric',
     FLAT_EQ_PRESET_ID: 'builtin/flat',
     useEqPresets: () => mockPresets,
 }));
@@ -31,10 +39,10 @@ jest.mock('./usePresetLabel', () => ({
     usePresetLabel: () => (p: { name: string }) => p.name,
 }));
 
-function optionsOf(): readonly EqPresetOption[] {
+function optionsOf(includeParametricPack = false): readonly EqPresetOption[] {
     let result: readonly EqPresetOption[] = [];
     function Probe() {
-        result = useEqPresetOptions();
+        result = useEqPresetOptions(true, includeParametricPack);
         return null;
     }
     act(() => {
@@ -46,6 +54,15 @@ function optionsOf(): readonly EqPresetOption[] {
 it('官方 AutoEq 曲线包预设与内置曲线库重复，不进选项列表', () => {
     expect(optionsOf().map(o => o.presetId)).not.toContain(
         'starlisle-autoeq-curves/autoeq-sony-wh-1000xm5',
+    );
+});
+
+it('参数版音效包预设默认不进预设条，显式包含时才出现', () => {
+    expect(optionsOf().map(o => o.presetId)).not.toContain(
+        'starlisle-autoeq-parametric/peq-1',
+    );
+    expect(optionsOf(true).map(o => o.presetId)).toContain(
+        'starlisle-autoeq-parametric/peq-1',
     );
 });
 

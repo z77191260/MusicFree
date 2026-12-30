@@ -2356,12 +2356,19 @@
   },
   "autoEqPanel": {
     "title": "AutoEq 耳機曲線",
-    "searchPlaceholder": "搜尋品牌或型號（如 Sony WH-1000XM5）",
+    "searchPlaceholder": "搜尋品牌或型號（如 Sony WH-1000XM5、小米）",
     "browseHint": "共 {count} 條曲線 · 捲動或輸入品牌 / 型號篩選",
     "empty": "沒有符合的型號",
     "device": "目前裝置：{name}",
     "recommended": "為目前裝置推薦",
-    "selected": "已套用"
+    "recent": "最近使用",
+    "favorites": "收藏",
+    "notMatched": "找不到「{name}」的對應曲線，可搜尋品牌或型號（支援中文品牌，如 小米、華為、索尼）",
+    "selected": "已套用",
+    "a11y": {
+      "favoriteAdd": "收藏 {name}",
+      "favoriteRemove": "取消收藏 {name}"
+    }
   },
   "smartListSettings": {
     "title": "自動分類設定",

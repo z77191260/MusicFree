@@ -4,6 +4,7 @@
  */
 import {
     AUTOEQ_CURVE_PACK_ID,
+    AUTOEQ_PARAMETRIC_PACK_ID,
     FLAT_EQ_PRESET_ID,
     useEqPresets,
 } from '@/core/audioEffect';
@@ -20,18 +21,27 @@ interface EqPresetOption {
 /** 内置 AutoEq 耳机预设 id 前缀：默认不进均衡器顶部预设条（由「均衡预设」面板的曲线库 / 搜索选择） */
 const AUTOEQ_BUILTIN_PREFIX = 'builtin/autoeq-';
 
-function useEqPresetOptions(includeAutoEq = true): readonly EqPresetOption[] {
+/**
+ * @param includeAutoEq 是否包含内置 AutoEq 耳机曲线预设
+ * @param includeParametricPack 是否包含 AutoEq 参数版音效包预设（默认不含：几千条不能进预设条）
+ */
+function useEqPresetOptions(
+    includeAutoEq = true,
+    includeParametricPack = false,
+): readonly EqPresetOption[] {
     const t = useT();
     const presetLabel = usePresetLabel();
     const presets = useEqPresets();
     // 十来项，每次渲染现算即可；目录里内置在前、音效包在后，只需把原声提到最前
     const flat = presets.filter(p => p.id === FLAT_EQ_PRESET_ID);
-    // 官方 AutoEq 曲线包里的预设有几千条，跟内置曲线库一一重复：不进预设条 / 全部预设，
-    // 曲线统一由「均衡预设」面板的曲线库 / 搜索选（避免几千个重复 chip 卡死界面）
+    // 官方 AutoEq 曲线包里的预设有几千条，跟内置曲线库一一重复：不进预设条 / 全部预设；
+    // 参数版音效包同理（几千条），只在「均衡预设」面板的搜索里出现，避免几千个 chip 卡死界面
     const rest = presets.filter(
         p =>
             p.id !== FLAT_EQ_PRESET_ID &&
             p.packId !== AUTOEQ_CURVE_PACK_ID &&
+            (includeParametricPack ||
+                p.packId !== AUTOEQ_PARAMETRIC_PACK_ID) &&
             (includeAutoEq || !p.id.startsWith(AUTOEQ_BUILTIN_PREFIX)),
     );
     return [

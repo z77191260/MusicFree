@@ -582,8 +582,9 @@ export { downsampleBands, getOutputDevice, readFxStats, readSpectrum, SPECTRUM_B
 export type { AudioOutputDevice, AudioOutputKind, FxStats } from './telemetry';
 export { isOutputKind, normalizeDeviceName, scopeKey, trackKeyOf, trackLabelOf } from './bindings';
 export { FLAT_EQ_PRESET_ID } from './catalog';
-export { autoEqLibrary, AUTOEQ_CURVE_PACK_ID, AUTOEQ_LIBRARY, browseAutoEq, recommendAutoEq, searchAutoEq } from './spec/autoEq';
+export { autoEqLibrary, AUTOEQ_CURVE_PACK_ID, AUTOEQ_LIBRARY, AUTOEQ_PARAMETRIC_PACK_ID, browseAutoEq, recommendAutoEq, searchAutoEq } from './spec/autoEq';
 export { AUTOEQ_PACK_FILE_NAME, exportAutoEqPackText, importAutoEqPackText, MAX_AUTOEQ_PACK_BYTES, useAutoEqLibrary, useAutoEqLibraryVersion } from './autoEqPack';
+export { recordAutoEqRecent, toggleAutoEqFavorite, useAutoEqFavorites, useAutoEqRecents } from './autoEqHistory';
 export type { AutoEqPreset } from './spec/autoEq';
 export { GRAPHIC_EQ, VOLUME_BOOST } from './spec/limits';
 export { frequencyGrid } from './spec/response';
