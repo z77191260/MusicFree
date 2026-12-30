@@ -3,7 +3,7 @@
  * 点选即应用对应图形均衡曲线（走 audioEffect.selectEqPreset，大库预设按需构造）；面板不自动关，方便边听边换
  */
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { definePanel } from '@/components/overlay';
 import { Icon } from '@/components/ui/Icon';
@@ -33,7 +33,6 @@ import type { OverlayProps } from '@/components/overlay';
 import type { AutoEqPreset } from '@/core/audioEffect';
 
 const AUTOEQ_PREFIX = 'builtin/autoeq-';
-const RESULT_LIMIT = 100;
 
 function AutoEqRow({
     preset,
@@ -89,6 +88,7 @@ function AutoEqPanelView({ close }: OverlayProps<void, void>) {
     const presetId = useEqPresetId();
     const device = useOutputDevice();
     const [query, setQuery] = useState('');
+    const trimmed = query.trim();
 
     const recommendations = useMemo(
         () => (device.name ? recommendAutoEq(device.name, 5) : []),
@@ -96,15 +96,53 @@ function AutoEqPanelView({ close }: OverlayProps<void, void>) {
     );
     const results = useMemo(
         () =>
-            query.trim()
-                ? searchAutoEq(query, RESULT_LIMIT)
-                : browseAutoEq(60),
-        [query],
+            trimmed
+                ? searchAutoEq(trimmed, AUTOEQ_LIBRARY.length)
+                : browseAutoEq(AUTOEQ_LIBRARY.length),
+        [trimmed],
     );
 
     const apply = (preset: AutoEqPreset) => {
         audioEffect.selectEqPreset(AUTOEQ_PREFIX + preset.id);
     };
+
+    const header = (
+        <View style={styles.section}>
+            {recommendations.length > 0 && trimmed === '' ? (
+                <>
+                    <Text size="sm" weight="bold" color="primary">
+                        {t('autoEqPanel.recommended')}
+                    </Text>
+                    {device.name ? (
+                        <Text size="xs" color="textSecondary">
+                            {t('autoEqPanel.device', {
+                                name: device.name,
+                            })}
+                        </Text>
+                    ) : null}
+                    {recommendations.map(preset => (
+                        <AutoEqRow
+                            key={`recommend-${preset.id}`}
+                            preset={preset}
+                            selected={presetId === AUTOEQ_PREFIX + preset.id}
+                            onPress={() => apply(preset)}
+                        />
+                    ))}
+                </>
+            ) : null}
+            <Text
+                size="xs"
+                color="textSecondary"
+                style={recommendations.length > 0 && trimmed === '' ? styles.count : null}
+            >
+                {trimmed
+                    ? `${results.length}`
+                    : t('autoEqPanel.browseHint', {
+                          count: AUTOEQ_LIBRARY.length,
+                      })}
+            </Text>
+        </View>
+    );
 
     return (
         <View style={styles.root}>
@@ -135,64 +173,34 @@ function AutoEqPanelView({ close }: OverlayProps<void, void>) {
                     size="md"
                 />
             </View>
-            <ScrollView
+            <FlatList
                 style={styles.body}
                 contentContainerStyle={styles.content}
-                keyboardShouldPersistTaps="handled"
-            >
-                {recommendations.length > 0 && query.trim() === '' ? (
-                    <View style={styles.section}>
-                        <Text size="sm" weight="bold" color="primary">
-                            {t('autoEqPanel.recommended')}
-                        </Text>
-                        {device.name ? (
-                            <Text size="xs" color="textSecondary">
-                                {t('autoEqPanel.device', {
-                                    name: device.name,
-                                })}
-                            </Text>
-                        ) : null}
-                        {recommendations.map(preset => (
-                            <AutoEqRow
-                                key={preset.id}
-                                preset={preset}
-                                selected={
-                                    presetId === AUTOEQ_PREFIX + preset.id
-                                }
-                                onPress={() => apply(preset)}
-                            />
-                        ))}
-                    </View>
-                ) : null}
-                <View style={styles.section}>
-                    <Text size="xs" color="textSecondary">
-                        {query.trim()
-                            ? `${results.length}`
-                            : t('autoEqPanel.browseHint', {
-                                  count: AUTOEQ_LIBRARY.length,
-                              })}
+                data={results}
+                keyExtractor={preset => preset.id}
+                renderItem={({ item }) => (
+                    <AutoEqRow
+                        preset={item}
+                        selected={presetId === AUTOEQ_PREFIX + item.id}
+                        onPress={() => apply(item)}
+                    />
+                )}
+                extraData={presetId}
+                ListHeaderComponent={header}
+                ListEmptyComponent={
+                    <Text size="sm" color="textSecondary">
+                        {t('autoEqPanel.empty')}
                     </Text>
-                    {results.length === 0 ? (
-                        <Text size="sm" color="textSecondary">
-                            {t('autoEqPanel.empty')}
-                        </Text>
-                    ) : (
-                        results.map(preset => (
-                            <AutoEqRow
-                                key={preset.id}
-                                preset={preset}
-                                selected={
-                                    presetId === AUTOEQ_PREFIX + preset.id
-                                }
-                                onPress={() => apply(preset)}
-                            />
-                        ))
-                    )}
-                </View>
-                <Text size="xs" color="textDisabled">
-                    AutoEq (MIT) · jaakkopasanen/AutoEq
-                </Text>
-            </ScrollView>
+                }
+                ListFooterComponent={
+                    <Text size="xs" color="textDisabled" style={styles.footer}>
+                        AutoEq (MIT) · jaakkopasanen/AutoEq
+                    </Text>
+                }
+                initialNumToRender={20}
+                windowSize={7}
+                keyboardShouldPersistTaps="handled"
+            />
         </View>
     );
 }
@@ -226,10 +234,17 @@ const styles = StyleSheet.create({
     content: {
         paddingHorizontal: layout.screenGutter,
         paddingBottom: space.lg,
-        gap: space.md,
+        gap: space.xs,
     },
     section: {
         gap: space.xs,
+        marginBottom: space.sm,
+    },
+    count: {
+        marginTop: space.sm,
+    },
+    footer: {
+        marginTop: space.md,
     },
     row: {
         flexDirection: 'row',
