@@ -18,6 +18,7 @@ import { useT } from '@/i18n';
 import { firstNonBlank } from '@/utils/text';
 
 import { CompactEntryTiles } from './CompactEntryTiles';
+import { HomeSmartLists } from './HomeSmartLists';
 import { HomeTemplateFrame } from './HomeTemplateFrame';
 
 import type { IconName } from '@/components/ui/icons.generated';
@@ -179,6 +180,7 @@ export function HomeDiscoverEntries({ flush = false }: { flush?: boolean }) {
                 />
             </View>
             <CompactEntryTiles />
+            <HomeSmartLists />
         </HomeTemplateFrame>
     );
 }

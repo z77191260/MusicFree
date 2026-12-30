@@ -2,7 +2,8 @@
  * 自动分类页：按本地库 / 播放统计 / 评分 / 历史 / 书签 / CUE 分轨自动聚合曲目
  * 顶部切换分类，点曲目以当前列表为队列播放；进入条目「更多」沿用单曲操作面板
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useRoute, type RouteProp } from '@react-navigation/native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { AppBar } from '@/components/layout/AppBar';
@@ -19,6 +20,12 @@ import { player, useHasCurrentMusic } from '@/core/player';
 import { useBookmarks } from '@/core/player/bookmarks';
 import { usePlayStats } from '@/core/playStats';
 import { useRatings } from '@/core/ratings';
+import {
+    SMART_LIST_CATEGORIES,
+    dedupeByKey,
+    statToItem,
+    type SmartListCategory,
+} from '@/core/smartLists';
 import { borderWidth, radius, space, useColors } from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
@@ -28,51 +35,11 @@ import { MusicBar } from '@/widgets/MusicBar';
 import { MusicRow } from '@/widgets/MusicRow';
 import { showMusicItemOptionsPanel } from '@/widgets/overlays/MusicItemOptionsPanel';
 
-import type { TrackStat } from '@/core/playStats/types';
 import type { MusicItem } from '@/types';
 
-type Category =
-    | 'recentAdded'
-    | 'mostPlayed'
-    | 'topRated'
-    | 'recentPlayed'
-    | 'bookmarks'
-    | 'cue';
+type Category = SmartListCategory;
 
-const CATEGORIES: readonly Category[] = [
-    'recentAdded',
-    'mostPlayed',
-    'topRated',
-    'recentPlayed',
-    'bookmarks',
-    'cue',
-];
-
-function statToItem(stat: TrackStat): MusicItem {
-    return {
-        platform: stat.platform,
-        id: stat.id,
-        title: stat.title,
-        artist: stat.artist,
-        album: stat.album,
-        artwork: stat.artwork,
-        duration: 0,
-    };
-}
-
-function dedupeByKey(items: readonly MusicItem[]): MusicItem[] {
-    const seen = new Set<string>();
-    const result: MusicItem[] = [];
-    for (const item of items) {
-        const key = mediaKey(item);
-        if (seen.has(key)) {
-            continue;
-        }
-        seen.add(key);
-        result.push(item);
-    }
-    return result;
-}
+const CATEGORIES = SMART_LIST_CATEGORIES;
 
 export default function SmartListsScreen() {
     const t = useT();
@@ -86,7 +53,16 @@ export default function SmartListsScreen() {
     const historyItems = useHistory();
     const bookmarkEntries = useBookmarks();
     const { tracks: cueTracks, loading: cueLoading } = useCueLibrary();
-    const [category, setCategory] = useState<Category>('recentAdded');
+    const params = useRoute<RouteProp<{ SmartLists?: { category?: Category } }, 'SmartLists'>>()
+        .params;
+    const [category, setCategory] = useState<Category>(
+        params?.category ?? 'recentAdded',
+    );
+    useEffect(() => {
+        if (params?.category) {
+            setCategory(params.category);
+        }
+    }, [params?.category]);
 
     const items = useMemo<readonly MusicItem[]>(() => {
         switch (category) {

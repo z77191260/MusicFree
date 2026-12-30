@@ -8,6 +8,7 @@ import { DailyRecommendEntryCard } from './DailyRecommendEntryCard';
 import { EntryCards } from './EntryCards';
 import { GuessYouLikeEntryCard } from './GuessYouLikeEntryCard';
 import { HistoryEntryCard } from './HistoryEntryCard';
+import { HomeSmartLists } from './HomeSmartLists';
 
 import type { EntryCardItem } from './EntryCards';
 
@@ -72,15 +73,18 @@ export function useHomeEntryItems(): EntryCardItem[] {
 export function HomeEntries() {
     const items = useHomeEntryItems();
     return (
-        <EntryCards
-            featured={
-                <>
-                    <DailyRecommendEntryCard />
-                    <GuessYouLikeEntryCard />
-                    <HistoryEntryCard />
-                </>
-            }
-            items={items}
-        />
+        <>
+            <EntryCards
+                featured={
+                    <>
+                        <DailyRecommendEntryCard />
+                        <GuessYouLikeEntryCard />
+                        <HistoryEntryCard />
+                    </>
+                }
+                items={items}
+            />
+            <HomeSmartLists />
+        </>
     );
 }

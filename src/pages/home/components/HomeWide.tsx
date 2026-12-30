@@ -26,6 +26,7 @@ import { HistoryEntryCard } from './HistoryEntryCard';
 import { HomeCompactEntries } from './HomeCompactEntries';
 import { HomeDiscoverEntries } from './HomeDiscoverEntries';
 import { useHomeEntryItems } from './HomeEntries';
+import { HomeSmartLists } from './HomeSmartLists';
 
 import type { HomeTemplate } from '@/types';
 
@@ -75,6 +76,7 @@ export function HomeWide({ children, template }: HomeWideProps) {
                                 />
                             ))}
                         </View>
+                        <HomeSmartLists />
                     </>
                 )}
             </ScrollView>

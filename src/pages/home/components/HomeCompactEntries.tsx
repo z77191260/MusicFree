@@ -1,5 +1,6 @@
 import { CompactEntryTiles } from './CompactEntryTiles';
 import { HomeQuickEntries } from './HomeQuickEntries';
+import { HomeSmartLists } from './HomeSmartLists';
 import { HomeTemplateFrame } from './HomeTemplateFrame';
 
 /**
@@ -11,6 +12,7 @@ export function HomeCompactEntries({ flush = false }: { flush?: boolean }) {
         <HomeTemplateFrame flush={flush}>
             <HomeQuickEntries />
             <CompactEntryTiles />
+            <HomeSmartLists />
         </HomeTemplateFrame>
     );
 }
