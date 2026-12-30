@@ -21,11 +21,21 @@ export interface AudioOutputDevice {
     name: string;
     /** AudioDeviceInfo.id；无设备时为 -1 */
     id: number;
+    /** 系统输出采样率（Hz），取不到为 0 */
+    sampleRateHz: number;
+    /** 系统输出缓冲帧数，取不到为 0 */
+    framesPerBuffer: number;
 }
 
 /** 原生模块缺失时按内置输出降级，不让音效初始化失败 */
 const supported = Platform.OS === 'android';
-const fallback: AudioOutputDevice = { kind: 'speaker', name: '', id: -1 };
+const fallback: AudioOutputDevice = {
+    kind: 'speaker',
+    name: '',
+    id: -1,
+    sampleRateHz: 0,
+    framesPerBuffer: 0,
+};
 const noop: Unsubscribe = () => {};
 
 const KINDS: readonly AudioOutputKind[] = [
@@ -46,11 +56,25 @@ function normalize(raw: {
     kind: string;
     name?: string | null;
     id?: number | null;
+    sampleRateHz?: number | null;
+    framesPerBuffer?: number | null;
 }): AudioOutputDevice {
     return {
         kind: toKind(raw.kind),
         name: typeof raw.name === 'string' ? raw.name : '',
         id: typeof raw.id === 'number' && Number.isFinite(raw.id) ? raw.id : -1,
+        sampleRateHz:
+            typeof raw.sampleRateHz === 'number' &&
+            Number.isFinite(raw.sampleRateHz) &&
+            raw.sampleRateHz > 0
+                ? raw.sampleRateHz
+                : 0,
+        framesPerBuffer:
+            typeof raw.framesPerBuffer === 'number' &&
+            Number.isFinite(raw.framesPerBuffer) &&
+            raw.framesPerBuffer > 0
+                ? raw.framesPerBuffer
+                : 0,
     };
 }
 

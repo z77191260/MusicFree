@@ -1876,7 +1876,10 @@
       "crossfadeOff": "關閉（無縫切換）",
       "crossfadeHint": "切歌時淡出淡入；關閉後兩首之間保持無縫銜接",
       "rememberPosition": "記住播放位置",
-      "rememberPositionHint": "再次播放同一首歌時從上次停下的位置繼續"
+      "rememberPositionHint": "再次播放同一首歌時從上次停下的位置繼續",
+      "skipSilence": "跳過靜音",
+      "skipSilenceHint": "自動跳過歌曲中超過 0.1 秒的靜音段（有聲書、現場錄音較有用）",
+      "audioOutput": "音訊輸出"
     },
     "download": {
       "section": "下載",
@@ -2169,7 +2172,10 @@
     "permission": "沒有寫入該檔案的權限（Android 11 以上可能需要「所有檔案存取」權限）",
     "notWritable": "此音訊格式或檔案不可寫入",
     "batchCount": "共 {{count}} 首歌曲",
-    "savedPartial": "已儲存 {{done}} 首，其餘失敗"
+    "savedPartial": "已儲存 {{done}} 首，其餘失敗",
+    "fromFilename": "從檔名填入",
+    "fromFilenameEmpty": "檔名裡沒有解析出可用的標題、藝術家或專輯",
+    "fromFilenameApplied": "已從檔名填入欄位"
   },
   "audioInfo": {
     "title": "音訊資訊",
@@ -2192,5 +2198,33 @@
     "active": "音效鏈已啟用",
     "inactive": "音效鏈未啟用",
     "effects": "音效鏈"
+  },
+  "audioOutput": {
+    "title": "音訊輸出",
+    "device": "輸出裝置",
+    "systemSampleRate": "系統輸出取樣率",
+    "bufferFrames": "每緩衝影格數",
+    "bufferLatency": "輸出緩衝延遲",
+    "unknown": "未知",
+    "note": "Android 會把應用程式音訊交給系統混音器，輸出取樣率由系統決定；目前曲目的取樣率／位元深度見單曲「音訊資訊」。",
+    "usbHint": "已連接 USB 音訊裝置：聲音直接輸出至外接 DAC。",
+    "deviceKind": {
+      "speaker": "內建喇叭",
+      "wired": "有線耳機",
+      "bluetooth": "藍牙",
+      "usb": "USB 音訊",
+      "other": "其他"
+    }
+  },
+  "duplicates": {
+    "title": "重複歌曲",
+    "hint": "標題、藝術家相同且時長相差不超過 2 秒的檔案",
+    "empty": "沒有發現重複歌曲",
+    "count": "{{count}} 個檔案",
+    "delete": "刪除檔案",
+    "deleteConfirmTitle": "刪除重複檔案",
+    "deleteConfirmMessage": "將從裝置刪除「{{name}}」（無法復原），確定繼續？",
+    "deleteDone": "已刪除",
+    "deleteFailed": "刪除失敗"
   }
 }

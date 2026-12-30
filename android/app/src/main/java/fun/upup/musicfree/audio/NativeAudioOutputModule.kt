@@ -80,11 +80,17 @@ class NativeAudioOutputModule(reactContext: ReactApplicationContext) :
             map.putString("kind", "speaker")
             map.putString("name", "")
             map.putDouble("id", -1.0)
-            return map
+        } else {
+            map.putString("kind", kindOf(device.type))
+            map.putString("name", device.productName?.toString()?.trim().orEmpty())
+            map.putDouble("id", device.id.toDouble())
         }
-        map.putString("kind", kindOf(device.type))
-        map.putString("name", device.productName?.toString()?.trim().orEmpty())
-        map.putDouble("id", device.id.toDouble())
+        // 系统输出采样率 / 缓冲帧数：给「音频输出」页展示用，取不到给 0
+        val am = audioManager
+        val rate = am?.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toDoubleOrNull() ?: 0.0
+        val frames = am?.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)?.toDoubleOrNull() ?: 0.0
+        map.putDouble("sampleRateHz", rate)
+        map.putDouble("framesPerBuffer", frames)
         return map
     }
 

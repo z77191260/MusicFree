@@ -134,26 +134,39 @@ export function hasMeasure(measure: ReplayGainMeasure): boolean {
 }
 
 /**
- * 计算最终线性音量系数（0..1）
- * gain = 10^((gainDb + preamp)/20)；防削波开启时若 gain * peakLinear > 1 则压到 1/peakLinear
+ * 计算最终增益（dB，可为负 / 可超过 0）
+ * db = gainDb + preamp；防削波开启时若 10^(db/20) * peakLinear > 1 则压到 20*log10(1/peakLinear)
+ * 正增益交给音效链（带限幅器）生效，负增益走播放器音量
+ */
+export function computeGainDb(
+    measure: ReplayGainMeasure,
+    preampDb: number,
+    preventClip: boolean,
+): number {
+    if (measure.gainDb === null && measure.peakLinear === null) {
+        return 0;
+    }
+    let db = (measure.gainDb ?? 0) + (Number.isFinite(preampDb) ? preampDb : 0);
+    if (
+        preventClip &&
+        measure.peakLinear !== null &&
+        measure.peakLinear > 0 &&
+        db > 0 &&
+        Math.pow(10, db / 20) * measure.peakLinear > 1
+    ) {
+        db = -20 * Math.log10(measure.peakLinear);
+    }
+    return Number.isFinite(db) ? db : 0;
+}
+
+/**
+ * 计算最终线性音量系数（0..1）：computeGainDb 后截到 0..1（正增益需走音效链，不经此函数）
  */
 export function computeGainScale(
     measure: ReplayGainMeasure,
     preampDb: number,
     preventClip: boolean,
 ): number {
-    if (measure.gainDb === null && measure.peakLinear === null) {
-        return 1;
-    }
-    const baseDb = (measure.gainDb ?? 0) + (Number.isFinite(preampDb) ? preampDb : 0);
-    let scale = Math.pow(10, baseDb / 20);
-    if (
-        preventClip &&
-        measure.peakLinear !== null &&
-        measure.peakLinear > 0 &&
-        scale * measure.peakLinear > 1
-    ) {
-        scale = 1 / measure.peakLinear;
-    }
-    return Math.max(0, Math.min(1, scale));
+    const db = computeGainDb(measure, preampDb, preventClip);
+    return Math.max(0, Math.min(1, Math.pow(10, db / 20)));
 }

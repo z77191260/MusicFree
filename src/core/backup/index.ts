@@ -217,6 +217,7 @@ const SETTINGS_WHITELIST: readonly Exclude<
     'playback.rememberPosition',
     'playback.autoPauseOnDisconnect',
     'playback.carOpenPlayer',
+    'playback.skipSilence',
     'basic.clickMusicInSearch',
     'basic.musicDetailAwake',
     'musicDetail.defaultView',

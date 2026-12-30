@@ -1222,6 +1222,53 @@ export function provideLocalMusic(instance: ILocalMusic): void {
     localMusic = instance;
 }
 
+/** 标签编辑保存后要同步进本地库的字段（只映射库里会展示 / 搜索的项） */
+export interface LocalFileTagPatch {
+    title?: string;
+    artist?: string;
+    album?: string;
+    albumArtist?: string;
+}
+
+/**
+ * 标签写盘成功后同步本地库（内存 + MMKV）里的对应条目，界面无需等下次全量扫描
+ * 路径不在库里（未扫描 / 已移出 / 下载锚点）直接忽略
+ */
+export function updateLocalFileTags(
+    path: string,
+    patch: LocalFileTagPatch,
+): void {
+    const library = getLibrary();
+    const existing = library.musicByPath[path];
+    if (!existing) {
+        return;
+    }
+    const nextItem: MusicItem = {
+        ...existing,
+        ...(patch.title !== undefined ? { title: patch.title } : {}),
+        ...(patch.artist !== undefined ? { artist: patch.artist } : {}),
+        ...(patch.album !== undefined ? { album: patch.album } : {}),
+    };
+    const meta = library.files[path];
+    const nextMeta =
+        meta && patch.albumArtist !== undefined
+            ? { ...meta, albumArtist: patch.albumArtist }
+            : meta;
+    const next = {
+        version: library.version,
+        musicByPath: { ...library.musicByPath, [path]: nextItem },
+        files:
+            nextMeta && meta !== nextMeta
+                ? { ...library.files, [path]: nextMeta }
+                : library.files,
+    };
+    const store = getOrCreateMMKV(LOCAL_MUSIC_STORE_ID);
+    if (!setObject(store, LOCAL_LIBRARY_KEY, next)) {
+        return;
+    }
+    setLibrary(next);
+}
+
 export {
     useAddDownloadsToLibrary,
     useCollectionMusic,

@@ -242,6 +242,8 @@ interface IAudioEffect {
     commitKnob(knobId: string, value: number): void;
     /** 当前音效的旋钮恢复默认 */
     resetKnobs(): void;
+    /** 响度对齐正增益（dB，0..12）= 并进音效链增益余量节点；0 = 关闭。运行时态，不落库 */
+    setReplayGainDb(db: number): void;
 
     /** 拖动音量提升（dB，夹到 VOLUME_BOOST、取整）：实时生效、不落库 */
     previewVolumeBoost(db: number): void;

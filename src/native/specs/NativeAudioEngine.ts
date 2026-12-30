@@ -275,6 +275,10 @@ export interface Spec extends TurboModule {
     setMixWithOthers(enabled: boolean): void;
     /** 蓝牙 / 耳机断开（audio becoming noisy）时是否自动暂停；默认开 */
     setPauseOnDisconnect(enabled: boolean): void;
+    /** 交叉过渡秒数（0 = 关闭）：原生在曲尾按剩余时间淡出、新曲开头淡入 / 暂停恢复淡入，不依赖 JS */
+    setCrossfade(seconds: number): void;
+    /** 跳过歌曲中的长静音段；Android 走 Media3 静音跳过，iOS no-op */
+    setSkipSilence(enabled: boolean): void;
 
     getProgress(): Promise<Progress>;
     /** 返回 PlaybackState */

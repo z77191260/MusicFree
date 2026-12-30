@@ -19,6 +19,8 @@ import { ContentUnavailable } from '@/components/ui/ContentUnavailable';
 import { Input } from '@/components/ui/Input';
 import { Loading } from '@/components/ui/Loading';
 import { Text } from '@/components/ui/Text';
+import { updateLocalFileTags } from '@/core/localMusic';
+import { parseFilenameTags } from '@/core/localMusic/filenameTags';
 import { mediaMeta } from '@/core/mediaMeta';
 import { invalidateReplayGainCache } from '@/core/player/outputGain';
 import { radius, space, useColors } from '@/design';
@@ -27,7 +29,7 @@ import { useContentColumn } from '@/hooks/useContentColumn';
 import { useT } from '@/i18n';
 import { readTags, TagError, writeTags, AudioTagStatus } from '@/infra/audioTags';
 import { claim } from '@/infra/stash';
-import { isLocalPlatform, mediaKey } from '@/utils/media';
+import { isLocalPlatform, mediaKey, uriToLocalPath } from '@/utils/media';
 
 import type { AudioTagSnapshot } from '@/infra/audioTags';
 import type { MusicItem } from '@/types';
@@ -215,6 +217,31 @@ export default function TagEditorScreen() {
         setForm(prev => ({ ...prev, [key]: value }));
     };
 
+    /** 从文件名推断标题 / 艺术家 / 专辑 / 年份并填入（仅非空字段覆盖） */
+    const fillFromFilename = () => {
+        const first = items[0];
+        if (!first) {
+            return;
+        }
+        const location = locationOf(first);
+        const parsed = parseFilenameTags(location ?? first.title ?? '');
+        const hasAny = Boolean(
+            parsed.title || parsed.artist || parsed.album || parsed.year,
+        );
+        if (!hasAny) {
+            showToast(t('tagEditor.fromFilenameEmpty'), { type: 'info' });
+            return;
+        }
+        setForm(prev => ({
+            ...prev,
+            title: parsed.title ?? prev.title,
+            artist: parsed.artist ?? prev.artist,
+            album: parsed.album ?? prev.album,
+            year: parsed.year ?? prev.year,
+        }));
+        showToast(t('tagEditor.fromFilenameApplied'));
+    };
+
     const hasChanges = useMemo(() => {
         if (isBatch) {
             return Object.values(form).some(value => value.trim() !== '');
@@ -277,6 +304,18 @@ export default function TagEditorScreen() {
                     rejected = true;
                 }
                 invalidateReplayGainCache(mediaKey(item));
+                // 同步本地库条目，列表 / 搜索里立刻看到新标签
+                const path = uriToLocalPath(location);
+                const trim = (value: string): string | undefined => {
+                    const text = value.trim();
+                    return text === '' ? undefined : text;
+                };
+                updateLocalFileTags(path, {
+                    title: trim(form.title),
+                    artist: trim(form.artist),
+                    album: trim(form.album),
+                    albumArtist: trim(form.albumArtist),
+                });
             } catch (error) {
                 failed += 1;
                 lastError = error;
@@ -423,6 +462,15 @@ export default function TagEditorScreen() {
                         />
                     </View>
                     <View style={styles.footer}>
+                        {!isBatch ? (
+                            <Button
+                                variant="outline"
+                                onPress={fillFromFilename}
+                                disabled={saving}
+                            >
+                                {t('tagEditor.fromFilename')}
+                            </Button>
+                        ) : null}
                         <Button
                             onPress={() => void save()}
                             disabled={saving || !hasChanges}

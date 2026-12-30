@@ -27,6 +27,8 @@ type RootStackParamList = {
     History: undefined;
     PlayStats: undefined;
     SmartLists: undefined;
+    Duplicates: undefined;
+    AudioOutput: undefined;
     AudioInfo: AudioInfoParams;
     TagEditor: TagEditorParams;
     LocalMusic: undefined;

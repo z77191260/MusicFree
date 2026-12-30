@@ -155,6 +155,15 @@ export function PlaybackSection() {
                 label={t('settings.playback.rememberPosition')}
                 description={t('settings.playback.rememberPositionHint')}
             />
+            <SwitchRow
+                configKey="playback.skipSilence"
+                label={t('settings.playback.skipSilence')}
+                description={t('settings.playback.skipSilenceHint')}
+            />
+            <ActionRow
+                label={t('settings.playback.audioOutput')}
+                onPress={() => navigation.navigate('AudioOutput')}
+            />
             <ActionRow
                 label={t('media.audioEffect.title')}
                 value={audioEffectSummary}

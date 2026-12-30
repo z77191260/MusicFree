@@ -16,10 +16,12 @@ import AppearanceScreen from '@/pages/appearance';
 import ArtistDetailScreen from '@/pages/artistDetail';
 import AudioEffectScreen from '@/pages/audioEffect';
 import AudioInfoScreen from '@/pages/audioInfo';
+import AudioOutputScreen from '@/pages/audioOutput';
 import BackupRestoreScreen from '@/pages/backupRestore';
 import DailyRecommendScreen from '@/pages/dailyRecommend';
 import DirectoryBrowserScreen from '@/pages/directoryBrowser';
 import DownloadManagerScreen from '@/pages/downloadManager';
+import DuplicatesScreen from '@/pages/duplicates';
 import EditLyricScreen from '@/pages/editLyric';
 import EditPlaylistInfoScreen from '@/pages/editPlaylistInfo';
 import ErrorLogScreen from '@/pages/errorLog';
@@ -83,6 +85,8 @@ export function RootNavigator() {
             <Stack.Screen name="History" component={HistoryScreen} />
             <Stack.Screen name="PlayStats" component={PlayStatsScreen} />
             <Stack.Screen name="SmartLists" component={SmartListsScreen} />
+            <Stack.Screen name="Duplicates" component={DuplicatesScreen} />
+            <Stack.Screen name="AudioOutput" component={AudioOutputScreen} />
             <Stack.Screen name="AudioInfo" component={AudioInfoScreen} />
             <Stack.Screen name="TagEditor" component={TagEditorScreen} />
             <Stack.Screen name="LocalMusic" component={LocalMusicScreen} />

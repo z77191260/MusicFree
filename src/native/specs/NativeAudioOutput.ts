@@ -13,6 +13,10 @@ export interface OutputDeviceInfo {
     kind: string;
     name: string;
     id: number;
+    /** 系统输出采样率（AudioManager PROPERTY_OUTPUT_SAMPLE_RATE，取不到为 0） */
+    sampleRateHz: number;
+    /** 系统输出缓冲帧数（PROPERTY_OUTPUT_FRAMES_PER_BUFFER，取不到为 0） */
+    framesPerBuffer: number;
 }
 
 /**

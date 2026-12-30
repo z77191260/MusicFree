@@ -1946,7 +1946,10 @@
       "crossfadeOff": "Off (seamless)",
       "crossfadeHint": "Fade out and in on track change; when off, tracks segue seamlessly",
       "rememberPosition": "Remember playback position",
-      "rememberPositionHint": "Resume a track from where you last stopped"
+      "rememberPositionHint": "Resume a track from where you last stopped",
+      "skipSilence": "Skip silence",
+      "skipSilenceHint": "Automatically skip silent sections longer than 0.1s (useful for audiobooks and live recordings)",
+      "audioOutput": "Audio output"
     },
     "download": {
       "section": "Downloads",
@@ -2244,7 +2247,10 @@
     "permission": "No permission to write this file (Android 11+ may need All files access)",
     "notWritable": "This audio format or file is not writable",
     "batchCount": "{{count}} tracks",
-    "savedPartial": "Saved {{done}}, the rest failed"
+    "savedPartial": "Saved {{done}}, the rest failed",
+    "fromFilename": "Fill from filename",
+    "fromFilenameEmpty": "Could not parse a title, artist or album from the filename",
+    "fromFilenameApplied": "Filled fields from filename"
   },
   "audioInfo": {
     "title": "Audio info",
@@ -2267,5 +2273,33 @@
     "active": "Effects chain active",
     "inactive": "Effects chain inactive",
     "effects": "Effects chain"
+  },
+  "audioOutput": {
+    "title": "Audio output",
+    "device": "Output device",
+    "systemSampleRate": "System output sample rate",
+    "bufferFrames": "Frames per buffer",
+    "bufferLatency": "Output buffer latency",
+    "unknown": "Unknown",
+    "note": "Android mixes app audio through the system mixer, so the output sample rate is decided by the system. See Audio info on a track for its own sample rate and bit depth.",
+    "usbHint": "USB audio device connected: sound goes straight to the external DAC.",
+    "deviceKind": {
+      "speaker": "Built-in speaker",
+      "wired": "Wired headphones",
+      "bluetooth": "Bluetooth",
+      "usb": "USB audio",
+      "other": "Other"
+    }
+  },
+  "duplicates": {
+    "title": "Duplicate songs",
+    "hint": "Files with the same title and artist whose durations differ by at most 2 seconds",
+    "empty": "No duplicates found",
+    "count": "{{count}} files",
+    "delete": "Delete file",
+    "deleteConfirmTitle": "Delete duplicate file",
+    "deleteConfirmMessage": "This deletes \"{{name}}\" from the device permanently. Continue?",
+    "deleteDone": "Deleted",
+    "deleteFailed": "Delete failed"
   }
 }

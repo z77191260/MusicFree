@@ -5,7 +5,7 @@
 
 import { AppUpdate, provideAppUpdate } from '@/core/appUpdate';
 import { AppWidget, provideAppWidget } from '@/core/appWidget';
-import { AudioEffect, provideAudioEffect, trackKeyOf } from '@/core/audioEffect';
+import { AudioEffect, audioEffect as audioEffectSingleton, provideAudioEffect, trackKeyOf } from '@/core/audioEffect';
 import { Backup, provideBackup } from '@/core/backup';
 import { Cast, provideCast } from '@/core/cast';
 import { Config, provideConfig } from '@/core/config';
@@ -69,7 +69,13 @@ export function assembleContainer(): void {
     provideTheme(new Theme({ errorLog }));
 
     // —— player：依赖 pluginManager、config 和 mediaMeta ——
-    const player = new Player({ pluginManager, config, mediaMeta });
+    const player = new Player({
+        pluginManager,
+        config,
+        mediaMeta,
+        // 响度对齐正增益并进音效链（container 末尾才装配 audioEffect，调用发生在启动后，惰性取单例）
+        setReplayGainDb: db => audioEffectSingleton.setReplayGainDb(db),
+    });
     providePlayer(player);
 
     // —— history：仅依赖 config ——

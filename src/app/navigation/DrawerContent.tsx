@@ -45,6 +45,7 @@ type DrawerRoute =
     | 'SearchPage'
     | 'PlayStats'
     | 'SmartLists'
+    | 'Duplicates'
     | 'PluginManager'
     | 'BackupRestore'
     | 'Appearance'
@@ -275,6 +276,11 @@ export function DrawerContent(props: DrawerContentComponentProps) {
                         icon="list-music"
                         label={t('smartLists.title')}
                         onPress={() => go('SmartLists')}
+                    />
+                    <DrawerRow
+                        icon="copy"
+                        label={t('duplicates.title')}
+                        onPress={() => go('Duplicates')}
                     />
 
                     <View style={styles.gap} />

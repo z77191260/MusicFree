@@ -84,6 +84,8 @@ export interface ConfigSchema {
     'playback.autoPauseOnDisconnect': boolean;
     /** 车机 / 车机版启动时自动进入正在播放页（Android） */
     'playback.carOpenPlayer': boolean;
+    /** 跳过歌曲中的长静音段（Android，Media3 静音跳过） */
+    'playback.skipSilence': boolean;
 
     // —— 下载 ——
     /** 下载：最大并发下载数（1–5） */
@@ -262,6 +264,7 @@ export const configDefaults: Partial<ConfigSchema> = {
     'playback.rememberPosition': true,
     'playback.autoPauseOnDisconnect': true,
     'playback.carOpenPlayer': false,
+    'playback.skipSilence': false,
     'basic.maxHistoryLen': 50,
     /** 歌单默认按加入时间倒序：第一首=最近加入、封面随之 */
     'playlist.defaultMusicSortMode': 'addedAtDesc',
@@ -383,6 +386,7 @@ export const configRules = {
     'playback.rememberPosition': isBoolean,
     'playback.autoPauseOnDisconnect': isBoolean,
     'playback.carOpenPlayer': isBoolean,
+    'playback.skipSilence': isBoolean,
     // legacy 选项最大 500，此处放宽上限、只挡会撑爆内存的量级
     'basic.maxHistoryLen': integerInRange(1, 1000),
     'playlist.defaultMusicSortMode': oneOf(

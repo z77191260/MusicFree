@@ -221,4 +221,6 @@ export interface PlayerDeps {
     config: IConfig;
     /** 读本地 / 已下载路径（无本地文件时为空） */
     mediaMeta: IMediaMeta;
+    /** 响度对齐正增益（dB）写入音效链（container 装配；不传则正增益不生效） */
+    setReplayGainDb?: (db: number) => void;
 }

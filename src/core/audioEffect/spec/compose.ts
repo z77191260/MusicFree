@@ -50,6 +50,8 @@ interface ComposeState {
     };
     /** 音量提升（dB，见 VOLUME_BOOST）；缺省 = 0 */
     volumeBoostDb?: number;
+    /** 响度对齐正增益（dB，0..12，见 MAX_REPLAY_GAIN_DB）；缺省 = 0；并入增益余量节点、由限幅器兜底 */
+    replayGainDb?: number;
 }
 
 type PresetLookup = (id: string) => EffectPreset | undefined;
@@ -329,8 +331,12 @@ function roundGainDb(db: number): number {
  * 正好抵消（桌面在 <audio>.volume 上施加了 −A）时为空链、直通
  * @param hostPreGainDb 宿主在链之前已经施加的增益（dB）：Android 0，桌面 −A
  */
-function effectOffChain(hostPreGainDb = 0): EffectChain {
-    const db = -SHARED_HEADROOM_DB - hostPreGainDb;
+function effectOffChain(hostPreGainDb = 0, replayGainDb = 0): EffectChain {
+    const db = -SHARED_HEADROOM_DB - hostPreGainDb + replayGainDb;
+    if (replayGainDb > 0) {
+        // 正增益会吃掉共用余量：接尾部限幅器兜底，不能只靠固定余量
+        return limitedChain([], db, 0);
+    }
     return {
         version: SUPPORTED_CHAIN_VERSION,
         nodes:
@@ -374,11 +380,22 @@ function limitedChain(
 }
 
 /** 均衡与音效都不做实际处理时的链：没有音量提升 = effectOffChain；有则余量加上提升量、接限幅器 */
-function flatChain(volumeBoostDb = 0, hostPreGainDb = 0): EffectChain {
+function flatChain(volumeBoostDb = 0, hostPreGainDb = 0, replayGainDb = 0): EffectChain {
     const boost = normalizeVolumeBoost(volumeBoostDb);
-    return boost > 0
-        ? limitedChain([], -SHARED_HEADROOM_DB + boost - hostPreGainDb, boost)
-        : effectOffChain(hostPreGainDb);
+    return boost > 0 || replayGainDb > 0
+        ? limitedChain([], -SHARED_HEADROOM_DB + boost - hostPreGainDb + replayGainDb, boost)
+        : effectOffChain(hostPreGainDb, 0);
+}
+
+/** 响度对齐正增益上限（dB）：与 gain 节点上限一致，防异常输入 */
+const MAX_REPLAY_GAIN_DB = 12;
+
+/** 归一化响度对齐正增益：非法 / 非正 = 0，夹到上限 */
+function normalizeReplayGainDb(raw: number | undefined): number {
+    if (typeof raw !== 'number' || !Number.isFinite(raw) || raw <= 0) {
+        return 0;
+    }
+    return Math.min(raw, MAX_REPLAY_GAIN_DB);
 }
 
 /**
@@ -395,6 +412,7 @@ function composeChain(
     builtinPeakDb?: BuiltinPeakLookup,
     hostPreGainDb = 0,
 ): EffectChain {
+    const replayGainDb = normalizeReplayGainDb(state.replayGainDb);
     const middle = capConvolvers(
         uniqueIds([
             ...eqSlotNodes(state, lookup),
@@ -402,7 +420,7 @@ function composeChain(
         ]),
     );
     if (middle.every(isIdentityNode)) {
-        return flatChain(state.volumeBoostDb, hostPreGainDb);
+        return flatChain(state.volumeBoostDb, hostPreGainDb, replayGainDb);
     }
     const boost = normalizeVolumeBoost(state.volumeBoostDb);
     const offGain = -SHARED_HEADROOM_DB;
@@ -414,7 +432,7 @@ function composeChain(
         NODE_PARAMS.gain.db.min,
         0,
     );
-    return limitedChain(middle, gain + boost - hostPreGainDb, boost);
+    return limitedChain(middle, gain + boost - hostPreGainDb + replayGainDb, boost);
 }
 
 /** 音效是否生效：链里有编排生成的尾部限幅器（关态链只有共用余量或为空） */

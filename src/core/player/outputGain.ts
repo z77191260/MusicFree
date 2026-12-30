@@ -1,14 +1,15 @@
 /**
- * 输出增益控制器：统一裁决「响度对齐（ReplayGain）」与「交叉淡入淡出」两个系数，
- * 合成一个 0..1 音量下发给原生（audioEngine.setVolume）。
- *
- * 两者都改写播放器音量，必须单点合成、单点下发，否则切歌 / 淡出 / 响度重算会互相覆盖。
+ * 输出增益控制器：按曲目结算响度对齐（ReplayGain）增益，拆成两路下发
+ * - 负增益（衰减）：播放器音量 setVolume（0..1，完整生效）
+ * - 正增益（抬升）：音效链增益余量节点（host 前级），由链尾限幅器兜底，突破播放器音量上限 1
+ * 淡入淡出 / 交叉过渡全部由原生按绝对时间推进（不依赖 JS 定时器），JS 不参与包络，
+ * 避免应用在后台时音量停在淡入低点、回前台才恢复。
  */
-import { audioEngine, PlaybackState } from '@/native/audioEngine';
-import { isLocalPlatform, isSameMediaRef, mediaKey } from '@/utils/media';
+import { audioEngine } from '@/native/audioEngine';
+import { isLocalPlatform, mediaKey } from '@/utils/media';
 
 import {
-    computeGainScale,
+    computeGainDb,
     hasMeasure,
     replayGainFromFields,
     replayGainFromSource,
@@ -18,11 +19,7 @@ import {
 
 import type { IConfig } from '@/core/config';
 import type { IMediaMeta } from '@/core/mediaMeta';
-import type { Progress } from '@/native/audioEngine';
 import type { MusicItem } from '@/types';
-
-/** 淡出/淡入定时器步进（ms） */
-const FADE_TICK_MS = 80;
 
 /** 标签解析结果缓存上限（按 mediaKey） */
 const TAG_CACHE_LIMIT = 300;
@@ -113,53 +110,39 @@ async function resolvePair(
 export interface OutputGainDeps {
     config: IConfig;
     mediaMeta: IMediaMeta;
+    /** 把响度对齐正增益（dB）写入音效链；不传时正增益不生效（仅衰减） */
+    setReplayGainDb?: (db: number) => void;
 }
 
 /**
- * 音量合成器：响度基值（每曲解析一次）+ 淡入淡出包络（切歌首尾按进度重算）
- * 生命周期与 Player 相同；setCurrent/onStarted/onProgress/onState 由 Player 回调驱动
+ * 响度增益控制器：每曲解析一次标签，按设置算增益，负走音量、正走音效链
+ * 生命周期与 Player 相同；onStarted/onProgress/onState 保留为兼容空实现（包络已下沉原生）
  */
 export class OutputGain {
     readonly #config: IConfig;
     readonly #mediaMeta: IMediaMeta;
-    #item: MusicItem | null = null;
+    readonly #setReplayGainDb: ((db: number) => void) | undefined;
     #pair: ReplayGainPair | null = null;
-    #scale = 1;
-    #env = 1;
     /** setCurrent 的异步解析令牌：切歌后迟到的标签读取结果直接丢弃 */
     #token = 0;
-    #state: PlaybackState = PlaybackState.Idle;
-    #lastPosition = 0;
-    #lastDuration = 0;
-    #timer: ReturnType<typeof setInterval> | null = null;
-    #fadeInEndAt = 0;
-    #fadeOutEndAt = 0;
-    /** 末次实际下发的音量（-1 保证首次必发） */
-    #applied = -1;
-    /** 无缝晋升窗口：onStarted 可能早于 onCurrentChange，先记下待淡入的曲目 */
-    #pendingStartKey: string | null = null;
+    /** 末次下发的音量 / 链增益，避免重复调用 */
+    #appliedVolume = -1;
+    #appliedBoost = -1;
 
     constructor(deps: OutputGainDeps) {
         this.#config = deps.config;
         this.#mediaMeta = deps.mediaMeta;
+        this.#setReplayGainDb = deps.setReplayGainDb;
     }
 
     async setCurrent(item: MusicItem | null): Promise<void> {
         this.#token += 1;
         const token = this.#token;
-        this.#item = item;
         this.#pair = null;
-        this.#scale = 1;
-        this.#env = 1;
-        this.#lastPosition = 0;
-        this.#lastDuration = item?.duration ?? 0;
-        this.#state = PlaybackState.Idle;
-        this.#fadeInEndAt = 0;
-        this.#fadeOutEndAt = 0;
-        this.#stopTimer();
-        this.#apply();
+        // 切歌先回到中性增益，上一首的响度补偿不能带到新曲
+        this.#applyVolume(1);
+        this.#applyBoost(0);
         if (!item) {
-            this.#pendingStartKey = null;
             return;
         }
         let pair: ReplayGainPair | null = null;
@@ -172,164 +155,31 @@ export class OutputGain {
             return;
         }
         this.#pair = pair;
-        this.#recomputeScale();
-        this.#apply();
-        // 无缝晋升：onStarted 先到时补做淡入
-        if (this.#pendingStartKey === mediaKey(item)) {
-            this.#pendingStartKey = null;
-            this.#beginFadeIn();
-        }
-    }
-
-    /** 一首歌真正开始播放；传入曲目以核对是否已轮到它（晋升窗口可能早于当前曲提交） */
-    onStarted(item?: MusicItem): void {
-        if (item && this.#item && !isSameMediaRef(item, this.#item)) {
-            this.#pendingStartKey = mediaKey(item);
-            return;
-        }
-        if (item && !this.#item) {
-            this.#pendingStartKey = mediaKey(item);
-            return;
-        }
-        this.#pendingStartKey = null;
-        this.#beginFadeIn();
-    }
-
-    onProgress(progress: Progress): void {
-        this.#lastPosition = progress.position;
-        if (progress.duration > 0) {
-            this.#lastDuration = progress.duration;
-        }
-        this.#recomputeScale();
-        const fade = this.#fadeSeconds();
-        if (fade <= 0) {
-            if (this.#env !== 1 || this.#fadeOutEndAt !== 0 || this.#fadeInEndAt !== 0) {
-                this.#fadeInEndAt = 0;
-                this.#fadeOutEndAt = 0;
-                this.#env = 1;
-                this.#stopTimer();
-            }
-            this.#apply();
-            return;
-        }
-        if (this.#state === PlaybackState.Playing && this.#lastDuration > 0) {
-            const remaining = this.#lastDuration - progress.position;
-            if (remaining > 0 && remaining <= fade) {
-                // 进入尾部淡出窗口：用墙钟追踪剩余毫秒，进度 tick 只做校准
-                const projected = Date.now() + remaining * 1000;
-                if (
-                    this.#fadeOutEndAt === 0 ||
-                    Math.abs(this.#fadeOutEndAt - projected) > 450
-                ) {
-                    this.#fadeOutEndAt = projected;
-                    this.#fadeInEndAt = 0;
-                    this.#ensureTimer();
-                }
-            } else if (remaining > fade + 0.8 && this.#fadeOutEndAt !== 0) {
-                this.#fadeOutEndAt = 0;
-                this.#env = 1;
-                this.#stopTimerIfIdle();
-            }
-        }
         this.#apply();
     }
 
-    onState(state: PlaybackState): void {
-        const prev = this.#state;
-        this.#state = state;
-        if (state !== PlaybackState.Playing && prev === PlaybackState.Playing) {
-            // 暂停/停止：撤销未走完的包络，恢复基值音量，避免暂停后音量停在淡出低点
-            this.#fadeInEndAt = 0;
-            this.#fadeOutEndAt = 0;
-            this.#env = 1;
-            this.#stopTimer();
-            this.#apply();
-        }
-    }
+    /** 兼容旧调用：淡入已由原生在真正开播时统一处理 */
+    onStarted(_item?: MusicItem): void {}
 
-    #fadeSeconds(): number {
-        const raw = this.#config.get('playback.crossfadeSeconds') ?? 0;
-        return Number.isFinite(raw) && raw > 0 ? Math.min(raw, 12) : 0;
-    }
+    onProgress(_progress: unknown): void {}
 
-    #beginFadeIn(): void {
-        const fade = this.#fadeSeconds();
-        if (fade <= 0) {
-            this.#fadeInEndAt = 0;
-            this.#fadeOutEndAt = 0;
-            this.#env = 1;
-            this.#stopTimer();
-            this.#apply();
-            return;
-        }
-        this.#fadeOutEndAt = 0;
-        this.#fadeInEndAt = Date.now() + fade * 1000;
-        this.#env = 0;
-        this.#ensureTimer();
+    onState(_state: unknown): void {}
+
+    /** 设置变更（开关 / 模式 / 预放大 / 防削波）后重新结算当前曲 */
+    refresh(): void {
         this.#apply();
     }
 
-    #tick = (): void => {
-        const now = Date.now();
-        const fade = this.#fadeSeconds();
-        if (fade <= 0) {
-            this.#fadeInEndAt = 0;
-            this.#fadeOutEndAt = 0;
-            this.#env = 1;
-            this.#stopTimer();
-            this.#apply();
-            return;
-        }
-        const fadeMs = fade * 1000;
-        if (this.#fadeInEndAt > 0) {
-            const left = this.#fadeInEndAt - now;
-            if (left <= 0) {
-                this.#fadeInEndAt = 0;
-                this.#env = 1;
-                this.#stopTimerIfIdle();
-            } else {
-                this.#env = Math.max(0, Math.min(1, 1 - left / fadeMs));
-            }
-        } else if (this.#fadeOutEndAt > 0) {
-            const left = Math.max(0, this.#fadeOutEndAt - now);
-            this.#env = Math.max(0, Math.min(1, left / fadeMs));
-            if (left <= 0) {
-                this.#stopTimerIfIdle();
-            }
-        } else {
-            this.#env = 1;
-            this.#stopTimerIfIdle();
-        }
-        this.#apply();
-    };
-
-    #ensureTimer(): void {
-        if (this.#timer === null) {
-            this.#timer = setInterval(this.#tick, FADE_TICK_MS);
-        }
-    }
-
-    #stopTimerIfIdle(): void {
-        if (this.#fadeInEndAt <= 0 && this.#fadeOutEndAt <= 0) {
-            this.#stopTimer();
-        }
-    }
-
-    #stopTimer(): void {
-        if (this.#timer !== null) {
-            clearInterval(this.#timer);
-            this.#timer = null;
-        }
-    }
-
-    #recomputeScale(): void {
+    #apply(): void {
         if (!(this.#config.get('playback.replayGain') ?? false)) {
-            this.#scale = 1;
+            this.#applyVolume(1);
+            this.#applyBoost(0);
             return;
         }
         const pair = this.#pair;
         if (!pair) {
-            this.#scale = 1;
+            this.#applyVolume(1);
+            this.#applyBoost(0);
             return;
         }
         const mode = this.#config.get('playback.replayGainMode') ?? 'track';
@@ -340,17 +190,21 @@ export class OutputGain {
         const preamp = this.#config.get('playback.replayGainPreamp') ?? 0;
         const preventClip =
             this.#config.get('playback.replayGainPreventClip') ?? true;
-        this.#scale = computeGainScale(measure, preamp, preventClip);
+        const db = computeGainDb(measure, preamp, preventClip);
+        const negative = Math.min(db, 0);
+        const positive = Math.max(db, 0);
+        this.#applyVolume(Math.pow(10, negative / 20));
+        this.#applyBoost(positive);
     }
 
-    #apply(): void {
+    #applyVolume(scale: number): void {
         const volume = Math.round(
-            Math.max(0, Math.min(1, this.#scale * this.#env)) * 1000,
+            Math.max(0, Math.min(1, scale)) * 1000,
         ) / 1000;
-        if (Math.abs(volume - this.#applied) < 0.002) {
+        if (Math.abs(volume - this.#appliedVolume) < 0.002) {
             return;
         }
-        this.#applied = volume;
+        this.#appliedVolume = volume;
         try {
             const result = audioEngine.setVolume(volume);
             if (result && typeof result.catch === 'function') {
@@ -360,6 +214,19 @@ export class OutputGain {
             }
         } catch {
             // 原生 / 测试替身未实现 setVolume：忽略
+        }
+    }
+
+    #applyBoost(db: number): void {
+        const boost = Math.round(Math.max(0, db) * 100) / 100;
+        if (Math.abs(boost - this.#appliedBoost) < 0.01) {
+            return;
+        }
+        this.#appliedBoost = boost;
+        try {
+            this.#setReplayGainDb?.(boost);
+        } catch {
+            // 音效链路不可用：正增益不生效，不影响播放
         }
     }
 }

@@ -154,6 +154,7 @@ export class Player implements IPlayer {
         this.#gain = new OutputGain({
             config: deps.config,
             mediaMeta: deps.mediaMeta,
+            setReplayGainDb: deps.setReplayGainDb,
         });
     }
 
@@ -190,6 +191,39 @@ export class Player implements IPlayer {
             applyPauseOnDisconnect,
         );
         applyPauseOnDisconnect();
+        // 交叉过渡 / 跳过静音 / 响度对齐：设置变了立刻同步原生与增益
+        const applyCrossfade = (): void => {
+            try {
+                const raw = this.#config.get('playback.crossfadeSeconds') ?? 0;
+                audioEngine.setCrossfade(
+                    Number.isFinite(raw) && raw > 0 ? raw : 0,
+                );
+            } catch {
+                // 旧原生 / 测试替身无此方法：忽略
+            }
+        };
+        const applySkipSilence = (): void => {
+            try {
+                audioEngine.setSkipSilence(
+                    this.#config.get('playback.skipSilence') ?? false,
+                );
+            } catch {
+                // 旧原生 / 测试替身无此方法：忽略
+            }
+        };
+        this.#config.subscribe(['playback.crossfadeSeconds'], applyCrossfade);
+        this.#config.subscribe(['playback.skipSilence'], applySkipSilence);
+        this.#config.subscribe(
+            [
+                'playback.replayGain',
+                'playback.replayGainMode',
+                'playback.replayGainPreamp',
+                'playback.replayGainPreventClip',
+            ],
+            () => this.#gain.refresh(),
+        );
+        applyCrossfade();
+        applySkipSilence();
         // 订阅先于 hydrate：反过来的话，「读完到装上」之间被别处（设置页 / 备份恢复）改掉就收不到，
         // 会一直用旧音质直到下次再改或重启。两步都排在会话恢复之前，恢复抛错也不影响音质就位
         this.#config.subscribe(['basic.defaultPlayQuality'], () => {

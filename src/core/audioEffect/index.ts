@@ -26,7 +26,7 @@ import { builtinEqCurve } from './spec/presets';
 import {
     activeBindingKeyAtom, availableAtom, bindingsAtom, builtinEffectsAtom,
     catalogAtom, chainAtom, defaultEqAtom, effectStateAtom, engineStatusAtom,
-    eqStateAtom, installedPacksAtom, outputDeviceAtom, volumeBoostAtom,
+    eqStateAtom, installedPacksAtom, outputDeviceAtom, replayGainDbAtom, volumeBoostAtom,
 } from './store';
 
 import type { BindingScope, OutputKind } from './bindings';
@@ -509,6 +509,16 @@ class AudioEffect implements IAudioEffect {
             this.#selection.persist();
             this.#push();
         }
+    }
+
+    /** 响度对齐正增益（dB）：并进音效链增益余量节点，由尾部限幅器兜底；为 0 时链与关态一致 */
+    setReplayGainDb(db: number): void {
+        const safe = Number.isFinite(db) && db > 0 ? Math.min(db, 12) : 0;
+        if (atomStore.get(replayGainDbAtom) === safe) {
+            return;
+        }
+        atomStore.set(replayGainDbAtom, safe);
+        this.#push();
     }
 
     /** 用户提交了均衡器变更：绑定态写回该绑定，否则更新全局默认 */

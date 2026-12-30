@@ -42,6 +42,8 @@ describe('audioOutput 桥', () => {
             kind: 'speaker',
             name: '',
             id: -1,
+            sampleRateHz: 0,
+            framesPerBuffer: 0,
         });
         const cb = jest.fn();
         const off = bridge.audioOutput.subscribe(cb);
@@ -56,6 +58,8 @@ describe('audioOutput 桥', () => {
             kind: 'bluetooth',
             name: 'WH-1000XM4',
             id: 42,
+            sampleRateHz: 48000,
+            framesPerBuffer: 192,
         });
         const remove = jest.fn();
         let listener: ((event: unknown) => void) | undefined;
@@ -69,11 +73,19 @@ describe('audioOutput 桥', () => {
             kind: 'bluetooth',
             name: 'WH-1000XM4',
             id: 42,
+            sampleRateHz: 48000,
+            framesPerBuffer: 192,
         });
         const cb = jest.fn();
         const off = bridge.audioOutput.subscribe(cb);
         listener!({ kind: 'usb', name: 'DAC', id: 7 });
-        expect(cb).toHaveBeenCalledWith({ kind: 'usb', name: 'DAC', id: 7 });
+        expect(cb).toHaveBeenCalledWith({
+            kind: 'usb',
+            name: 'DAC',
+            id: 7,
+            sampleRateHz: 0,
+            framesPerBuffer: 0,
+        });
         off();
         expect(remove).toHaveBeenCalledTimes(1);
     });
@@ -89,16 +101,22 @@ describe('audioOutput 桥', () => {
             kind: 'other',
             name: '',
             id: -1,
+            sampleRateHz: 0,
+            framesPerBuffer: 0,
         });
         mockGetOutputDevice.mockResolvedValue({
             kind: 'wired',
             name: 'Type-C',
             id: 3,
+            sampleRateHz: 44100,
+            framesPerBuffer: -5,
         });
         await expect(bridge.audioOutput.getCurrent()).resolves.toEqual({
             kind: 'wired',
             name: 'Type-C',
             id: 3,
+            sampleRateHz: 44100,
+            framesPerBuffer: 0,
         });
     });
 
@@ -109,6 +127,8 @@ describe('audioOutput 桥', () => {
             kind: 'speaker',
             name: '',
             id: -1,
+            sampleRateHz: 0,
+            framesPerBuffer: 0,
         });
         const cb = jest.fn();
         const off = bridge.audioOutput.subscribe(cb);

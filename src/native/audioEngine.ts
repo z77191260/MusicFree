@@ -229,6 +229,10 @@ export const audioEngine = {
         Native.setMixWithOthers(enabled),
     setPauseOnDisconnect: (enabled: boolean): void =>
         Native.setPauseOnDisconnect(enabled),
+    /** 交叉过渡秒数（0 = 关闭）；原生按绝对时间做尾部淡出 / 开头淡入，不依赖 JS 定时器 */
+    setCrossfade: (seconds: number): void => Native.setCrossfade(seconds),
+    /** 跳过长静音段（Android Media3 silence skipping） */
+    setSkipSilence: (enabled: boolean): void => Native.setSkipSilence(enabled),
     getProgress: (): Promise<Progress> => Native.getProgress(),
     getState: async (): Promise<PlaybackState> =>
         (await Native.getState()) as PlaybackState,

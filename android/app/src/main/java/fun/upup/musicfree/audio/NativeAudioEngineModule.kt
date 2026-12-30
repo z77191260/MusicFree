@@ -147,6 +147,14 @@ class NativeAudioEngineModule(private val reactContext: ReactApplicationContext)
         AudioEngine.setPauseOnDisconnect(enabled)
     }
 
+    override fun setCrossfade(seconds: Double) {
+        AudioEngine.setCrossfade(seconds.toFloat())
+    }
+
+    override fun setSkipSilence(enabled: Boolean) {
+        AudioEngine.setSkipSilence(enabled)
+    }
+
     override fun getProgress(promise: Promise) {
         AudioEngine.getProgress { pos, dur, buf ->
             val m = Arguments.createMap()

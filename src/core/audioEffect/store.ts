@@ -40,6 +40,9 @@ const effectStateAtom = atom<EffectState>({ knobs: {} });
 /** 音量提升（dB）；与均衡、音效无关，切预设不变 */
 const volumeBoostAtom = atom(0);
 
+/** 响度对齐正增益（dB，0..12，运行时态不落库）：由 Player 的 OutputGain 按当前曲写入 */
+const replayGainDbAtom = atom(0);
+
 /** 全局默认均衡（没有命中设备 / 歌曲绑定时使用） */
 const defaultEqAtom = atom<EqState>({ gains: flatGains() });
 
@@ -82,6 +85,7 @@ const chainAtom = atom(get => {
             eq: get(eqStateAtom),
             effect: get(effectStateAtom),
             volumeBoostDb: get(volumeBoostAtom),
+            replayGainDb: get(replayGainDbAtom),
         },
         id => catalog.presets.get(id),
         builtinId => peaks.get(builtinId) ?? 0,
@@ -111,5 +115,6 @@ export {
     installedPacksAtom,
     outputDeviceAtom,
     pendingImportAtom,
+    replayGainDbAtom,
     volumeBoostAtom,
 };

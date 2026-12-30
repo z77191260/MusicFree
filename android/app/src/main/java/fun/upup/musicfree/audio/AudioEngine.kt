@@ -164,6 +164,22 @@ object AudioEngine {
     private var pauseOnDisconnect = true
     private var session: MediaLibrarySession? = null
 
+    /** JS 下发的响度基值（0..1）：实际 player.volume = baseVolume * 过渡包络 */
+    private var baseVolume = 1f
+    /** 交叉过渡时长（ms，0 = 关闭）：由原生按绝对时间推进曲尾淡出 / 曲首淡入，不依赖 JS 定时器 */
+    private var crossfadeMs = 0L
+    /** 跳过静音开关（Media3 静音跳过，位置由 AudioSink 自行校正） */
+    private var skipSilenceEnabled = false
+    /** 淡入起点 / 时长（uptimeMs）；时长 0 = 不淡入 */
+    private var fadeInStartAt = 0L
+    private var fadeInDurationMs = 0L
+    /** 主动暂停的淡出起点（uptimeMs）；>0 表示正在淡出，到点才真正 pause */
+    private var pauseFadeAt = 0L
+    /** 过渡包络循环是否在跑 */
+    private var volumeLooping = false
+    /** 已经为它做过曲首淡入的 slotId（updateMeta 重设元数据不重放淡入） */
+    private var fadeSlotId = Long.MIN_VALUE
+
     /** resolver 在 loader 后台线程读，write 在主线程，需 volatile 保可见性。 */
     @Volatile private var listener: Listener? = null
     private var progressIntervalMs: Long = DEFAULT_PROGRESS_MS
@@ -330,6 +346,7 @@ object AudioEngine {
             .setHandleAudioBecomingNoisy(pauseOnDisconnect)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
+        if (skipSilenceEnabled) p.setSkipSilenceEnabled(true)
         p.addListener(playerListener)
         player = p
         remoteSkipWakeLock = (appCtx.getSystemService(Context.POWER_SERVICE) as? PowerManager)
@@ -635,6 +652,8 @@ object AudioEngine {
         val p = player ?: return@runOnMain
         ensureServiceBound() // 划掉任务解绑后进程尚存时的自愈：播放前重新确保绑定，保证前台通知托管
         stopped = false
+        pauseFadeAt = 0L
+        beginFadeIn(PAUSE_FADE_MS)
         when (p.playbackState) {
             // stop() 后回到 IDLE，需重新 prepare 才能出声
             Player.STATE_IDLE -> if (p.currentMediaItem != null) {
@@ -652,15 +671,26 @@ object AudioEngine {
         }
     }
 
-    fun pause() = runOnMain { player?.pause() }
+    fun pause() = runOnMain {
+        val p = player ?: return@runOnMain
+        if (!p.isPlaying) {
+            p.pause()
+            return@runOnMain
+        }
+        pauseFadeAt = SystemClock.uptimeMillis()
+        ensureVolumeLoop()
+    }
 
     fun stop() = runOnMain {
         val p = player ?: return@runOnMain
         stopped = true
         errored = false
         loading = false
+        pauseFadeAt = 0L
+        fadeInDurationMs = 0L
         p.stop()
         p.seekTo(0)
+        applyVolumeNow()
         emitState()
         releaseRemoteSkipWakeLock()
         SessionLyric.refresh()
@@ -679,7 +709,95 @@ object AudioEngine {
 
     fun setVolume(volume: Float) = runOnMain {
         if (!volume.isFinite()) return@runOnMain
-        player?.volume = volume.coerceIn(0f, 1f)
+        baseVolume = volume.coerceIn(0f, 1f)
+        applyVolumeNow()
+    }
+
+    /** 交叉过渡秒数（0 = 关闭）；只影响曲尾淡出与曲首淡入，暂停 / 恢复固定 200ms 淡入淡出 */
+    fun setCrossfade(seconds: Float) = runOnMain {
+        crossfadeMs = if (seconds.isFinite() && seconds > 0f) {
+            (seconds * 1000f).toLong().coerceIn(0L, MAX_CROSSFADE_MS)
+        } else 0L
+        if (crossfadeMs == 0L) {
+            fadeInDurationMs = 0L
+            applyVolumeNow()
+        }
+        ensureVolumeLoop()
+    }
+
+    /** 跳过静音：切到开 / 关立刻生效（Media3 AudioSink 会自行校正被跳过的时间，进度不漂） */
+    fun setSkipSilence(enabled: Boolean) = runOnMain {
+        skipSilenceEnabled = enabled
+        player?.setSkipSilenceEnabled(enabled)
+    }
+
+    /** 播放 / 暂停过渡包络：曲首 / 曲尾淡入淡出、暂停淡出、恢复淡入，全部由原生定时器推进 */
+    private fun beginFadeIn(durationMs: Long) {
+        fadeInDurationMs = if (durationMs > 0L) durationMs else 0L
+        fadeInStartAt = SystemClock.uptimeMillis()
+        applyVolumeNow()
+        ensureVolumeLoop()
+    }
+
+    /** 当前包络值（0..1）：淡入 × 曲尾淡出 × 暂停淡出 */
+    private fun currentEnvelope(now: Long): Float {
+        var env = 1f
+        if (fadeInDurationMs > 0L) {
+            val elapsed = (now - fadeInStartAt).toFloat()
+            env *= (elapsed / fadeInDurationMs.toFloat()).coerceIn(0f, 1f)
+        }
+        if (pauseFadeAt > 0L) {
+            val elapsed = (now - pauseFadeAt).toFloat()
+            env *= (1f - (elapsed / PAUSE_FADE_MS.toFloat()).coerceIn(0f, 1f))
+        }
+        val p = player
+        if (crossfadeMs > 0L && p != null && p.isPlaying) {
+            val duration = p.duration
+            if (duration != C.TIME_UNSET && duration > 0L) {
+                val remaining = duration - p.currentPosition
+                if (remaining in 0..crossfadeMs) {
+                    env *= (remaining.toFloat() / crossfadeMs.toFloat()).coerceIn(0f, 1f)
+                }
+            }
+        }
+        return env.coerceIn(0f, 1f)
+    }
+
+    private fun applyVolumeNow() {
+        val p = player ?: return
+        p.volume = (baseVolume * currentEnvelope(SystemClock.uptimeMillis())).coerceIn(0f, 1f)
+    }
+
+    private val volumeRunnable = object : Runnable {
+        override fun run() {
+            val p = player
+            if (p == null) {
+                volumeLooping = false
+                return
+            }
+            val now = SystemClock.uptimeMillis()
+            if (pauseFadeAt > 0L && now - pauseFadeAt >= PAUSE_FADE_MS) {
+                pauseFadeAt = 0L
+                p.pause()
+            }
+            applyVolumeNow()
+            val fadingIn = fadeInDurationMs > 0L && now - fadeInStartAt < fadeInDurationMs
+            val duration = p.duration
+            val fadingOut = crossfadeMs > 0L && p.isPlaying &&
+                duration != C.TIME_UNSET && duration > 0L &&
+                (duration - p.currentPosition) in 0..crossfadeMs
+            if (p.isPlaying || pauseFadeAt > 0L || fadingIn || fadingOut) {
+                mainHandler.postDelayed(this, VOLUME_TICK_MS)
+            } else {
+                volumeLooping = false
+            }
+        }
+    }
+
+    private fun ensureVolumeLoop() {
+        if (volumeLooping) return
+        volumeLooping = true
+        mainHandler.post(volumeRunnable)
     }
 
     fun setMixWithOthers(enabled: Boolean) = runOnMain {
@@ -880,6 +998,17 @@ object AudioEngine {
             emitState()
         }
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            // 曲首淡入：只有真的换了 slot（新 load）才做；updateMeta 重写元数据沿用同一 slotId 不重放
+            val fadeTag = mediaItem?.localConfiguration?.tag as? Long
+            if (fadeTag != null && fadeTag != fadeSlotId) {
+                fadeSlotId = fadeTag
+                if (crossfadeMs > 0L) {
+                    beginFadeIn(crossfadeMs)
+                } else {
+                    fadeInDurationMs = 0L
+                    applyVolumeNow()
+                }
+            }
             // 只在自然过渡(AUTO)发 onAudioEnd；主动 setAudio/setNext 不发
             if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) return
             val ended = slots.firstOrNull()
@@ -922,6 +1051,7 @@ object AudioEngine {
             if (isPlaying) {
                 tailUntilMs = Long.MAX_VALUE
                 startTicking()
+                ensureVolumeLoop()
                 maybeEmitStarted() // 首次出声/暂停后恢复：按 slotId 去重，仅新 load 发 started
             } else {
                 // 暂停/停止后再拖 PROGRESS_TAIL_MS，把最后位置 flush 出去，UI 不停在旧值
@@ -1335,6 +1465,12 @@ object AudioEngine {
     }
 
     private const val DEFAULT_PROGRESS_MS = 500L
+    /** 播放 / 暂停淡入淡出时长（ms） */
+    private const val PAUSE_FADE_MS = 200L
+    /** 过渡包络步进（ms） */
+    private const val VOLUME_TICK_MS = 40L
+    /** 交叉过渡上限（ms），与配置范围 0..12s 一致 */
+    private const val MAX_CROSSFADE_MS = 12_000L
     private const val MIN_PROGRESS_MS = 100L
     private const val PROGRESS_TAIL_MS = 1000L
     private const val RESOLVE_TIMEOUT_MS = 25_000L
