@@ -41,12 +41,15 @@ import { KeepScreenAwake } from '@/widgets/player/KeepScreenAwake';
 import { appendNextFeedBatch } from '../hooks/useQueueAutoExtend';
 import { PLAYER_COMPACT_NAV_HEIGHT, PLAYER_NAV_HEIGHT } from '../lib/layout';
 import { type NowPlayingMode } from '../lib/mode';
+import { syncPagerWindow } from '../lib/pagerWindow';
 import { isWidePlayerLayout } from '../lib/wideLayout';
 
 import { PlayerPage } from './PlayerPage';
 import { PlayerTopBar } from './PlayerTopBar';
 
+import type { PagerWindow } from '../lib/pagerWindow';
 import type { IconName } from '@/components/ui/icons.generated';
+import type { MusicItem } from '@/types';
 import type { ActionSheetItem } from '@/widgets/overlays/ActionSheetPanel';
 
 /** 推荐流起播曲目数：滑动窗口固定 10 首（见 core/recommend/feedQueue） */
@@ -113,6 +116,30 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
         }
         return queue.findIndex(item => mediaKey(item) === currentKey);
     }, [queue, currentKey]);
+
+    // —— 外层 PagerView 的页窗口：只增不删（见 lib/pagerWindow）——
+    // 推荐流滑动窗口会剔除队首旧歌；直接删 PagerView 子页会让原生 ViewPager2 页视图错位（按钮点不动）
+    const windowRef = useRef<PagerWindow<MusicItem>>({ epoch: 0, rows: [] });
+    const prevQueueRef = useRef<readonly MusicItem[]>([]);
+    const synced = syncPagerWindow(
+        windowRef.current,
+        prevQueueRef.current,
+        queue,
+        mediaKey,
+    );
+    windowRef.current = synced.window;
+    prevQueueRef.current = queue;
+    const rows = synced.window.rows;
+    const pagerEpoch = synced.window.epoch;
+    // rows = 历史占位页 + 当前队列页（尾部与 queue 一一对应）
+    const queueOffset = rows.length - queue.length;
+    const activeRowIndex = activeIndex >= 0 ? queueOffset + activeIndex : -1;
+    const safeIndex = activeRowIndex >= 0 ? activeRowIndex : 0;
+    /** 新挂载的 PagerView 实际以哪一页作为 initialPage（重挂时由它决定要不要再 setPage 对齐） */
+    const initialPageRef = useRef({ epoch: 0, page: 0 });
+    if (synced.epochChanged) {
+        initialPageRef.current = { epoch: pagerEpoch, page: safeIndex };
+    }
 
     // —— 首页实例：首次拿到推荐且队列为空时，以推荐流起播 ——
     const bootedRef = useRef(false);
@@ -197,6 +224,14 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
     const pageRef = useRef(-1);
     /** 停在末尾「加载下一首」占位页上：新一批追加进来后自动播放补上的第一首新歌 */
     const pendingFeedPlayRef = useRef(false);
+    /** onPageSelected 读最新值，避免回调重建 / 闭包过期 */
+    const queueRef = useRef(queue);
+    queueRef.current = queue;
+    const queueOffsetRef = useRef(queueOffset);
+    queueOffsetRef.current = queueOffset;
+    const activeQueueIndexRef = useRef(activeIndex);
+    activeQueueIndexRef.current = activeIndex;
+    const epochRef = useRef(pagerEpoch);
 
     useEffect(() => {
         // 停在占位页等新歌：窗口滑动补进新歌后，当前曲后面有了下一首 → 自动播它
@@ -220,48 +255,61 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
                 return;
             }
         }
-        // 页下标超出队列长度（占位页）：队列换新后对齐回当前曲
-        if (pageRef.current >= queue.length) {
-            if (activeIndex >= 0 && activeIndex < queue.length) {
-                pageRef.current = activeIndex;
-                pagerRef.current?.setPageWithoutAnimation(activeIndex);
-            }
+        if (activeIndex < 0) {
             return;
         }
-        if (activeIndex < 0 || activeIndex === pageRef.current) {
+        const target = queueOffset + activeIndex;
+        if (epochRef.current !== pagerEpoch) {
+            // 按新 epoch 重挂：原生起始页是挂载时的 initialPage，若当前曲后来才确定则需补一次对齐
+            epochRef.current = pagerEpoch;
+            pageRef.current =
+                initialPageRef.current.epoch === pagerEpoch
+                    ? initialPageRef.current.page
+                    : safeIndex;
+        }
+        if (pageRef.current === target) {
+            // 当前曲所在页没变：滑动窗口剔除队首 / 追加新页时页下标保持不变，不打断正在进行的滑动
             return;
         }
-        // 只在「当前曲对应页」真的变了才翻页：滑动窗口剔除队首 / 追加新页时不打断用户正在进行的滑动
-        pageRef.current = activeIndex;
-        pagerRef.current?.setPageWithoutAnimation(activeIndex);
-    }, [queue, activeIndex]);
+        pageRef.current = target;
+        pagerRef.current?.setPageWithoutAnimation(target);
+    }, [queue, activeIndex, queueOffset, pagerEpoch, safeIndex]);
 
     const onPageSelected = useCallback(
         (e: PagerViewOnPageSelectedEvent) => {
             const pos = e.nativeEvent.position;
             pageRef.current = pos;
-            if (pos >= queue.length) {
+            const liveQueue = queueRef.current;
+            const offset = queueOffsetRef.current;
+            if (pos >= offset + liveQueue.length) {
                 // 滑到末尾占位页：立即催一次续接，并暂停当前曲（避免这首播完自动绕回队首），新歌到了自动起播
                 pendingFeedPlayRef.current = true;
                 player.pause().catch(() => {});
                 appendNextFeedBatch().catch(() => {});
                 return;
             }
+            if (pos < offset) {
+                // 历史占位页（已滑出推荐窗口的旧歌）：不重播旧歌，弹回当前曲所在页
+                const back = offset + Math.max(0, activeQueueIndexRef.current);
+                pageRef.current = back;
+                pagerRef.current?.setPageWithoutAnimation(back);
+                return;
+            }
             pendingFeedPlayRef.current = false;
-            const item = queue[pos];
+            const item = liveQueue[pos - offset];
             if (!item) {
                 return;
             }
             const cur = player.getCurrentMusic();
             if (cur && mediaKey(cur) === mediaKey(item)) {
-                // 从占位页滑回原来这首：若刚才暂停了就恢复播放
+                // 从占位页 / 历史页滑回当前这首：若刚才暂停了就恢复播放
                 player.play().catch(() => {});
                 return;
             }
             // 队列内切歌：只切槽，不重排队列（保留随机 / 循环语义）
             player.play(item).catch(() => {});
         },
-        [queue],
+        [],
     );
 
     // —— 横向翻页（封面 / 歌词），模式跨歌保留 ——
@@ -352,17 +400,17 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
 
     const topInset = insets.top + navHeight + space.sm;
     const bottomInset = insets.bottom + space.lg;
-    const safeIndex = activeIndex >= 0 ? activeIndex : 0;
     const lastArtwork = queue[queue.length - 1]?.artwork;
 
     // PagerView 内部会对每个子元素取 props（Children.map 会遍历到 null 并直接崩），
-    // 所以条件性的占位页只能拼进数组，不能写成 `{cond ? <X/> : null}`
-    const pages = queue.map((item, i) => (
-        <View key={mediaKey(item)} style={styles.slot}>
+    // 所以条件性的占位页只能拼进数组，不能写成 `{cond ? <X/> : null}`；
+    // rows 只增不删：历史页保留页槽（只作占位 / 滑动预览，不参与点播），新页只插在末尾占位页之前
+    const pages = rows.map((row, i) => (
+        <View key={row.key} style={styles.slot}>
             <PlayerPage
-                item={item}
-                rec={recByKey.get(mediaKey(item))}
-                active={i === activeIndex}
+                item={row.item}
+                rec={recByKey.get(row.key)}
+                active={i === activeRowIndex}
                 neighbor={Math.abs(i - safeIndex) <= 1}
                 mode={mode}
                 topInset={topInset}
@@ -388,6 +436,7 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
         <Screen background="coverVeil" edges={[]}>
             <KeepScreenAwake tag="player" />
             <PagerView
+                key={pagerEpoch}
                 ref={pagerRef}
                 style={styles.vPager}
                 orientation="vertical"

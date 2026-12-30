@@ -529,6 +529,12 @@
   },
   "eqPresetPanel": {
     "title": "均衡预设",
+    "importPack": "导入曲线包",
+    "exportPack": "导出曲线包",
+    "packImported": "已导入 {count} 条曲线，当前共 {total} 条",
+    "packImportFailed": "导入失败：不是有效的 AutoEq 曲线包",
+    "packExportTitle": "导出 AutoEq 曲线包",
+    "packExportFailed": "导出曲线包失败",
     "hint": "拖动任意频段会自动切换为自定义。",
     "openMixer": "打开调音台",
     "autoEq": "AutoEq 耳机曲线库",

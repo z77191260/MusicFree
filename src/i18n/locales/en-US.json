@@ -539,6 +539,12 @@
   },
   "eqPresetPanel": {
     "title": "EQ presets",
+    "importPack": "Import curve pack",
+    "exportPack": "Export curve pack",
+    "packImported": "Imported {count} curves, {total} total",
+    "packImportFailed": "Import failed: not a valid AutoEq curve pack",
+    "packExportTitle": "Export AutoEq curve pack",
+    "packExportFailed": "Failed to export curve pack",
     "hint": "Dragging any band switches to Custom.",
     "openMixer": "Open mixer",
     "autoEq": "AutoEq headphone library",

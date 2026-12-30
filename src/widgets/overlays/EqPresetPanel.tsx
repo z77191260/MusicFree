@@ -14,11 +14,11 @@ import { IconButton, iconButtonEdgeInset } from '@/components/ui/IconButton';
 import { Input } from '@/components/ui/Input';
 import { Text } from '@/components/ui/Text';
 import {
-    AUTOEQ_LIBRARY,
     audioEffect,
     browseAutoEq,
     recommendAutoEq,
     searchAutoEq,
+    useAutoEqLibrary,
     useEqPresetId,
     useOutputDevice,
 } from '@/core/audioEffect';
@@ -32,6 +32,10 @@ import {
 } from '@/design';
 import { useT } from '@/i18n';
 import { EqMiniCurve } from '@/widgets/audioEffect/EqMiniCurve';
+import {
+    exportAutoEqPackToFile,
+    importAutoEqPackFromFile,
+} from '@/widgets/autoEqPackTransfer';
 import { useEqPresetOptions } from '@/widgets/hooks/useEqPresetOptions';
 
 import type { OverlayProps } from '@/components/overlay';
@@ -160,27 +164,21 @@ function EqPresetPanelView({ close }: OverlayProps<EqPresetPanelOptions | void, 
     const presetId = useEqPresetId();
     const device = useOutputDevice();
     const localOptions = useEqPresetOptions(false);
+    const library = useAutoEqLibrary();
     const [query, setQuery] = useState('');
     const trimmed = query.trim();
 
-    const recommendations = useMemo(
-        () => (device.name ? recommendAutoEq(device.name, 5) : []),
-        [device.name],
-    );
-    const recommendRows = useMemo(
-        () =>
-            chunkRows(
-                recommendations.map(preset => ({
-                    presetId: AUTOEQ_PREFIX + preset.id,
-                    label: preset.name,
-                })),
-            ),
-        [recommendations],
+    const recommendations = device.name ? recommendAutoEq(device.name, 5) : [];
+    const recommendRows = chunkRows(
+        recommendations.map(preset => ({
+            presetId: AUTOEQ_PREFIX + preset.id,
+            label: preset.name,
+        })),
     );
 
     const items = useMemo<CurveOption[]>(() => {
         if (!trimmed) {
-            return browseAutoEq(AUTOEQ_LIBRARY.length).map(preset => ({
+            return browseAutoEq(library.length).map(preset => ({
                 presetId: AUTOEQ_PREFIX + preset.id,
                 label: preset.name,
             }));
@@ -197,14 +195,14 @@ function EqPresetPanelView({ close }: OverlayProps<EqPresetPanelOptions | void, 
                 label: option.label,
             }));
         const localIds = new Set(locals.map(option => option.presetId));
-        const autoEq = searchAutoEq(trimmed, AUTOEQ_LIBRARY.length)
+        const autoEq = searchAutoEq(trimmed, library.length)
             .map(preset => ({
                 presetId: AUTOEQ_PREFIX + preset.id,
                 label: preset.name,
             }))
             .filter(option => !localIds.has(option.presetId));
         return [...locals, ...autoEq];
-    }, [trimmed, localOptions]);
+    }, [trimmed, localOptions, library]);
     const rows = useMemo(() => chunkRows(items), [items]);
 
     const apply = (id: string) => {
@@ -217,7 +215,7 @@ function EqPresetPanelView({ close }: OverlayProps<EqPresetPanelOptions | void, 
                 {trimmed
                     ? t('eqPresetPanel.resultCount', { count: items.length })
                     : t('autoEqPanel.browseHint', {
-                          count: AUTOEQ_LIBRARY.length,
+                          count: library.length,
                       })}
             </Text>
             {trimmed === '' && recommendRows.length > 0 ? (
@@ -252,6 +250,22 @@ function EqPresetPanelView({ close }: OverlayProps<EqPresetPanelOptions | void, 
                 >
                     {t('eqPresetPanel.title')}
                 </Text>
+                <IconButton
+                    icon="import"
+                    tone="textSecondary"
+                    onPress={() => {
+                        importAutoEqPackFromFile().catch(() => undefined);
+                    }}
+                    accessibilityLabel={t('eqPresetPanel.importPack')}
+                />
+                <IconButton
+                    icon="share-2"
+                    tone="textSecondary"
+                    onPress={() => {
+                        exportAutoEqPackToFile().catch(() => undefined);
+                    }}
+                    accessibilityLabel={t('eqPresetPanel.exportPack')}
+                />
                 <IconButton
                     icon="x"
                     tone="textSecondary"

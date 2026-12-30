@@ -33,9 +33,6 @@ jest.mock('@/components/ui/IconButton', () => ({
 jest.mock('@/components/ui/Input', () => ({ Input: 'Input' }));
 jest.mock('@/components/ui/Text', () => ({ Text: 'Text' }));
 jest.mock('@/core/audioEffect', () => ({
-    get AUTOEQ_LIBRARY() {
-        return mockLibrary;
-    },
     get audioEffect() {
         return mockFx;
     },
@@ -45,6 +42,7 @@ jest.mock('@/core/audioEffect', () => ({
         mockLibrary.filter(p =>
             `${p.brand} ${p.name}`.toLowerCase().includes(query.toLowerCase()),
         ),
+    useAutoEqLibrary: () => mockLibrary,
     useEqPresetId: () => mockState.presetId,
     useOutputDevice: () => ({ name: 'Sony WH-1000XM5' }),
 }));
@@ -63,6 +61,10 @@ jest.mock('@/design', () => ({
 jest.mock('@/i18n', () => ({ useT: () => (key: string) => key }));
 jest.mock('@/widgets/audioEffect/EqMiniCurve', () => ({
     EqMiniCurve: 'EqMiniCurve',
+}));
+jest.mock('@/widgets/autoEqPackTransfer', () => ({
+    exportAutoEqPackToFile: jest.fn(),
+    importAutoEqPackFromFile: jest.fn(),
 }));
 jest.mock('@/widgets/hooks/useEqPresetOptions', () => ({
     useEqPresetOptions: () => mockLocalOptions,

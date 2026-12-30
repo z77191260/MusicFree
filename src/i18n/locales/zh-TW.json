@@ -529,6 +529,12 @@
   },
   "eqPresetPanel": {
     "title": "等化器預設",
+    "importPack": "匯入曲線包",
+    "exportPack": "匯出曲線包",
+    "packImported": "已匯入 {count} 條曲線，目前共 {total} 條",
+    "packImportFailed": "匯入失敗：不是有效的 AutoEq 曲線包",
+    "packExportTitle": "匯出 AutoEq 曲線包",
+    "packExportFailed": "匯出曲線包失敗",
     "hint": "拖曳任一頻段就會切換至自訂。",
     "openMixer": "開啟調音台",
     "autoEq": "AutoEq 耳機曲線庫",

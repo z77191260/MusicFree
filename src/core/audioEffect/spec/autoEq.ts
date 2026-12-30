@@ -148,8 +148,57 @@ const LIBRARY_BY_ID = new Map<string, AutoEqPreset>(
     AUTOEQ_LIBRARY.map(preset => [preset.id, preset]),
 );
 
+/** 用户导入的额外曲线（来自曲线包；由核心层从持久化读回并注入，本目录不碰存储） */
+let userCurves: readonly AutoEqPreset[] = [];
+
+interface LibraryView {
+    list: readonly AutoEqPreset[];
+    byId: ReadonlyMap<string, AutoEqPreset>;
+    search: readonly { preset: AutoEqPreset; haystack: string }[] | null;
+    sorted: readonly AutoEqPreset[] | null;
+}
+
+let view: LibraryView | null = null;
+
+/** 合并后的库视图：同 id 的用户曲线覆盖内置曲线，新 id 追加在后；有变更时整体重建 */
+function currentView(): LibraryView {
+    if (!view) {
+        const overrides = new Map(userCurves.map(preset => [preset.id, preset]));
+        const list: AutoEqPreset[] = AUTOEQ_LIBRARY.map(
+            preset => overrides.get(preset.id) ?? preset,
+        );
+        for (const preset of userCurves) {
+            if (!LIBRARY_BY_ID.has(preset.id)) {
+                list.push(preset);
+            }
+        }
+        view = {
+            list,
+            byId: new Map(list.map(preset => [preset.id, preset])),
+            search: null,
+            sorted: null,
+        };
+    }
+    return view;
+}
+
+/** 替换用户导入的曲线（核心层在导入 / 初始化时调用）；重复 id 以后出现的为准 */
+function setAutoEqUserCurves(curves: readonly AutoEqPreset[]): void {
+    const byId = new Map<string, AutoEqPreset>();
+    for (const preset of curves) {
+        byId.set(preset.id, preset);
+    }
+    userCurves = [...byId.values()];
+    view = null;
+}
+
+/** 合并后的全量库（内置 + 用户导入），浏览 / 搜索 / 推荐 / 导出都基于它 */
+function autoEqLibrary(): readonly AutoEqPreset[] {
+    return currentView().list;
+}
+
 function autoeqById(id: string): AutoEqPreset | undefined {
-    return LIBRARY_BY_ID.get(id);
+    return currentView().byId.get(id);
 }
 
 /** 归一成可比较的紧凑串（小写、去标点空格） */
@@ -157,17 +206,15 @@ function compactText(text: string): string {
     return text.toLowerCase().replace(/[^a-z0-9]+/g, '');
 }
 
-let searchIndex: readonly { preset: AutoEqPreset; haystack: string }[] | null =
-    null;
-
 function getSearchIndex() {
-    if (!searchIndex) {
-        searchIndex = AUTOEQ_LIBRARY.map(preset => ({
+    const current = currentView();
+    if (!current.search) {
+        current.search = current.list.map(preset => ({
             preset,
             haystack: `${preset.brand ?? ''} ${preset.name}`.toLowerCase(),
         }));
     }
-    return searchIndex;
+    return current.search;
 }
 
 /**
@@ -221,7 +268,7 @@ function recommendAutoEq(
         return [];
     }
     const scored: { preset: AutoEqPreset; score: number }[] = [];
-    for (const preset of LIBRARY_BY_ID.values()) {
+    for (const preset of currentView().byId.values()) {
         const nameCompact = compactText(preset.name);
         if (nameCompact.length < 3) {
             continue;
@@ -256,26 +303,27 @@ function recommendAutoEq(
     return scored.slice(0, limit).map(row => row.preset);
 }
 
-let sortedLibrary: readonly AutoEqPreset[] | null = null;
-
 /** 无搜索词时的浏览列表：按品牌 + 型号排序后分页截取 */
 function browseAutoEq(limit = 60, offset = 0): readonly AutoEqPreset[] {
-    if (!sortedLibrary) {
-        sortedLibrary = [...AUTOEQ_LIBRARY].sort(
+    const current = currentView();
+    if (!current.sorted) {
+        current.sorted = [...current.list].sort(
             (a, b) =>
                 (a.brand ?? '').localeCompare(b.brand ?? '') ||
                 a.name.localeCompare(b.name),
         );
     }
-    return sortedLibrary.slice(offset, offset + limit);
+    return current.sorted.slice(offset, offset + limit);
 }
 
 export {
     AUTOEQ_LIBRARY,
+    autoEqLibrary,
     browseAutoEq,
     AUTOEQ_PRESETS,
     autoeqById,
     recommendAutoEq,
     searchAutoEq,
+    setAutoEqUserCurves,
 };
 export type { AutoEqCurve, AutoEqPreset };

@@ -2,6 +2,7 @@
  * 预设目录：内置预设 + 已安装包里的预设 → 按完整 id 查找，以及给界面用的摘要
  * 包内预设对外的 id 是 `<pack.id>/<preset.id>`；convolver.ir 在这里从 `<sha1>.wav` 拼成 file:// 绝对路径
  */
+import { ensureAutoEqUserLoaded } from './autoEqPack';
 import { builtinEffectPreset } from './spec/builtins';
 import { knobValueOf } from './spec/compose';
 import { rewriteIrPaths } from './spec/manifest';
@@ -45,6 +46,7 @@ class PresetMap extends Map<string, EffectPreset> {
         if (hit) {
             return hit;
         }
+        ensureAutoEqUserLoaded();
         const lazy = autoEqPreset(id);
         if (lazy) {
             super.set(id, lazy);

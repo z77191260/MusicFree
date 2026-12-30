@@ -22,6 +22,7 @@
 - 支持状态栏歌词自动避开前置摄像头挖孔（#783）
 - 支持在音效设置里调高音量（仅 Android）（#780）
 - 支持调整桌面小部件的背景不透明度（#788）
+- 均衡预设面板支持导入 / 导出 AutoEq 曲线包，可把内置的 3915 条耳机曲线打包分享到其他设备（内置曲线保持不变）
 
 ### 变更
 
@@ -34,6 +35,7 @@
 - 修复按住音效参数的滑块不动再松手，数值跳回旧值的问题
 - 修复在图形 / 参数均衡模式间切换后，预设名丢失、显示成「自定义」的问题
 - 修复均衡预设面板与预设条内容重复、AutoEq 曲线列表只显示前 60 条的问题；预设面板顶部新增搜索框，可搜索全部 3915 条耳机曲线
+- 修复播放页封面模式下底部按键区点不动（顶部可点、上下滑切歌正常，切歌后恢复）的问题
 
 ### Added
 
@@ -51,6 +53,7 @@
 - Status bar lyrics now skip around the front camera cutout (#783)
 - You can now boost the volume in Sound Effects (Android only) (#780)
 - Adjustable background opacity for home screen widgets (#788)
+- Import / export AutoEq curve packs in the EQ presets panel to share the built-in 3,915 headphone curves with other devices (built-in curves stay unchanged)
 
 ### Changed
 
@@ -63,6 +66,7 @@
 - Effect sliders could jump back to an old value when released after a long press
 - Preset name was lost (shown as Custom) after switching between graphic and parametric EQ modes
 - The Equalizer Presets panel duplicated the preset strip and the AutoEq list showed only the first 60 curves; the panel now has a top search box covering all 3,915 headphone curves
+- Fixed unresponsive bottom controls in the player's cover mode (top bar still worked and switching tracks restored taps)
 
 ## [1.0.2] - 2026-12-20
 
