@@ -22,10 +22,10 @@ import { stash } from '@/infra/stash';
 import { isLocalPlatform } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
 import { useRequestDownload } from '@/widgets/hooks/useRequestDownload';
-import { showConfirmDialog } from '@/widgets/overlays/ConfirmDialog';
 
 import { showAddToPlaylistPanel } from './AddToPlaylistPanel';
 import { showCastDevicePanel } from './CastDevicePanel';
+import { deleteLocalFileWithConfirm } from './deleteLocalFile';
 import { showLyricSearchPanel } from './LyricSearchPanel';
 import {
     FavoriteQuickAction,
@@ -238,77 +238,19 @@ function MusicItemOptionsPanelView({
     // 删除文件：物理删除设备文件（不可撤销）；先关面板→确认→请求写权限→删→本地歌才移出队列
     const deleteFile = async () => {
         close();
-        const ok = await showConfirmDialog({
-            title: t('musicItemOptionsPanel.deleteFileConfirm.title'),
-            message: t('musicItemOptionsPanel.deleteFileConfirm.message', {
-                title,
-            }),
-            confirmText: t('musicItemOptionsPanel.actions.deleteFile'),
-            danger: true,
+        // 删哪一份文件取决于用户是从哪个集合点进来的：下载页走下载记录里的文件，其它走本地库反查
+        const downloadedPath =
+            source.kind === 'downloaded'
+                ? download.getDownloaded({ platform: item.platform, id: item.id })
+                      ?.file.path
+                : undefined;
+        await deleteLocalFileWithConfirm({
+            item,
+            title,
+            isLocal,
+            downloadedPath,
+            t,
         });
-        if (!ok) {
-            return;
-        }
-        const ref = { platform: item.platform, id: item.id };
-        try {
-            // 删原文件需写权限：≤10 请求 WRITE（同 READ 组通常静默 granted）；R+ 复用全文件访问
-            const perm = await localMusic.requestFileWriteAccess();
-            if (perm !== 'granted') {
-                if (perm === 'blocked') {
-                    const go = await showConfirmDialog({
-                        title: t('musicItemOptionsPanel.writePermission.title'),
-                        message: t(
-                            'musicItemOptionsPanel.writePermission.message',
-                        ),
-                        confirmText: t(
-                            'musicItemOptionsPanel.writePermission.openSettings',
-                        ),
-                    });
-                    if (go) {
-                        await localMusic
-                            .openPermissionSettings()
-                            .catch(() => {});
-                    }
-                } else {
-                    showToast(
-                        t('musicItemOptionsPanel.writePermission.denied'),
-                        { type: 'info' },
-                    );
-                }
-                return;
-            }
-            // 删哪一份文件取决于用户是从哪个集合点进来的：
-            // 下载页「已完成」那一行代表的是**下载记录里的那个文件**；而按 ref 让本地库反查
-            // 给的是「代表文件」（同身份多副本里体积最大那份）——用户若把下载好的文件复制过
-            // 别处，两者就不是同一个，照 ref 删会删掉他自己那份副本
-            const downloadedPath =
-                source.kind === 'downloaded'
-                    ? download.getDownloaded(ref)?.file.path
-                    : undefined;
-            const report = downloadedPath
-                ? await localMusic.deleteFilesAt([downloadedPath])
-                : await localMusic.deleteFiles([ref]);
-            if (report.deleted > 0) {
-                showToast(t('musicItemOptionsPanel.fileDeleted'), {
-                    type: 'success',
-                });
-                // 只有本地歌才移出队列：文件即歌曲本体，删了这首歌就不存在了。
-                // 插件歌的下载副本删掉后歌还在（锚点已清，播放侧会重解析、尝试回退远程源），
-                // 移出队列会误跳下一首。队列同步 best-effort，失败不改删除结论
-                if (isLocal) {
-                    await player.removeFromQueue(ref).catch(() => {});
-                }
-            } else {
-                const code = report.failures[0]?.code ?? 'unknown';
-                showToast(t(`musicItemOptionsPanel.deleteFailed.${code}`), {
-                    type: 'error',
-                });
-            }
-        } catch {
-            showToast(t('musicItemOptionsPanel.deleteFailed.unknown'), {
-                type: 'error',
-            });
-        }
     };
 
     const showDownload = !isLocal && isDownloadSupported;

@@ -176,6 +176,15 @@
       "error": "錯誤"
     }
   },
+  "nowPlayingMenu": {
+    "sections": {
+      "recommend": "推薦",
+      "play": "播放",
+      "lyric": "歌詞",
+      "device": "裝置",
+      "song": "歌曲"
+    }
+  },
   "musicDetail": {
     "cover": "封面",
     "lyric": "歌詞",

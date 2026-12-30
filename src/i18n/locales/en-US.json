@@ -177,6 +177,15 @@
       "error": "Error"
     }
   },
+  "nowPlayingMenu": {
+    "sections": {
+      "recommend": "Recommend",
+      "play": "Playback",
+      "lyric": "Lyrics",
+      "device": "Device",
+      "song": "Song"
+    }
+  },
   "musicDetail": {
     "cover": "Cover",
     "lyric": "Lyrics",

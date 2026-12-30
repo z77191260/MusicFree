@@ -4,7 +4,6 @@
  * 竖屏由歌词工具行的「更多」展开，短窗口由顶栏的溢出菜单接管——两处必须是同一份，
  * 否则短窗口会静悄悄少掉四个动作（曾经就少过）。故动作表在此，两个组件都只负责摆放
  */
-import { useNavigation } from '@react-navigation/native';
 import { useCallback, useMemo, useRef } from 'react';
 
 import { showToast } from '@/components/overlay';
@@ -14,6 +13,7 @@ import { useCurrentMusic } from '@/core/player';
 import { useT } from '@/i18n';
 import { copyText } from '@/infra/clipboard';
 import { os } from '@/infra/device';
+import { navigationRef } from '@/infra/navigation';
 import { stash } from '@/infra/stash';
 
 import { useFloatingLyricToggle } from './useFloatingLyricToggle';
@@ -22,7 +22,6 @@ import type { ActionSheetItem } from '@/widgets/overlays/ActionSheetPanel';
 
 export function useLyricMoreItems(): ActionSheetItem[] {
     const t = useT();
-    const navigation = useNavigation();
     const currentMusic = useCurrentMusic();
     const { hasTranslation, origin, lines } = useLyric();
     const showTranslation = useConfig('lyric.showTranslation') ?? false;
@@ -108,7 +107,7 @@ export function useLyricMoreItems(): ActionSheetItem[] {
                 icon: 'pencil',
                 label: t('musicDetail.editLyric'),
                 onPress: () =>
-                    navigation.navigate('EditLyric', {
+                    navigationRef.navigate('EditLyric', {
                         ticket: stash(currentMusic),
                     }),
             });
@@ -133,7 +132,6 @@ export function useLyricMoreItems(): ActionSheetItem[] {
         hasCopyableText,
         copyLyric,
         currentMusic,
-        navigation,
         origin.kind,
         handleRestoreDefault,
         openFloatingLyricSettings,

@@ -1,224 +1,115 @@
 /**
- * 短窗口「更多」菜单里的翻译、音译两项：与竖屏歌词画布右下角的两个开关同口径，
- * 当前歌曲有对应内容才列出（不置灰）
- * 音效项：音效可用时代替倍速，行尾带当前摘要，点了走音效入口
+ * 播放页工具入口：顶栏「收藏 + 更多」与底部 Dock / 宽屏的「更多」键
+ * 两者都只负责打开合并后的播放页菜单（NowPlayingMenuPanel），主页面的细节在该面板的测试里覆盖
  */
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 
-import { NowPlayingToolsMenu } from './NowPlayingToolsMenu';
+import { NowPlayingMoreButton, NowPlayingToolsMenu } from './NowPlayingToolsMenu';
 
 import type { ActionSheetItem } from '@/widgets/overlays/ActionSheetPanel';
 
-const mockLyric = {
-    hasTranslation: false,
-    hasRomanization: false,
-    timed: true,
+const mockState = {
+    music: { platform: '示例插件', id: '1', title: '示例歌曲' } as
+        | { platform: string; id: string; title: string }
+        | null,
+    favorited: false,
 };
-const mockConfig: Record<string, unknown> = {};
-const mockSet = jest.fn();
-const mockShowActionSheet = jest.fn();
-const mockOpenAudioEffect = jest.fn();
-const mockAudio = {
-    available: false,
-    summary: undefined as string | undefined,
-};
+const mockToggleFavorite = jest.fn((_item: unknown) => Promise.resolve());
+const mockShowMenu = jest.fn();
+const mockShowToast = jest.fn();
 
-jest.mock('@react-navigation/native', () => ({
-    useNavigation: () => ({ navigate: jest.fn() }),
+jest.mock('@/components/overlay', () => ({
+    showToast: (...args: unknown[]) => mockShowToast(...args),
 }));
 jest.mock('@/components/ui/IconButton', () => ({ IconButton: 'IconButton' }));
-jest.mock('@/core/config', () => ({
-    config: {
-        get: (key: string) => mockConfig[key],
-        set: (key: string, value: unknown) => mockSet(key, value),
-    },
-    useConfig: (key: string) => mockConfig[key],
-}));
-// 投放不在本测范围：按不支持投放的平台处理，菜单里不出现那一项
-jest.mock('@/core/cast', () => ({
-    cast: { available: false },
-    useCastState: () => ({ phase: 'idle', target: null }),
-}));
-jest.mock('@/widgets/overlays/CastDevicePanel', () => ({
-    showCastDevicePanel: jest.fn(),
-}));
-jest.mock('@/core/lyric', () => ({ useLyric: () => mockLyric }));
 jest.mock('@/core/player', () => ({
-    player: { getCurrentMusic: () => null },
+    useCurrentMusic: () => mockState.music,
+}));
+jest.mock('@/core/playlist', () => ({
+    playlist: {
+        toggleFavorite: (item: unknown) => mockToggleFavorite(item),
+    },
+    useIsFavorite: () => mockState.favorited,
 }));
 jest.mock('@/design', () => ({ space: { xs: 4 } }));
 jest.mock('@/i18n', () => ({ useT: () => (key: string) => key }));
-jest.mock('@/infra/device', () => ({ os: 'android' }));
-jest.mock('@/infra/stash', () => ({ stash: jest.fn() }));
-jest.mock('@/widgets/hooks/useAudioEffectSummary', () => ({
-    useAudioEffectSummary: () => mockAudio.summary,
-}));
-jest.mock('@/widgets/hooks/useOpenAudioEffect', () => ({
-    useOpenAudioEffect: () => mockOpenAudioEffect,
-}));
-jest.mock('@/widgets/overlays/ActionSheetPanel', () => ({
-    showActionSheetPanel: (options: unknown) => mockShowActionSheet(options),
-}));
-jest.mock('@/widgets/overlays/LyricColorPanel', () => ({
-    showLyricColorPanel: jest.fn(),
-}));
-jest.mock('@/widgets/overlays/LyricFontSizePanel', () => ({
-    showLyricFontSizePanel: jest.fn(),
-}));
-jest.mock('@/widgets/overlays/LyricOffsetPanel', () => ({
-    showLyricOffsetPanel: jest.fn(),
-}));
-jest.mock('@/widgets/overlays/LyricSearchPanel', () => ({
-    showLyricSearchPanel: jest.fn(),
-}));
-jest.mock('@/widgets/overlays/MusicItemOptionsPanel', () => ({
-    showMusicItemOptionsPanel: jest.fn(),
-}));
-jest.mock('@/widgets/overlays/playbackRatePicker', () => ({
-    formatPlaybackRate: (rate: number) => `${rate}x`,
-    showPlaybackRatePicker: jest.fn(),
-}));
-jest.mock('@/widgets/overlays/qualityPicker', () => ({
-    showQualityPicker: jest.fn(),
-}));
-jest.mock('../hooks/useFloatingLyricToggle', () => ({
-    useFloatingLyricToggle: () => ({ enabled: false, toggle: () => {} }),
-}));
-jest.mock('../hooks/useLyricMoreItems', () => ({
-    useLyricMoreItems: () => [],
-}));
-jest.mock('../hooks/useNowPlayingSongTools', () => ({
-    useNowPlayingSongTools: () => ({
-        currentMusic: null,
-        isFavorited: false,
-        toggleFavorite: () => {},
-        quality: 'standard',
-        rate: 1,
-        eqAvailable: mockAudio.available,
-        isLocal: false,
-        downloaded: false,
-        canDownload: false,
-        requestDownload: () => {},
-        supportsComment: false,
-    }),
+jest.mock('@/widgets/overlays/NowPlayingMenuPanel', () => ({
+    showNowPlayingMenuPanel: (input: unknown) => mockShowMenu(input),
 }));
 jest.mock('../lib/layout', () => ({ PLAYER_TOOLS_MENU_WIDTH: 88 }));
 
 let renderer!: ReactTestRenderer;
 
-/** 渲染、点「更多」，取交给 action sheet 的条目 */
-function openMenu(): ActionSheetItem[] {
+function render(element: React.ReactElement) {
     act(() => {
-        renderer = create(<NowPlayingToolsMenu />);
+        renderer = create(element);
     });
-    const more = renderer.root
-        .findAllByType('IconButton' as never)
-        .find(node => node.props.accessibilityLabel === 'common.more');
-    act(() => more?.props.onPress());
-    return mockShowActionSheet.mock.calls.at(-1)?.[0].items ?? [];
 }
 
-const ROMANIZATION = 'musicDetail.lyricTools.romanization';
-const TRANSLATE = 'musicDetail.lyricTools.translate';
+function buttonByLabel(label: string) {
+    return renderer.root
+        .findAllByType('IconButton' as never)
+        .find(node => node.props.accessibilityLabel === label);
+}
 
 beforeEach(() => {
-    mockLyric.hasTranslation = false;
-    mockLyric.hasRomanization = false;
-    for (const key of Object.keys(mockConfig)) {
-        delete mockConfig[key];
-    }
-    mockSet.mockClear();
-    mockShowActionSheet.mockClear();
-    mockOpenAudioEffect.mockClear();
-    mockAudio.available = false;
-    mockAudio.summary = undefined;
+    mockState.music = { platform: '示例插件', id: '1', title: '示例歌曲' };
+    mockState.favorited = false;
+    mockToggleFavorite.mockClear();
+    mockShowMenu.mockClear();
+    mockShowToast.mockClear();
 });
 
 afterEach(() => {
     act(() => renderer.unmount());
 });
 
-it('没有译文也没有音译：两项都不列，哪怕开关是开着的', () => {
-    mockConfig['lyric.showTranslation'] = true;
-    mockConfig['lyric.showRomanization'] = true;
-    const items = openMenu();
-    expect(items.some(item => item.label === TRANSLATE)).toBe(false);
-    expect(items.some(item => item.label === ROMANIZATION)).toBe(false);
+it('顶栏「更多」打开合并后的播放页菜单', () => {
+    render(<NowPlayingToolsMenu />);
+    act(() => buttonByLabel('common.more')?.props.onPress());
+    expect(mockShowMenu).toHaveBeenCalledWith({});
 });
 
-it('只有译文：列出翻译，是可点的开关，紧跟在搜索歌词之后；不列音译', () => {
-    mockLyric.hasTranslation = true;
-    const items = openMenu();
-    const at = items.findIndex(item => item.label === TRANSLATE);
-    expect(items[at - 1]?.label).toBe('musicDetail.searchLyric');
-    expect(items[at]).toMatchObject({
-        icon: 'languages',
-        toggle: true,
-        selected: false,
+it('顶栏收藏键：已收藏实心高亮，按下切换收藏；失败给错误提示', async () => {
+    mockState.favorited = true;
+    render(<NowPlayingToolsMenu />);
+    const heart = buttonByLabel('musicDetail.tools.favorite');
+    expect(heart?.props).toMatchObject({
+        icon: 'heart-filled',
+        checked: true,
+        tone: 'coverAccent',
     });
-    expect(items[at]?.disabled).toBeUndefined();
-    expect(items.some(item => item.label === ROMANIZATION)).toBe(false);
-});
-
-it('只有音译：列出音译，不列翻译', () => {
-    mockLyric.hasRomanization = true;
-    const items = openMenu();
-    expect(items.some(item => item.label === TRANSLATE)).toBe(false);
-    expect(items.some(item => item.label === ROMANIZATION)).toBe(true);
-});
-
-it('翻译开着：选中；点按时按当下的配置翻转', () => {
-    mockLyric.hasTranslation = true;
-    mockConfig['lyric.showTranslation'] = true;
-    const item = openMenu().find(entry => entry.label === TRANSLATE);
-    expect(item).toMatchObject({ selected: true });
-    // 面板开着时别处已把它关掉：翻转要基于最新值
-    mockConfig['lyric.showTranslation'] = false;
-    item?.onPress();
-    expect(mockSet).toHaveBeenCalledWith('lyric.showTranslation', true);
-});
-
-it('译文、音译都有：音译紧跟翻译列出，是可点的开关', () => {
-    mockLyric.hasTranslation = true;
-    mockLyric.hasRomanization = true;
-    const items = openMenu();
-    const at = items.findIndex(item => item.label === ROMANIZATION);
-    expect(items[at - 1]?.label).toBe(TRANSLATE);
-    expect(items[at]).toMatchObject({
-        icon: 'romanization',
-        toggle: true,
-        selected: false,
+    mockToggleFavorite.mockRejectedValueOnce(new Error('boom'));
+    await act(async () => {
+        heart?.props.onPress();
     });
-    expect(items[at]?.disabled).toBeUndefined();
+    expect(mockToggleFavorite).toHaveBeenCalledWith(mockState.music);
+    expect(mockShowToast).toHaveBeenCalledWith(
+        'feedback.operationFailed',
+        { type: 'error' },
+    );
 });
 
-it('有音译：点按时按当下的配置翻转', () => {
-    mockLyric.hasRomanization = true;
-    const item = openMenu().find(entry => entry.label === ROMANIZATION);
-    // 面板开着时别处已把它打开：翻转要基于最新值
-    mockConfig['lyric.showRomanization'] = true;
-    item?.onPress();
-    expect(mockSet).toHaveBeenCalledWith('lyric.showRomanization', false);
+it('收藏键：当前没有歌曲时按下无动作', () => {
+    mockState.music = null;
+    render(<NowPlayingToolsMenu />);
+    act(() => buttonByLabel('musicDetail.tools.favorite')?.props.onPress());
+    expect(mockToggleFavorite).not.toHaveBeenCalled();
 });
 
-const AUDIO_EFFECT = 'media.audioEffect.title';
-
-it('音效可用：列音效项（不列倍速），行尾是当前摘要，点了走音效入口', () => {
-    mockAudio.available = true;
-    mockAudio.summary = '摇滚 · 演唱会';
-    const items = openMenu();
-    expect(items.some(item => item.label === 'media.playbackRate')).toBe(false);
-    const item = items.find(entry => entry.label === AUDIO_EFFECT);
-    expect(item).toMatchObject({
-        icon: 'sliders-vertical',
-        value: '摇滚 · 演唱会',
-    });
-    item?.onPress();
-    expect(mockOpenAudioEffect).toHaveBeenCalledTimes(1);
+it('Dock / 宽屏「更多」：把 extraItems 原样递进面板', () => {
+    const extraItems: ActionSheetItem[] = [
+        { icon: 'refresh-cw', label: 'discover.refresh', onPress: jest.fn() },
+    ];
+    render(<NowPlayingMoreButton extraItems={extraItems} size="lg" />);
+    const more = buttonByLabel('common.more');
+    expect(more?.props.size).toBe('lg');
+    act(() => more?.props.onPress());
+    expect(mockShowMenu).toHaveBeenCalledWith({ extraItems });
 });
 
-it('音效不可用：列倍速，不列音效', () => {
-    const items = openMenu();
-    expect(items.some(item => item.label === AUDIO_EFFECT)).toBe(false);
-    expect(items.some(item => item.label === 'media.playbackRate')).toBe(true);
+it('没有 extraItems 时也传空对象，不递 undefined', () => {
+    render(<NowPlayingMoreButton />);
+    act(() => buttonByLabel('common.more')?.props.onPress());
+    expect(mockShowMenu).toHaveBeenCalledWith({});
 });

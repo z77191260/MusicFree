@@ -41,14 +41,14 @@ jest.mock('@/widgets/overlays/LyricOffsetPanel', () => ({
 jest.mock('@/widgets/overlays/LyricSearchPanel', () => ({
     showLyricSearchPanel: jest.fn(),
 }));
-jest.mock('../hooks/useFloatingLyricToggle', () => ({
+jest.mock('@/widgets/hooks/useFloatingLyricToggle', () => ({
     useFloatingLyricToggle: () => ({
         enabled: false,
         toggle: () => {},
         openSettings: () => {},
     }),
 }));
-jest.mock('../hooks/useLyricMoreItems', () => ({
+jest.mock('@/widgets/hooks/useLyricMoreItems', () => ({
     useLyricMoreItems: () => [],
 }));
 

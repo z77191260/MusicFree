@@ -28,6 +28,7 @@
 
 - 优化了关闭移动网络播放后的提示，可以直接跳到设置开启（#784）
 - 调整了桌面小部件的播放键和进度条配色、封面布局和歌词样式（#788）
+- 播放页「更多」面板重新排版：原「更多」子页面合并进同一张表，按播放 / 歌词 / 设备 / 歌曲分段；去掉与封面按键重复的收藏 / 评论 / 下载 / 音乐库等入口
 
 ### 修复
 
@@ -59,6 +60,7 @@
 
 - Clearer message when mobile data playback is off, with a button to open Settings (#784)
 - Updated play button and progress bar colors, cover layout and lyric styling in home screen widgets (#788)
+- Redesigned the player's More sheet: the separate song-options sub-page is merged into one sectioned page, and entries duplicated on the cover (favorite, comment, download, library) are removed
 
 ### Fixed
 

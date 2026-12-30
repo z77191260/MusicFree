@@ -11,14 +11,13 @@ import { useCurrentMusic } from '@/core/player';
 import { layout, space } from '@/design';
 import { useT } from '@/i18n';
 import { os } from '@/infra/device';
+import { useFloatingLyricToggle } from '@/widgets/hooks/useFloatingLyricToggle';
+import { useLyricMoreItems } from '@/widgets/hooks/useLyricMoreItems';
 import { showActionSheetPanel } from '@/widgets/overlays/ActionSheetPanel';
 import { showLyricColorPanel } from '@/widgets/overlays/LyricColorPanel';
 import { showLyricFontSizePanel } from '@/widgets/overlays/LyricFontSizePanel';
 import { showLyricOffsetPanel } from '@/widgets/overlays/LyricOffsetPanel';
 import { showLyricSearchPanel } from '@/widgets/overlays/LyricSearchPanel';
-
-import { useFloatingLyricToggle } from '../hooks/useFloatingLyricToggle';
-import { useLyricMoreItems } from '../hooks/useLyricMoreItems';
 
 import { ToolButton } from './ToolButton';
 

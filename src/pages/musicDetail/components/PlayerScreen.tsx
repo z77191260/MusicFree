@@ -198,6 +198,7 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
         navigation.navigate('SearchPage');
     }, [navigation]);
 
+    // 首页实例专属入口：只留「换一批」——音乐库与封面底部左键重复，已从菜单剔除
     const extraItems = useMemo<ActionSheetItem[]>(
         () =>
             home
@@ -209,14 +210,9 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
                               regenerate().catch(() => {});
                           },
                       },
-                      {
-                          icon: 'list-music',
-                          label: t('discover.library'),
-                          onPress: openLibrary,
-                      },
                   ]
                 : [],
-        [home, t, regenerate, openLibrary],
+        [home, t, regenerate],
     );
 
     // —— 竖向翻页（切歌）——
