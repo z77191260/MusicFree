@@ -11,7 +11,7 @@
  */
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AppState, StyleSheet, useWindowDimensions, View } from 'react-native';
 import PagerView, {
     type PagerViewOnPageSelectedEvent,
 } from 'react-native-pager-view';
@@ -228,6 +228,27 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
     const activeQueueIndexRef = useRef(activeIndex);
     activeQueueIndexRef.current = activeIndex;
     const epochRef = useRef(pagerEpoch);
+    /** 回前台强制对齐标记：后台期间原生页位置可能与 pageRef 失配 */
+    const forceAlignRef = useRef(false);
+    const [foregroundTick, setForegroundTick] = useState(0);
+
+    useEffect(() => {
+        const sub = AppState.addEventListener('change', state => {
+            if (state === 'active') {
+                forceAlignRef.current = true;
+                setForegroundTick(v => v + 1);
+                // 亮屏那一帧原生页视图可能还没恢复，补一帧兜底对齐到当前曲
+                setTimeout(() => {
+                    const idx = activeQueueIndexRef.current;
+                    const offset = queueOffsetRef.current;
+                    if (idx >= 0) {
+                        pagerRef.current?.setPageWithoutAnimation(offset + idx);
+                    }
+                }, 0);
+            }
+        });
+        return () => sub.remove();
+    }, []);
 
     useEffect(() => {
         // 停在占位页等新歌：窗口滑动补进新歌后，当前曲后面有了下一首 → 自动播它
@@ -263,13 +284,15 @@ export function PlayerScreen({ home = false }: { home?: boolean }) {
                     ? initialPageRef.current.page
                     : safeIndex;
         }
-        if (pageRef.current === target) {
+        const force = forceAlignRef.current;
+        if (pageRef.current === target && !force) {
             // 当前曲所在页没变：滑动窗口剔除队首 / 追加新页时页下标保持不变，不打断正在进行的滑动
             return;
         }
+        forceAlignRef.current = false;
         pageRef.current = target;
         pagerRef.current?.setPageWithoutAnimation(target);
-    }, [queue, activeIndex, queueOffset, pagerEpoch, safeIndex]);
+    }, [queue, activeIndex, queueOffset, pagerEpoch, safeIndex, foregroundTick]);
 
     const onPageSelected = useCallback(
         (e: PagerViewOnPageSelectedEvent) => {
