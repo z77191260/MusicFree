@@ -40,7 +40,7 @@ describe('自定义首页入口卡', () => {
         );
     });
 
-    it('尺寸循环 small → wide → full → small', () => {
+    it('尺寸循环 small → wide → full → mini → small', () => {
         let cards = normalizeHomeCards([{ id: 'localMusic', size: 'small' }]);
         const sizeOf = () => cards.find(c => c.id === 'localMusic')!.size;
         expect(sizeOf()).toBe('small');
@@ -49,7 +49,14 @@ describe('自定义首页入口卡', () => {
         cards = cycleHomeCardSize(cards, 'localMusic');
         expect(sizeOf()).toBe('full');
         cards = cycleHomeCardSize(cards, 'localMusic');
+        expect(sizeOf()).toBe('mini');
+        cards = cycleHomeCardSize(cards, 'localMusic');
         expect(sizeOf()).toBe('small');
+    });
+
+    it('读回接受迷你尺寸，不回落默认', () => {
+        const cards = normalizeHomeCards([{ id: 'smart:topRated', size: 'mini' }]);
+        expect(cards.find(c => c.id === 'smart:topRated')!.size).toBe('mini');
     });
 
     it('隐藏与加回保留尺寸', () => {

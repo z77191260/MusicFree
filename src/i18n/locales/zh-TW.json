@@ -967,7 +967,8 @@
       "add": "加回",
       "sizeSmall": "小格",
       "sizeWide": "寬格",
-      "sizeFull": "通欄"
+      "sizeFull": "通欄",
+      "sizeMini": "迷你"
     }
   },
   "importMedia": {

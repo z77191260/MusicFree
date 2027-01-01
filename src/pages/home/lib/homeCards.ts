@@ -22,7 +22,7 @@ export type SmartFolderCardId = `smart:${SmartListCategory}`;
 
 export type HomeCardId = BaseHomeCardId | SmartFolderCardId;
 
-export type HomeCardSize = 'small' | 'wide' | 'full';
+export type HomeCardSize = 'mini' | 'small' | 'wide' | 'full';
 
 export interface HomeCardConfig {
     id: HomeCardId;
@@ -30,7 +30,8 @@ export interface HomeCardConfig {
     hidden?: boolean;
 }
 
-const SIZES: readonly HomeCardSize[] = ['small', 'wide', 'full'];
+/** 切换顺序：小格 → 宽格 → 通栏 → 迷你 → 小格 */
+const SIZES: readonly HomeCardSize[] = ['small', 'wide', 'full', 'mini'];
 
 /** 拆出来的自动分类文件夹卡 id（顺序与自动分类页一致） */
 export const SMART_FOLDER_CARD_IDS: readonly SmartFolderCardId[] =
@@ -171,7 +172,7 @@ function reorderHomeCard(
     return next;
 }
 
-/** 尺寸循环：small → wide → full → small */
+/** 尺寸循环：small → wide → full → mini → small */
 function cycleHomeCardSize(
     cards: readonly HomeCardConfig[],
     id: HomeCardId,

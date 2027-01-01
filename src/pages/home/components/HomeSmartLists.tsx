@@ -1,13 +1,12 @@
 /**
  * 首页「自动分类」横向入口：最近添加 / 最常播放 / 最高评分 / 低评分 / 长曲目 / 最近播放 / 播放书签 / CUE 分轨
- * 以及用户自定义的规则智能歌单；每格用该分类前 4 首的封面拼 2×2 封面图，空分类显示分类图标；
+ * 以及用户自定义的规则智能歌单；每格只显示一张封面（分类内第一首有图的歌），空分类回退分类图标；
  * 点按进自动分类页并定位到对应分类
  */
 import { useNavigation } from '@react-navigation/native';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/components/ui/Icon';
 import { MediaCover } from '@/components/ui/MediaCover';
 import { Text } from '@/components/ui/Text';
 import {
@@ -24,9 +23,9 @@ import {
     useSmartListSources,
 } from '@/hooks/useSmartLists';
 import { useT } from '@/i18n';
+import { firstNonBlank } from '@/utils/text';
 
 import type { IconName } from '@/components/ui/icons.generated';
-import type { MusicItem } from '@/types';
 
 const FALLBACK_ICONS: Record<SmartListCategory, IconName> = {
     recentAdded: 'plus',
@@ -40,15 +39,14 @@ const FALLBACK_ICONS: Record<SmartListCategory, IconName> = {
 };
 
 const CUSTOM_ICON: IconName = 'list-checks';
-const COLLAGE_SIZE = 88;
-const COVER_SIZE = 42;
-const COVER_COUNT = 4;
+const COVER_SIZE = 88;
 
 interface HomeTile {
     key: SmartListSelection;
     label: string;
     icon: IconName;
-    items: readonly MusicItem[];
+    /** 单张封面：分类内第一首有图的歌；没有则由 MediaCover 回退分类图标 */
+    cover?: string;
 }
 
 export function HomeSmartLists({
@@ -65,32 +63,34 @@ export function HomeSmartLists({
 
     const tiles = useMemo<HomeTile[]>(() => {
         const now = Date.now();
-        const result: HomeTile[] = SMART_LIST_CATEGORIES.map(category => ({
-            key: category,
-            label: t(`smartLists.${category}`),
-            icon: FALLBACK_ICONS[category],
-            items: buildSmartListItems(
-                category,
+        const tileOf = (
+            key: SmartListSelection,
+            label: string,
+            icon: IconName,
+        ): HomeTile => {
+            const items = buildSmartListItems(
+                key,
                 sources,
                 rules,
                 settings,
                 now,
-            ).slice(0, COVER_COUNT),
-        }));
+            );
+            // 只取一张图：分类内第一首真有封面的歌（首条可能缺图，不能直接拿 items[0]）
+            const cover = items.find(item => firstNonBlank(item.artwork))
+                ?.artwork;
+            return { key, label, icon, cover };
+        };
+        const result: HomeTile[] = SMART_LIST_CATEGORIES.map(category =>
+            tileOf(
+                category,
+                t(`smartLists.${category}`),
+                FALLBACK_ICONS[category],
+            ),
+        );
         for (const rule of rules) {
-            const key = customSelectionOf(rule.id);
-            result.push({
-                key,
-                label: rule.name,
-                icon: CUSTOM_ICON,
-                items: buildSmartListItems(
-                    key,
-                    sources,
-                    rules,
-                    settings,
-                    now,
-                ).slice(0, COVER_COUNT),
-            });
+            result.push(
+                tileOf(customSelectionOf(rule.id), rule.name, CUSTOM_ICON),
+            );
         }
         return result;
     }, [sources, rules, settings, t]);
@@ -130,32 +130,12 @@ export function HomeSmartLists({
                             },
                         ]}
                     >
-                        <View
-                            style={[
-                                styles.collage,
-                                {
-                                    backgroundColor: colors.surfaceVariant,
-                                },
-                            ]}
-                        >
-                            {tile.items.length > 0 ? (
-                                tile.items.map((item, index) => (
-                                    <MediaCover
-                                        key={`${item.platform}:${item.id}:${index}`}
-                                        source={item.artwork}
-                                        fallbackIcon={tile.icon}
-                                        size={COVER_SIZE}
-                                        radius={radius.sm}
-                                    />
-                                ))
-                            ) : (
-                                <Icon
-                                    name={tile.icon}
-                                    size="lg"
-                                    color="textSecondary"
-                                />
-                            )}
-                        </View>
+                        <MediaCover
+                            source={tile.cover}
+                            fallbackIcon={tile.icon}
+                            size={COVER_SIZE}
+                            radius={radius.sm}
+                        />
                         <Text size="sm" weight="medium" numberOfLines={1}>
                             {tile.label}
                         </Text>
@@ -184,17 +164,6 @@ const styles = StyleSheet.create({
         padding: space.sm,
         alignItems: 'center',
         gap: space.xs,
-        width: COLLAGE_SIZE + space.sm * 2,
-    },
-    collage: {
-        width: COLLAGE_SIZE,
-        height: COLLAGE_SIZE,
-        borderRadius: radius.sm,
-        overflow: 'hidden',
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 2,
+        width: COVER_SIZE + space.sm * 2,
     },
 });

@@ -10,10 +10,13 @@ import { ENTRY_COVER_SIZE } from './EntryCover';
 import type { HomeCardSize } from '../lib/homeCards';
 import type { IconName } from '@/components/ui/icons.generated';
 
-/** 宽格封面边长（dp）：比通栏 80 小一档，留出两行文字 */
+/** 宽格 / 通栏横排的封面边长（dp） */
 const WIDE_COVER_SIZE = 56;
-/** 小格封面边长（dp）：竖卡里留足标题空间 */
-const SMALL_COVER_SIZE = 64;
+
+/** 竖排尺寸（迷你 / 小格）：封面撑满整宽，文字条贴底只占 1/5 */
+function isVerticalSize(size: HomeCardSize): boolean {
+    return size === 'mini' || size === 'small';
+}
 
 interface CustomCoverCardProps {
     size: HomeCardSize;
@@ -28,9 +31,11 @@ interface CustomCoverCardProps {
 }
 
 /**
- * 自定义首页的带封面卡片：通栏 / 宽格 / 小格三档都有图片
- * 通栏复用原通栏卡的封面尺寸与高度（与首页其他通栏卡对齐）；
- * 宽格横排封面 + 标题；小格竖排方形封面 + 标题
+ * 自定义首页的文件夹卡：一张封面 + 标题（四档尺寸），保证所见即所得
+ *
+ * 竖排（迷你 / 小格）：封面撑满整宽（1:1 铺满顶部），底部文字条高度 = 封面宽的 1/4，
+ * 即封面占卡片 4/5、文字占 1/5；只放标题一行，不再塞副题
+ * 横排（宽格 / 通栏）：左侧方形封面 + 右侧标题 / 副题
  */
 export function CustomCoverCard({
     size,
@@ -44,12 +49,46 @@ export function CustomCoverCard({
     onLongPress,
 }: CustomCoverCardProps) {
     const colors = useColors();
-    const coverSize =
-        size === 'full'
-            ? ENTRY_COVER_SIZE
-            : size === 'wide'
-              ? WIDE_COVER_SIZE
-              : SMALL_COVER_SIZE;
+
+    if (isVerticalSize(size)) {
+        // 封面为 1:1 正方形（高 = 宽），文字条取 1/4 封面高 → 图片 4/5、文字 1/5
+        const stripHeight = Math.max(24, Math.round((width - borderWidth.hairline * 2) / 4));
+        return (
+            <Pressable
+                onPress={onPress}
+                onLongPress={onLongPress}
+                accessibilityRole="button"
+                accessibilityLabel={a11yLabel}
+                style={({ pressed }) => [
+                    styles.card,
+                    styles.verticalCard,
+                    {
+                        width,
+                        backgroundColor: colors.surface,
+                        borderColor: colors.border,
+                        opacity: pressed ? opacity.pressed : 1,
+                    },
+                ]}
+            >
+                <MediaCover
+                    source={cover}
+                    fallbackIcon={fallbackIcon}
+                    radius={0}
+                />
+                <View style={[styles.titleStrip, { height: stripHeight }]}>
+                    <Text
+                        size={size === 'mini' ? 'xs' : 'sm'}
+                        weight="medium"
+                        numberOfLines={1}
+                    >
+                        {title}
+                    </Text>
+                </View>
+            </Pressable>
+        );
+    }
+
+    const coverSize = size === 'full' ? ENTRY_COVER_SIZE : WIDE_COVER_SIZE;
     return (
         <Pressable
             onPress={onPress}
@@ -58,11 +97,7 @@ export function CustomCoverCard({
             accessibilityLabel={a11yLabel}
             style={({ pressed }) => [
                 styles.card,
-                size === 'small'
-                    ? styles.smallCard
-                    : size === 'wide'
-                      ? styles.wideCard
-                      : styles.fullCard,
+                size === 'wide' ? styles.wideCard : styles.fullCard,
                 {
                     width,
                     backgroundColor: colors.surface,
@@ -89,7 +124,7 @@ export function CustomCoverCard({
                     <Text
                         size="xs"
                         color="textSecondary"
-                        numberOfLines={size === 'small' ? 1 : 2}
+                        numberOfLines={size === 'wide' ? 1 : 2}
                     >
                         {subtitle}
                     </Text>
@@ -107,6 +142,14 @@ const styles = StyleSheet.create({
         borderRadius: radius.md,
         borderWidth: borderWidth.hairline,
     },
+    verticalCard: {
+        overflow: 'hidden',
+    },
+    titleStrip: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: space.sm,
+    },
     fullCard: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -122,11 +165,6 @@ const styles = StyleSheet.create({
         height: 72,
         paddingLeft: space.sm,
         paddingRight: space.md,
-    },
-    smallCard: {
-        alignItems: 'center',
-        gap: space.sm,
-        padding: space.sm,
     },
     text: {
         flex: 1,

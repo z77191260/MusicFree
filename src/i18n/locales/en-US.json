@@ -995,7 +995,8 @@
       "add": "Add back",
       "sizeSmall": "Small",
       "sizeWide": "Wide",
-      "sizeFull": "Full width"
+      "sizeFull": "Full width",
+      "sizeMini": "Mini"
     }
   },
   "importMedia": {

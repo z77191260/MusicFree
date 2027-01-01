@@ -32,7 +32,6 @@ import {
 
 import { CustomCoverCard } from './CustomCoverCard';
 import { DailyRecommendEntryCard } from './DailyRecommendEntryCard';
-import { EntryTile } from './EntryTile';
 import { GuessYouLikeEntryCard } from './GuessYouLikeEntryCard';
 import { HistoryEntryCard } from './HistoryEntryCard';
 import { HomeSmartLists } from './HomeSmartLists';
@@ -235,12 +234,19 @@ export function HomeCustomEntries({
     const cellWidth = Math.floor(
         (contentWidth - GAP * (columns - 1)) / columns,
     );
+    // 迷你卡：比常规网格更密一档（2 列 → 3 列，3 列 → 4 列，4 列 → 6 列）
+    const miniColumns = columns + Math.floor(columns / 2);
+    const miniCellWidth = Math.floor(
+        (contentWidth - GAP * (miniColumns - 1)) / miniColumns,
+    );
     const widthOf = (size: HomeCardSize): number =>
         size === 'full'
             ? contentWidth
             : size === 'wide'
               ? Math.min(cellWidth * 2 + GAP, contentWidth)
-              : cellWidth;
+              : size === 'mini'
+                ? miniCellWidth
+                : cellWidth;
 
     const update = (next: readonly HomeCardConfig[]) => {
         config.set('appearance.homeCards', [...next]);
@@ -260,7 +266,9 @@ export function HomeCustomEntries({
                 ? 'home.customCards.sizeFull'
                 : size === 'wide'
                   ? 'home.customCards.sizeWide'
-                  : 'home.customCards.sizeSmall',
+                  : size === 'mini'
+                    ? 'home.customCards.sizeMini'
+                    : 'home.customCards.sizeSmall',
         );
     const enterEdit = () => setEditing(true);
 
@@ -311,21 +319,7 @@ export function HomeCustomEntries({
                     />
                 );
             }
-            if (card.size === 'small') {
-                return (
-                    <EntryTile
-                        item={{
-                            key: card.id,
-                            label: meta.label,
-                            icon: meta.icon,
-                            a11yLabel: meta.a11yLabel,
-                            onPress: disabled,
-                        }}
-                        width={width}
-                        onLongPress={enterEdit}
-                    />
-                );
-            }
+            // 其余入口（含类型 / 来源入口）同样走封面卡：单一图片，缺图时用语义图标兜底
             return (
                 <CustomCoverCard
                     size={card.size}
