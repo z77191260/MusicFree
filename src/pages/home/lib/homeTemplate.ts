@@ -5,6 +5,7 @@ const HOME_TEMPLATE_IDS: readonly HomeTemplate[] = [
     'classic',
     'compact',
     'discover',
+    'custom',
 ];
 
 /**

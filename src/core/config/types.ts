@@ -76,6 +76,10 @@ export interface ConfigSchema {
     'musicDetail.defaultView': 'cover' | 'lyric';
     /** 界面：首页模板（入口区与推荐卡片排布）；空串 = 未手动指定，跟随当前主题绑定的模板 */
     'appearance.homeTemplate': HomeTemplate | '';
+    /** 界面：自定义首页入口卡（顺序 / 尺寸 / 显隐），形状见 pages/home/lib/homeCards */
+    'appearance.homeCards': unknown[];
+    /** 界面：本地音乐「全部」曲目视图模式（列表 / 封面网格） */
+    'localMusic.viewMode': 'list' | 'grid';
 
     // —— 播放增强（响度 / 过渡 / 续播 / 车机自动化）——
     /** 响度对齐（ReplayGain）：读本地文件内嵌 ReplayGain 标签，或插件的积分响度，按增益缩放播放音量 */
@@ -201,7 +205,12 @@ export interface ConfigSchema {
         customGains?: number[];
         parametric?: ParametricBandConfig[];
     };
-    /** 按输出设备 / 歌曲绑定的均衡（形状见 core/audioEffect 的 EqBinding）；不进备份 */
+    /** 全局默认音效：没有命中设备 / 歌曲绑定时使用；形状同 audioEffect.effect */
+    'audioEffect.defaultEffect': {
+        presetId?: string;
+        knobs?: Record<string, Record<string, number>>;
+    };
+    /** 按输出设备 / 歌曲绑定的 EQ + 音效（形状见 core/audioEffect 的 EqBinding）；不进备份 */
     'audioEffect.bindings': unknown[];
     /** 音量提升（dB，0 = 关闭）；不进备份：合适的值取决于设备和耳机，恢复到别的设备上可能突然变响 */
     'audioEffect.boost': number;
@@ -305,6 +314,7 @@ export const configDefaults: Partial<ConfigSchema> = {
     'basic.musicDetailAwake': false,
     'musicDetail.defaultView': 'cover',
     'appearance.homeTemplate': '',
+    'localMusic.viewMode': 'list',
     'basic.maxDownload': 3,
     'basic.downloadInterval': 0,
     'basic.defaultDownloadQuality': 'standard',
@@ -406,6 +416,24 @@ function isEqStateLike(value: unknown): value is {
     );
 }
 
+/** audioEffect.effect / defaultEffect 的落库形态：音效预设 id + 旋钮值 */
+function isEffectStateLike(value: unknown): value is {
+    presetId?: string;
+    knobs?: Record<string, Record<string, number>>;
+} {
+    return (
+        isRecord(value) &&
+        (value.presetId === undefined || isNonEmptyString(value.presetId)) &&
+        (value.knobs === undefined ||
+            (isRecord(value.knobs) &&
+                Object.values(value.knobs).every(
+                    knobs =>
+                        isRecord(knobs) &&
+                        Object.values(knobs).every(isFiniteNumber),
+                )))
+    );
+}
+
 /** 0–1 比例的归一化坐标 */
 const isUnitInterval = numberInRange(0, 1);
 
@@ -466,7 +494,16 @@ export const configRules = {
     'basic.clickMusicInSearch': oneOf('playMusic', 'playMusicAndReplace'),
     'basic.musicDetailAwake': isBoolean,
     'musicDetail.defaultView': oneOf('cover', 'lyric'),
-    'appearance.homeTemplate': oneOf('', 'classic', 'compact', 'discover'),
+    'appearance.homeTemplate': oneOf(
+        '',
+        'classic',
+        'compact',
+        'discover',
+        'custom',
+    ),
+    'appearance.homeCards': (value: unknown): value is unknown[] =>
+        Array.isArray(value),
+    'localMusic.viewMode': oneOf('list', 'grid'),
     'basic.maxDownload': integerInRange(1, 5),
     'basic.downloadInterval': integerInRange(0, 60_000),
     'basic.defaultDownloadQuality': isQualityKey,
@@ -521,16 +558,11 @@ export const configRules = {
     ): value is ConfigSchema['audioEffect.bindings'] => Array.isArray(value),
     'audioEffect.effect': (
         value: unknown,
-    ): value is ConfigSchema['audioEffect.effect'] =>
-        isRecord(value) &&
-        (value.presetId === undefined || isNonEmptyString(value.presetId)) &&
-        (value.knobs === undefined ||
-            (isRecord(value.knobs) &&
-                Object.values(value.knobs).every(
-                    knobs =>
-                        isRecord(knobs) &&
-                        Object.values(knobs).every(isFiniteNumber),
-                ))),
+    ): value is ConfigSchema['audioEffect.effect'] => isEffectStateLike(value),
+    'audioEffect.defaultEffect': (
+        value: unknown,
+    ): value is ConfigSchema['audioEffect.defaultEffect'] =>
+        isEffectStateLike(value),
     'audioEffect.boost': isFiniteNumber,
     'audioEffect.packs': (
         value: unknown,

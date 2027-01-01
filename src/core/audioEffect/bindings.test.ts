@@ -1,6 +1,8 @@
 import {
     MAX_BINDINGS,
     cloneEq,
+    cloneEffect,
+    effectStateEqual,
     eqStateEqual,
     normalizeDeviceName,
     normalizeScope,
@@ -208,5 +210,40 @@ describe('绑定增删', () => {
         const copy = cloneEq(source);
         copy.gains[0] = 9;
         expect(source.gains[0]).toBe(3);
+    });
+});
+
+describe('EQ + 音效绑定', () => {
+    it('upsertBinding 保存音效并与 EQ 一起读回', () => {
+        const effect = { presetId: 'builtin/3d', knobs: { 'builtin/3d': { width: 0.6 } } };
+        const next = upsertBinding(
+            [],
+            { type: 'device', device: 'WH-1000XM4' },
+            eqCurve(2),
+            100,
+            'wh-1000xm4',
+            effect,
+        );
+        expect(next[0]!.effect).toEqual(effect);
+        expect(readBindings(JSON.parse(JSON.stringify(next)))[0]!.effect).toEqual(
+            effect,
+        );
+    });
+
+    it('旧绑定没有 effect 时保持只锁 EQ', () => {
+        const legacy = [{ scope: { type: 'output', output: 'bluetooth' }, eq: eqCurve(1), updatedAt: 1 }];
+        const parsed = readBindings(legacy);
+        expect(parsed).toHaveLength(1);
+        expect(parsed[0]!.effect).toBeUndefined();
+    });
+
+    it('effectStateEqual / cloneEffect 按预设与旋钮比较并隔离', () => {
+        const a = { presetId: 'p', knobs: { p: { k: 0.5 } } };
+        const b = { presetId: 'p', knobs: { p: { k: 0.5 } } };
+        expect(effectStateEqual(a, b)).toBe(true);
+        expect(effectStateEqual(a, { knobs: {} })).toBe(false);
+        const copy = cloneEffect(a);
+        copy.knobs.p!.k = 0.9;
+        expect(a.knobs.p!.k).toBe(0.5);
     });
 });

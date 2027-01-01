@@ -6,12 +6,16 @@
  */
 import { atomStore } from '@/utils/atomStore';
 
-import { readBindings } from './bindings';
+import {
+    cloneEq, cloneEffect, effectStateEqual, eqStateEqual,
+    readBindings, scopeKey, upsertBinding,
+} from './bindings';
 import { readEffectState, readEqState } from './persisted';
 import { isBuiltinEffectId } from './spec/builtins';
 import { normalizeVolumeBoost } from './spec/compose';
 import {
     bindingsAtom,
+    defaultEffectAtom,
     defaultEqAtom,
     effectStateAtom,
     eqStateAtom,
@@ -30,6 +34,7 @@ const SELECTION_KEYS = [
     'audioEffect.effect',
     'audioEffect.boost',
     'audioEffect.defaultEq',
+    'audioEffect.defaultEffect',
     'audioEffect.bindings',
 ] as const satisfies readonly ConfigKey[];
 
@@ -66,9 +71,15 @@ class SelectionStore {
             bindingsAtom,
             readBindings(stored('audioEffect.bindings')),
         );
+        const effect = readEffectState(stored('audioEffect.effect'));
+        atomStore.set(effectStateAtom, effect);
+        // 没有独立保存过全局默认音效（首次升级 / 旧数据）时沿用当前音效作默认
+        const rawDefaultEffect = stored('audioEffect.defaultEffect');
         atomStore.set(
-            effectStateAtom,
-            readEffectState(stored('audioEffect.effect')),
+            defaultEffectAtom,
+            rawDefaultEffect === undefined
+                ? effect
+                : readEffectState(rawDefaultEffect),
         );
         atomStore.set(
             volumeBoostAtom,
@@ -94,6 +105,10 @@ class SelectionStore {
             JSON.stringify(atomStore.get(defaultEqAtom)),
         );
         this.#synced.set(
+            'audioEffect.defaultEffect',
+            JSON.stringify(atomStore.get(defaultEffectAtom)),
+        );
+        this.#synced.set(
             'audioEffect.bindings',
             JSON.stringify(atomStore.get(bindingsAtom)),
         );
@@ -108,6 +123,10 @@ class SelectionStore {
         this.#write('audioEffect.effect', atomStore.get(effectStateAtom));
         this.#write('audioEffect.boost', atomStore.get(volumeBoostAtom));
         this.#write('audioEffect.defaultEq', atomStore.get(defaultEqAtom));
+        this.#write(
+            'audioEffect.defaultEffect',
+            atomStore.get(defaultEffectAtom),
+        );
         this.#write('audioEffect.bindings', [...atomStore.get(bindingsAtom)]);
     }
 
@@ -165,4 +184,42 @@ function reconcileSelection(
     }
 }
 
-export { customEq, reconcileSelection, SelectionStore };
+/**
+ * 用户提交了 EQ / 音效变更：命中绑定时一起写回该绑定（保留对方未变的字段），
+ * 否则各自更新全局默认（EQ 与音效互不覆盖）
+ */
+function rememberSelection(activeKey: string | null, now: number): void {
+    const eq = atomStore.get(eqStateAtom);
+    const effect = atomStore.get(effectStateAtom);
+    if (activeKey) {
+        const bindings = atomStore.get(bindingsAtom);
+        const hit = bindings.find(b => scopeKey(b.scope) === activeKey);
+        if (hit) {
+            const eqChanged = !eqStateEqual(hit.eq, eq);
+            const effectChanged =
+                !hit.effect || !effectStateEqual(hit.effect, effect);
+            if (eqChanged || effectChanged) {
+                atomStore.set(
+                    bindingsAtom,
+                    upsertBinding(
+                        bindings,
+                        hit.scope,
+                        eq,
+                        now,
+                        hit.label,
+                        effectChanged ? effect : hit.effect,
+                    ),
+                );
+            }
+        }
+        return;
+    }
+    if (!eqStateEqual(atomStore.get(defaultEqAtom), eq)) {
+        atomStore.set(defaultEqAtom, cloneEq(eq));
+    }
+    if (!effectStateEqual(atomStore.get(defaultEffectAtom), effect)) {
+        atomStore.set(defaultEffectAtom, cloneEffect(effect));
+    }
+}
+
+export { customEq, reconcileSelection, rememberSelection, SelectionStore };

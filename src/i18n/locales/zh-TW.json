@@ -417,8 +417,8 @@
       "parametricTitle": "匯入的等化器預設 · {pack}",
       "switchToCustom": "切換至自訂",
       "binding": {
-        "title": "裝置與歌曲預設",
-        "hint": "連接裝置或播放歌曲時自動切換等化器",
+        "title": "裝置與歌曲鎖定",
+        "hint": "連接裝置或播放歌曲時自動切換等化器與音效",
         "currentOutput": "目前輸出：{device}",
         "outputSpeaker": "外放",
         "outputWired": "有線耳機",
@@ -651,6 +651,8 @@
   },
   "playAllBar": {
     "playAll": "全部播放",
+    "gridView": "格狀視圖",
+    "listView": "清單視圖",
     "a11y": {
       "sort": "排序歌曲",
       "batchManage": "批量管理歌曲"
@@ -950,6 +952,22 @@
       "openRecommendPlaylists": "開啟推薦歌單",
       "openRecommendForYou": "開啟猜你喜歡",
       "openDailyRecommend": "開啟每日推薦"
+    },
+    "customCards": {
+      "hint": "長按卡片可編輯順序、大小與顯示",
+      "done": "完成",
+      "reset": "恢復預設",
+      "hidden": "未顯示",
+      "moveLeft": "左移",
+      "moveRight": "右移",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "resize": "切換大小",
+      "hide": "隱藏",
+      "add": "加回",
+      "sizeSmall": "小格",
+      "sizeWide": "寬格",
+      "sizeFull": "通欄"
     }
   },
   "importMedia": {
@@ -1224,6 +1242,8 @@
       "compactDesc": "入口收成一排小卡，歌單列表露出更多",
       "discover": "發現流",
       "discoverDesc": "每日推薦大卡 + 猜你喜歡 / 最近播放並排",
+      "custom": "自訂",
+      "customDesc": "長按首頁卡片自由編輯順序、大小與顯示",
       "followTheme": "跟隨目前主題",
       "followThemeDesc": "使用目前主題自帶的首頁模板（目前：{template}）",
       "followHint": "點選任意模板即固定使用該模板，不再跟隨主題切換"
@@ -2290,6 +2310,14 @@
     "output": "輸出取樣率",
     "outputChannels": "輸出聲道",
     "cover": "內嵌封面",
+    "tagTitle": "標題",
+    "tagArtist": "歌手",
+    "tagAlbum": "專輯",
+    "tagAlbumArtist": "專輯藝術家",
+    "tagGenre": "流派",
+    "tagComposer": "作曲",
+    "tagYear": "年份",
+    "tagTrackNumber": "音軌號",
     "yes": "有",
     "no": "無",
     "unknown": "未知",

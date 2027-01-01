@@ -22,6 +22,7 @@ const TEMPLATE_LABEL: Record<HomeTemplate, PlainKey> = {
     classic: 'appearance.homeTemplate.classic',
     compact: 'appearance.homeTemplate.compact',
     discover: 'appearance.homeTemplate.discover',
+    custom: 'appearance.homeTemplate.custom',
 };
 
 const TEMPLATE_OPTIONS: readonly TemplateOption[] = [
@@ -44,6 +45,11 @@ const TEMPLATE_OPTIONS: readonly TemplateOption[] = [
         key: 'discover',
         labelKey: 'appearance.homeTemplate.discover',
         descKey: 'appearance.homeTemplate.discoverDesc',
+    },
+    {
+        key: 'custom',
+        labelKey: 'appearance.homeTemplate.custom',
+        descKey: 'appearance.homeTemplate.customDesc',
     },
 ];
 

@@ -1,13 +1,18 @@
 import { useNavigation } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list';
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ContentColumn } from '@/components/layout/ContentColumn';
+import { ContentUnavailable } from '@/components/ui/ContentUnavailable';
 import { MediaList } from '@/components/ui/MediaList';
 import { paneRowStyleFor } from '@/components/ui/mediaListLayout';
+import { config, useConfig } from '@/core/config';
 import { localMusic, useLocalMusicList, useLocalSort } from '@/core/localMusic';
 import { player } from '@/core/player';
+import { space } from '@/design';
+import { useGridColumns } from '@/hooks/useGridColumns';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
 import { useT } from '@/i18n';
 import { mediaKey } from '@/utils/media';
@@ -20,6 +25,7 @@ import { PlayAllBar } from '@/widgets/PlayAllBar';
 import { useLibraryInPane } from '../hooks/useLibraryInPane';
 
 import { AlphabetIndex, type AlphabetEntry } from './AlphabetIndex';
+import { MusicGridCell } from './MusicGridCell';
 
 import type { LocalSortBy } from '@/core/localMusic';
 import type { MusicItem } from '@/types';
@@ -50,7 +56,8 @@ export function LocalMusicAllView() {
     const insets = useSafeAreaInsets();
     const musicList = useLocalMusicList();
     const sort = useLocalSort();
-    const [compact, setCompact] = useState(false);
+    const grid = useConfig('localMusic.viewMode') === 'grid';
+    const columns = Math.min(4, useGridColumns(140));
     const [scrollRequest, setScrollRequest] = useState<{
         index: number;
         nonce: number;
@@ -102,10 +109,19 @@ export function LocalMusicAllView() {
                 position={index + 1}
                 onPress={playFrom}
                 onMore={openItemMenu}
-                compact={compact}
             />
         ),
-        [playFrom, openItemMenu, compact],
+        [playFrom, openItemMenu],
+    );
+    const renderGridItem = useCallback(
+        ({ item }: { item: MusicItem }) => (
+            <MusicGridCell
+                item={item}
+                onPress={playFrom}
+                onMore={openItemMenu}
+            />
+        ),
+        [playFrom, openItemMenu],
     );
 
     // A-Z 索引：按当前主排序字段（标题 / 歌手 / 专辑）取首字符，非 A–Z 归到 #
@@ -158,8 +174,10 @@ export function LocalMusicAllView() {
                 musicList={musicList}
                 onSort={pickSort}
                 onMultiSelect={openMultiSelect}
-                compact={compact}
-                onToggleView={() => setCompact(prev => !prev)}
+                grid={grid}
+                onToggleView={() =>
+                    config.set('localMusic.viewMode', grid ? 'list' : 'grid')
+                }
             />
         </View>
     ) : (
@@ -168,11 +186,39 @@ export function LocalMusicAllView() {
                 musicList={musicList}
                 onSort={pickSort}
                 onMultiSelect={openMultiSelect}
-                compact={compact}
-                onToggleView={() => setCompact(prev => !prev)}
+                grid={grid}
+                onToggleView={() =>
+                    config.set('localMusic.viewMode', grid ? 'list' : 'grid')
+                }
             />
         </ContentColumn>
     );
+
+    // 封面网格：大方形封面 + 歌名/歌手，按宽度 2–4 列；列表态仍提供 A-Z 索引
+    if (grid) {
+        return (
+            <View style={styles.fill}>
+                <FlashList
+                    data={musicList}
+                    numColumns={columns}
+                    renderItem={renderGridItem}
+                    keyExtractor={mediaKey}
+                    ListHeaderComponent={header}
+                    contentContainerStyle={[
+                        listContentStyle,
+                        styles.gridContent,
+                    ]}
+                    ListEmptyComponent={
+                        <ContentUnavailable
+                            icon="inbox"
+                            title={t('localMusic.empty.title')}
+                            description={t('localMusic.empty.description')}
+                        />
+                    }
+                />
+            </View>
+        );
+    }
 
     return (
         <View style={styles.fill}>
@@ -206,5 +252,8 @@ export function LocalMusicAllView() {
 const styles = StyleSheet.create({
     fill: {
         flex: 1,
+    },
+    gridContent: {
+        paddingHorizontal: space.sm,
     },
 });

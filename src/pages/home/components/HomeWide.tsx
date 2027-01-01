@@ -24,6 +24,7 @@ import { EntryTile } from './EntryTile';
 import { GuessYouLikeEntryCard } from './GuessYouLikeEntryCard';
 import { HistoryEntryCard } from './HistoryEntryCard';
 import { HomeCompactEntries } from './HomeCompactEntries';
+import { HomeCustomEntries } from './HomeCustomEntries';
 import { HomeDiscoverEntries } from './HomeDiscoverEntries';
 import { useHomeEntryItems } from './HomeEntries';
 import { HomeSmartLists } from './HomeSmartLists';
@@ -56,7 +57,12 @@ export function HomeWide({ children, template }: HomeWideProps) {
                 contentContainerStyle={styles.leadContent}
                 showsVerticalScrollIndicator={false}
             >
-                {template === 'compact' ? (
+                {template === 'custom' ? (
+                    <HomeCustomEntries
+                        flush
+                        availableWidth={metrics.leadWidth - space.md * 2}
+                    />
+                ) : template === 'compact' ? (
                     <HomeCompactEntries flush />
                 ) : template === 'discover' ? (
                     <HomeDiscoverEntries flush />

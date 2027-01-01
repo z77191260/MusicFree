@@ -1,17 +1,20 @@
 /**
- * 按输出设备 / 歌曲绑定均衡预设（Poweramp 式三级绑定）
+ * 按输出设备 / 歌曲绑定均衡预设与音效（Poweramp 式三级绑定）
  * 作用域三类：输出类型（外放 / 有线 / 蓝牙 / USB）、具体设备名（蓝牙 / USB 产品名）、单曲（歌名 + 歌手）
  * 匹配优先级：单曲 > 具体设备 > 输出类型 > 全局默认；同级唯一，同级内按更新时间覆盖
+ * 命中绑定时 EQ 与音效一起切换；旧绑定只有 eq、没有 effect，保持只锁 EQ 的兼容行为
  * 纯逻辑、零副作用：校验读回、解析、增删都在这里；运行时切换由 AudioEffect 负责
  */
-import { readEqState } from './persisted';
+import { readEffectState, readEqState } from './persisted';
 
-import type { BindingScope, EqState, OutputKind } from './types';
+import type { BindingScope, EffectState, EqState, OutputKind } from './types';
 
 interface EqBinding {
     scope: BindingScope;
     /** 绑定生效时应用的均衡（与 audioEffect.eq 同形） */
     eq: EqState;
+    /** 绑定生效时应用的音效（与 audioEffect.effect 同形；缺省 = 旧绑定，不动音效） */
+    effect?: EffectState;
     /** 展示名（设备名 / 歌名 — 歌手）；不参与匹配 */
     label?: string;
     /** 最近一次保存 / 更新时间（ms） */
@@ -183,9 +186,46 @@ function eqStateEqual(a: EqState, b: EqState): boolean {
     return true;
 }
 
+function cloneEffect(effect: EffectState): EffectState {
+    const knobs: Record<string, Record<string, number>> = {};
+    for (const [presetId, values] of Object.entries(effect.knobs)) {
+        knobs[presetId] = { ...values };
+    }
+    return effect.presetId === undefined
+        ? { knobs }
+        : { presetId: effect.presetId, knobs };
+}
+
+function effectStateEqual(a: EffectState, b: EffectState): boolean {
+    if (a.presetId !== b.presetId) {
+        return false;
+    }
+    const aKeys = Object.keys(a.knobs);
+    const bKeys = Object.keys(b.knobs);
+    if (aKeys.length !== bKeys.length) {
+        return false;
+    }
+    for (const presetId of aKeys) {
+        const x = a.knobs[presetId];
+        const y = b.knobs[presetId];
+        if (!x || !y) {
+            return false;
+        }
+        const xEntries = Object.entries(x);
+        if (
+            xEntries.length !== Object.keys(y).length ||
+            xEntries.some(([knobId, value]) => y[knobId] !== value)
+        ) {
+            return false;
+        }
+    }
+    return true;
+}
+
 /**
  * 读回持久化的绑定表（不可信来源）：坏项丢弃、同键后者覆盖、超上限截断
  * eq 必须带 10 段曲线，否则整条丢弃（不像 audioEffect.eq 那样回落平直：绑定坏了宁可不要）
+ * effect 可选：新版绑定一起锁音效，旧绑定（无 effect）保持只锁 EQ
  */
 function readBindings(raw: unknown): EqBinding[] {
     try {
@@ -220,6 +260,9 @@ function readBindings(raw: unknown): EqBinding[] {
                         ? item.updatedAt
                         : 0,
             };
+            if (isRecord(item.effect)) {
+                binding.effect = readEffectState(item.effect);
+            }
             const label = normalizeLabel(item.label);
             if (label) {
                 binding.label = label;
@@ -267,6 +310,7 @@ function upsertBinding(
     eq: EqState,
     now: number,
     label?: string,
+    effect?: EffectState,
 ): EqBinding[] {
     // 作用域可能由调用方直接给出（未归一）：统一在这里归一，避免同键的大小写 / 空白差异存成两条
     const target = normalizeScope(scope) ?? scope;
@@ -276,6 +320,9 @@ function upsertBinding(
         eq: cloneEq(eq),
         updatedAt: now,
     };
+    if (effect !== undefined) {
+        next.effect = cloneEffect(effect);
+    }
     const cleanLabel = normalizeLabel(label);
     if (cleanLabel) {
         next.label = cleanLabel;
@@ -304,6 +351,8 @@ export {
     MAX_BINDINGS,
     OUTPUT_KINDS,
     cloneEq,
+    cloneEffect,
+    effectStateEqual,
     eqStateEqual,
     isOutputKind,
     normalizeDeviceName,

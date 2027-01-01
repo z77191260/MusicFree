@@ -424,8 +424,8 @@
       "parametricTitle": "Imported EQ · {pack}",
       "switchToCustom": "Use custom EQ",
       "binding": {
-        "title": "Device & song presets",
-        "hint": "EQ switches automatically when a device connects or a song plays",
+        "title": "Device & song lock",
+        "hint": "EQ and effect switch automatically when a device connects or a song plays",
         "currentOutput": "Output: {device}",
         "outputSpeaker": "Speaker",
         "outputWired": "Wired",
@@ -665,6 +665,8 @@
   },
   "playAllBar": {
     "playAll": "Play all",
+    "gridView": "Grid view",
+    "listView": "List view",
     "a11y": {
       "sort": "Sort songs",
       "batchManage": "Batch manage songs"
@@ -978,6 +980,22 @@
       "openRecommendPlaylists": "Open recommended playlists",
       "openRecommendForYou": "Open For You",
       "openDailyRecommend": "Open daily mix"
+    },
+    "customCards": {
+      "hint": "Long-press a card to edit order, size and visibility",
+      "done": "Done",
+      "reset": "Reset",
+      "hidden": "Hidden",
+      "moveLeft": "Move left",
+      "moveRight": "Move right",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "resize": "Change size",
+      "hide": "Hide",
+      "add": "Add back",
+      "sizeSmall": "Small",
+      "sizeWide": "Wide",
+      "sizeFull": "Full width"
     }
   },
   "importMedia": {
@@ -1256,6 +1274,8 @@
       "compactDesc": "Entries in one compact row; more playlist rows visible",
       "discover": "Discover",
       "discoverDesc": "Large daily card + side-by-side picks and history",
+      "custom": "Custom",
+      "customDesc": "Long-press home cards to edit order, size and visibility",
       "followTheme": "Follow active theme",
       "followThemeDesc": "Use the active theme's own home layout (current: {template})",
       "followHint": "Pick any layout to pin it; it will no longer change with themes"
@@ -2365,6 +2385,14 @@
     "output": "Output sample rate",
     "outputChannels": "Output channels",
     "cover": "Embedded cover",
+    "tagTitle": "Title",
+    "tagArtist": "Artist",
+    "tagAlbum": "Album",
+    "tagAlbumArtist": "Album artist",
+    "tagGenre": "Genre",
+    "tagComposer": "Composer",
+    "tagYear": "Year",
+    "tagTrackNumber": "Track",
     "yes": "Yes",
     "no": "No",
     "unknown": "Unknown",

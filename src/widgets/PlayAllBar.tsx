@@ -30,8 +30,8 @@ interface PlayAllBarProps {
     onPlayAll?(): void;
     /** 排序置灰（degraded 只读时） */
     sortDisabled?: boolean;
-    /** 有 → 渲染紧凑/标准视图切换；compact 为当前状态 */
-    compact?: boolean;
+    /** 有 → 渲染列表/封面网格视图切换；grid 为当前状态 */
+    grid?: boolean;
     onToggleView?(): void;
 }
 
@@ -42,7 +42,7 @@ export function PlayAllBar({
     onMultiSelect,
     sortDisabled,
     onPlayAll,
-    compact = false,
+    grid = false,
     onToggleView,
 }: PlayAllBarProps) {
     const t = useT();
@@ -98,11 +98,11 @@ export function PlayAllBar({
             ) : null}
             {onToggleView ? (
                 <IconButton
-                    icon={compact ? 'layout-grid' : 'list-music'}
+                    icon={grid ? 'list-music' : 'layout-grid'}
                     accessibilityLabel={t(
-                        compact
-                            ? 'localMusic.allView.normal'
-                            : 'localMusic.allView.compact',
+                        grid
+                            ? 'playAllBar.listView'
+                            : 'playAllBar.gridView',
                     )}
                     onPress={onToggleView}
                 />

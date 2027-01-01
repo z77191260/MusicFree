@@ -2,6 +2,7 @@ import {
     serializeKnownFingerprints,
     toFileMeta,
     toMusicItem,
+    toMusicItemFromLocalFile,
 } from './localFileTransform';
 
 import type { ScannedAudioFile } from '@/native/mediaScanner';
@@ -40,6 +41,38 @@ function scannedFile(
 }
 
 describe('toMusicItem', () => {
+    it('内嵌 GENRE 下沉为 item.tags，供推荐标签字典复用', () => {
+        const item = toMusicItem({
+            ...scannedFile(120_000, 0),
+            mfMusicItem: '',
+            genre: '华语流行; R&B / 抒情',
+        });
+        expect(item.tags).toEqual(['华语流行', 'R&B', '抒情']);
+    });
+
+    it('无 GENRE 时不生成空 tags 字段', () => {
+        const item = toMusicItem({
+            ...scannedFile(120_000, 0),
+            mfMusicItem: '',
+        });
+        expect(item.tags).toBeUndefined();
+    });
+
+    it('从 TagLib 快照读内嵌 GENRE 填入 tags', () => {
+        const item = toMusicItemFromLocalFile('/music/song.mp3', {
+            fields: {
+                TITLE: ['晴天'],
+                GENRE: ['流行; 华语'],
+            },
+            durationMs: 240_000,
+            bitrateKbps: 320,
+            sampleRateHz: 44100,
+            channels: 2,
+            hasCoverArt: false,
+        } as never);
+        expect(item.tags).toEqual(['流行', '华语']);
+    });
+
     it('文件带来源声明时仍优先使用 TagLib 实测时长', () => {
         const item = toMusicItem(scannedFile(120_000, 999));
 

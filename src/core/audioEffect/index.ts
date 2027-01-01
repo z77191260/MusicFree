@@ -9,7 +9,7 @@ import { os } from '@/infra/device';
 import { atomStore } from '@/utils/atomStore';
 
 import {
-    cloneEq, eqStateEqual, isOutputKind, normalizeScope,
+    cloneEq, cloneEffect, effectStateEqual, eqStateEqual, isOutputKind, normalizeScope,
     removeBinding as removeBindingFrom, resolveBinding, scopeKey, upsertBinding,
 } from './bindings';
 import { EngineLink } from './engine';
@@ -19,13 +19,15 @@ import { eqExportSource, exportPreset as writeExport, withCurrentKnobs } from '.
 import { PackImporter } from './pack/importer';
 import { PackStore } from './pack/packStore';
 import { ParamEqSupport } from './parametric';
-import { customEq, reconcileSelection, SelectionStore } from './selection';
+import {
+    customEq, reconcileSelection, rememberSelection, SelectionStore,
+} from './selection';
 import { flatChain, normalizeVolumeBoost } from './spec/compose';
 import { GRAPHIC_EQ } from './spec/limits';
 import { builtinEqCurve } from './spec/presets';
 import {
     activeBindingKeyAtom, availableAtom, bindingsAtom, builtinEffectsAtom,
-    catalogAtom, chainAtom, defaultEqAtom, effectStateAtom, engineStatusAtom,
+    catalogAtom, chainAtom, defaultEffectAtom, defaultEqAtom, effectStateAtom, engineStatusAtom,
     eqStateAtom, installedPacksAtom, outputDeviceAtom, replayGainDbAtom, volumeBoostAtom,
 } from './store';
 
@@ -193,7 +195,7 @@ class AudioEffect extends ParamEqSupport implements IAudioEffect {
         this.#commit(true);
     }
 
-    // —— 设备 / 歌曲均衡绑定 ——
+    // —— 设备 / 歌曲 EQ + 音效绑定 ——
 
     saveBinding(scope: BindingScope, label?: string): void {
         const normalized = normalizeScope(scope);
@@ -208,6 +210,7 @@ class AudioEffect extends ParamEqSupport implements IAudioEffect {
                 atomStore.get(eqStateAtom),
                 this.#now(),
                 label,
+                atomStore.get(effectStateAtom),
             ),
         );
         this.#applyContext(true);
@@ -460,7 +463,7 @@ class AudioEffect extends ParamEqSupport implements IAudioEffect {
 
     /** 落库 + 整链同步；eqExplicit = 用户显式提交了均衡器（eq 一定写） */
     #commit(eqExplicit = false): void {
-        this.#rememberEq();
+        rememberSelection(this.#activeKey, this.#now());
         this.#selection.persist(eqExplicit);
         this.#push();
     }
@@ -513,7 +516,7 @@ class AudioEffect extends ParamEqSupport implements IAudioEffect {
         }
     }
 
-    /** 按当前输出 / 歌曲解析绑定并应用均衡；persist=true 时同步落库并推链 */
+    /** 按当前输出 / 歌曲解析绑定并应用 EQ + 音效；persist=true 时同步落库并推链 */
     #applyContext(persist: boolean): void {
         const binding = resolveBinding(atomStore.get(bindingsAtom), {
             output: this.#output.kind, device: this.#output.name, track: this.#track,
@@ -522,8 +525,21 @@ class AudioEffect extends ParamEqSupport implements IAudioEffect {
         this.#activeKey = key;
         atomStore.set(activeBindingKeyAtom, key);
         const target = binding ? binding.eq : atomStore.get(defaultEqAtom);
-        if (!eqStateEqual(atomStore.get(eqStateAtom), target)) {
+        const eqChanged = !eqStateEqual(atomStore.get(eqStateAtom), target);
+        if (eqChanged) {
             atomStore.set(eqStateAtom, cloneEq(target));
+        }
+        // 新绑定带 effect 时一起切；旧绑定无 effect 则保持当前音效；无绑定回落全局默认音效
+        const targetEffect = binding
+            ? binding.effect
+            : atomStore.get(defaultEffectAtom);
+        if (
+            targetEffect &&
+            !effectStateEqual(atomStore.get(effectStateAtom), targetEffect)
+        ) {
+            atomStore.set(effectStateAtom, cloneEffect(targetEffect));
+        }
+        if (eqChanged || targetEffect) {
             reconcileSelection(id => this.#preset(id), this.#packsKnown);
         }
         if (persist) {
@@ -540,23 +556,6 @@ class AudioEffect extends ParamEqSupport implements IAudioEffect {
         }
         atomStore.set(replayGainDbAtom, safe);
         this.#push();
-    }
-
-    /** 用户提交了均衡器变更：绑定态写回该绑定，否则更新全局默认 */
-    #rememberEq(): void {
-        const eq = atomStore.get(eqStateAtom);
-        const key = this.#activeKey;
-        if (key) {
-            const bindings = atomStore.get(bindingsAtom);
-            const hit = bindings.find(b => scopeKey(b.scope) === key);
-            if (hit && !eqStateEqual(hit.eq, eq)) {
-                atomStore.set(bindingsAtom, upsertBinding(bindings, hit.scope, eq, this.#now(), hit.label));
-            }
-            return;
-        }
-        if (!eqStateEqual(atomStore.get(defaultEqAtom), eq)) {
-            atomStore.set(defaultEqAtom, cloneEq(eq));
-        }
     }
 
     #afterPacksChanged(): void {

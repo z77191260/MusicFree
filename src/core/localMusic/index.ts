@@ -6,6 +6,7 @@
  */
 import { exists, stat, unlink } from '@dr.pogodin/react-native-fs';
 
+import { learnTagsFromPool } from '@/core/recommend/tagStore';
 import {
     AudioTagStatus,
     TagError,
@@ -898,6 +899,21 @@ export class LocalMusic implements ILocalMusic {
         setLibrary(draft);
         setObject(this.#store, LOCAL_LIBRARY_KEY, draft);
         this.#realignAnchors(draft);
+        // 本地内嵌 GENRE 下沉到推荐标签字典：按歌名|歌手合并，权重 0.9 低于插件来源标签（1.0），只填空位
+        try {
+            const localCandidates = Object.values(draft.musicByPath)
+                .filter(item => item.tags && item.tags.length > 0)
+                .map(item => ({
+                    item,
+                    origin: 'local' as const,
+                    occurrences: 1,
+                }));
+            if (localCandidates.length > 0) {
+                learnTagsFromPool(localCandidates, []);
+            }
+        } catch {
+            // 推荐字典不可用时不影响本地库落盘
+        }
         // 保留末批 processed/total 作为完成态分母（tagsRead 是本次读 tag 数，增量复用多时会缩、不能当进度）
         // found 须在 #endScan 清零 #pendingCount 前取本地值
         const prev = readScanProgress();

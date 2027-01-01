@@ -48,6 +48,9 @@ const replayGainDbAtom = atom(0);
 /** 全局默认均衡（没有命中设备 / 歌曲绑定时使用） */
 const defaultEqAtom = atom<EqState>({ gains: flatGains() });
 
+/** 全局默认音效（没有命中设备 / 歌曲绑定时使用） */
+const defaultEffectAtom = atom<EffectState>({ knobs: {} });
+
 /** 已保存的设备 / 歌曲绑定 */
 const bindingsAtom = atom<readonly EqBinding[]>([]);
 
@@ -105,6 +108,7 @@ export {
     availableAtom,
     bindingsAtom,
     currentEffectIdAtom,
+    defaultEffectAtom,
     defaultEqAtom,
     eqBandGainAtoms,
     eqParametricAtom,

@@ -9,6 +9,8 @@ import { useContentColumn } from '@/hooks/useContentColumn';
 import { CurrentEffectBar } from '@/widgets/audioEffect/CurrentEffectBar';
 import { EffectGrid } from '@/widgets/audioEffect/EffectGrid';
 
+import { EqBindingCard } from './EqBindingCard';
+
 interface EffectSectionProps {
     /** 「已导入音效」的「管理 ›」：切到音效包 tab */
     onManagePacks?: () => void;
@@ -24,6 +26,7 @@ export function EffectSection({ onManagePacks }: EffectSectionProps) {
                 contentContainerStyle={[styles.content, column]}
             >
                 <EffectGrid onManagePacks={onManagePacks} />
+                <EqBindingCard />
             </ScrollView>
             <View style={column}>
                 <CurrentEffectBar />

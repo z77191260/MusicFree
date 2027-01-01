@@ -25,8 +25,38 @@ export function localRefOfPath(path: string): MediaRef {
     };
 }
 
+/** 内嵌 GENRE 多值标签 → 曲目 tags（与推荐 cleanItemTags 的口径一致：≤6 个、单个 ≤20 字） */
+function genreTagsOf(raw: string | undefined): string[] | undefined {
+    if (typeof raw !== 'string' || raw.trim() === '') {
+        return undefined;
+    }
+    const parts = raw
+        .split(/[;；、,，]|\s\/\s/)
+        .map(part => part.trim())
+        .filter(part => part.length > 0 && part.length <= 20);
+    return parts.length > 0 ? [...new Set(parts)].slice(0, 6) : undefined;
+}
+
+/** 合并文件内嵌标签与身份声明自带的标签，去重并限长 */
+function mergeTags(
+    a: readonly string[] | undefined,
+    b: readonly string[] | undefined,
+): string[] | undefined {
+    const out: string[] = [];
+    for (const tag of [...(a ?? []), ...(b ?? [])]) {
+        if (tag && !out.includes(tag)) {
+            out.push(tag);
+        }
+        if (out.length >= 6) {
+            break;
+        }
+    }
+    return out.length > 0 ? out : undefined;
+}
+
 /**
  * ScannedAudioFile → MusicItem（url=编码 file://、duration 秒；封面懒取故 artwork 空）
+ * 内嵌 GENRE 下沉为 item.tags，供「猜你喜欢」按同曲身份复用本地流派
  */
 export function toMusicItem(f: ScannedAudioFile): MusicItem {
     return withEmbeddedIdentity(f.path, f.mfMusicItem, () => ({
@@ -38,6 +68,7 @@ export function toMusicItem(f: ScannedAudioFile): MusicItem {
         artwork: '',
         duration: f.durationMs / 1000,
         url: localPathToUri(f.path),
+        tags: genreTagsOf(f.genre),
     }));
 }
 
@@ -55,6 +86,7 @@ export function toMusicItemFromLocalFile(
         artwork: '',
         duration: (tags?.durationMs ?? 0) / 1000,
         url: localPathToUri(path),
+        tags: genreTagsOf(field('GENRE')),
     }));
 }
 
@@ -77,8 +109,10 @@ function withEmbeddedIdentity(
         : undefined;
     const measuredDuration = validDuration(localItem.duration);
     const declaredDuration = validDuration(declared?.duration);
+    const mergedTags = mergeTags(localItem.tags, declared?.tags);
     return {
         ...(declared ?? localItem),
+        ...(mergedTags ? { tags: mergedTags } : {}),
         duration: measuredDuration ?? declaredDuration ?? 0,
         url: localPathToUri(path),
     };

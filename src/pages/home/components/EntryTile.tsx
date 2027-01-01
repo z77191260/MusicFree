@@ -24,17 +24,20 @@ interface EntryTileProps {
     item: EntryCardItem;
     /** 卡宽（dp）：由调用方按网格 / 分栏算好，末行孤卡保持与同伴等宽 */
     width: number;
+    /** 长按回调（自定义首页进编辑态用）；缺省不拦截长按 */
+    onLongPress?: () => void;
 }
 
 /**
  * 首页类型入口卡：图标 + 标签，等宽受控
  * 竖屏网格（EntryCards）与横屏左栏（HomeWide）共用；列数 / 卡宽算法留在各自调用方
  */
-export function EntryTile({ item, width }: EntryTileProps) {
+export function EntryTile({ item, width, onLongPress }: EntryTileProps) {
     const colors = useColors();
     return (
         <Pressable
             onPress={item.onPress}
+            onLongPress={onLongPress}
             accessibilityRole="button"
             accessibilityLabel={item.a11yLabel}
             style={({ pressed }) => [

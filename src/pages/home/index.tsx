@@ -26,6 +26,7 @@ import { showTextPromptPanel } from '@/widgets/overlays/TextPromptPanel';
 
 import { HomeBottomInset } from './components/HomeBottomInset';
 import { HomeCompactEntries } from './components/HomeCompactEntries';
+import { HomeCustomEntries } from './components/HomeCustomEntries';
 import { HomeDiscoverEntries } from './components/HomeDiscoverEntries';
 import { HomeEntries } from './components/HomeEntries';
 import { HomeWide } from './components/HomeWide';
@@ -150,7 +151,9 @@ export default function HomeScreen({ library = false }: { library?: boolean }) {
     );
     // 入口区按模板分派：经典（现状）/ 紧凑 / 发现流；竖屏与横屏左栏共用同一组模板组件
     const entries =
-        template === 'compact' ? (
+        template === 'custom' ? (
+            <HomeCustomEntries />
+        ) : template === 'compact' ? (
             <HomeCompactEntries />
         ) : template === 'discover' ? (
             <HomeDiscoverEntries />

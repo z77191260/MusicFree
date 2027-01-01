@@ -228,6 +228,31 @@ export default function AudioInfoScreen() {
         value: string;
         color?: 'danger' | 'warning' | 'success';
     }[] = [];
+    // 内嵌标签与曲目自带信息：有值才显示，流派优先取内嵌 GENRE / 曲目 tags
+    const tagField = (key: string): string =>
+        snapshot?.fields[key]?.[0]?.trim() ?? '';
+    const firstTag = (...keys: string[]): string =>
+        keys.map(tagField).find(Boolean) ?? '';
+    const yearRaw = firstTag('YEAR', 'DATE', 'TYER', 'TDRC');
+    const year = /^\d{4}/.exec(yearRaw)?.[0] ?? '';
+    const tagRows: readonly [string, string][] = [
+        [t('audioInfo.tagTitle'), firstTag('TITLE') || item.title],
+        [t('audioInfo.tagArtist'), firstTag('ARTIST') || item.artist],
+        [t('audioInfo.tagAlbum'), firstTag('ALBUM') || item.album],
+        [t('audioInfo.tagAlbumArtist'), firstTag('ALBUMARTIST', 'TPE2')],
+        [
+            t('audioInfo.tagGenre'),
+            firstTag('GENRE', 'TCON') || (item.tags?.join('; ') ?? ''),
+        ],
+        [t('audioInfo.tagComposer'), firstTag('COMPOSER', 'TCOM')],
+        [t('audioInfo.tagYear'), year],
+        [t('audioInfo.tagTrackNumber'), firstTag('TRACKNUMBER', 'TRCK')],
+    ];
+    for (const [label, value] of tagRows) {
+        if (value) {
+            rows.push({ label, value });
+        }
+    }
     rows.push({
         label: t('audioInfo.format'),
         value: (location ? extensionOf(location) : '') || unknown,
