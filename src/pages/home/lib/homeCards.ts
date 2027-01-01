@@ -3,7 +3,11 @@
  * 卡片顺序、尺寸、隐藏状态都存进 appearance.homeCards；隐藏的卡片保留条目，方便随时加回
  * 纯函数、零副作用：读回校验、挪位、切换尺寸、隐藏/加回都在这里
  */
-export type HomeCardId =
+import { SMART_LIST_CATEGORIES } from '@/core/smartLists';
+
+import type { SmartListCategory } from '@/core/smartLists';
+
+export type BaseHomeCardId =
     | 'dailyRecommend'
     | 'guessYouLike'
     | 'history'
@@ -12,6 +16,11 @@ export type HomeCardId =
     | 'topList'
     | 'recommend'
     | 'smartLists';
+
+/** 自动分类拆分出来的独立文件夹卡：一个分类一张卡 */
+export type SmartFolderCardId = `smart:${SmartListCategory}`;
+
+export type HomeCardId = BaseHomeCardId | SmartFolderCardId;
 
 export type HomeCardSize = 'small' | 'wide' | 'full';
 
@@ -23,7 +32,11 @@ export interface HomeCardConfig {
 
 const SIZES: readonly HomeCardSize[] = ['small', 'wide', 'full'];
 
-/** 全部可用入口卡 id；顺序即默认展示顺序 */
+/** 拆出来的自动分类文件夹卡 id（顺序与自动分类页一致） */
+export const SMART_FOLDER_CARD_IDS: readonly SmartFolderCardId[] =
+    SMART_LIST_CATEGORIES.map(category => `smart:${category}` as const);
+
+/** 全部可用入口卡 id；顺序即默认展示顺序（自动分类文件夹卡默认收在「未显示」里） */
 export const HOME_CARD_IDS: readonly HomeCardId[] = [
     'dailyRecommend',
     'guessYouLike',
@@ -33,9 +46,10 @@ export const HOME_CARD_IDS: readonly HomeCardId[] = [
     'topList',
     'recommend',
     'smartLists',
+    ...SMART_FOLDER_CARD_IDS,
 ];
 
-const DEFAULT_CARDS: Record<HomeCardId, HomeCardSize> = {
+const DEFAULT_CARDS: Record<BaseHomeCardId, HomeCardSize> = {
     dailyRecommend: 'full',
     guessYouLike: 'full',
     history: 'full',
@@ -46,13 +60,17 @@ const DEFAULT_CARDS: Record<HomeCardId, HomeCardSize> = {
     smartLists: 'full',
 };
 
-/** 默认布局：三张带封面的通栏内容卡 + 四个类型入口 + 自动分类带 */
+/** 默认布局：三张带封面的通栏内容卡 + 四个类型入口 + 自动分类带；拆分卡默认隐藏，按需加回 */
 export const DEFAULT_HOME_CARDS: readonly HomeCardConfig[] = HOME_CARD_IDS.map(
-    id => ({ id, size: DEFAULT_CARDS[id] }),
+    id => defaultCardOf(id),
 );
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
+function isSmartFolderCard(id: string): id is SmartFolderCardId {
+    return id.startsWith('smart:');
+}
+
+function smartCategoryOf(id: SmartFolderCardId): SmartListCategory {
+    return id.slice('smart:'.length) as SmartListCategory;
 }
 
 function isCardId(value: unknown): value is HomeCardId {
@@ -60,6 +78,18 @@ function isCardId(value: unknown): value is HomeCardId {
         typeof value === 'string' &&
         (HOME_CARD_IDS as readonly string[]).includes(value)
     );
+}
+
+/** 某张卡未配置时的默认形态：拆分卡默认隐藏、小格 */
+function defaultCardOf(id: HomeCardId): HomeCardConfig {
+    if (isSmartFolderCard(id)) {
+        return { id, size: 'small', hidden: true };
+    }
+    return { id, size: DEFAULT_CARDS[id as BaseHomeCardId] };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function isCardSize(value: unknown): value is HomeCardSize {
@@ -85,12 +115,13 @@ function normalizeHomeCards(raw: unknown): HomeCardConfig[] {
             if (!byId.has(item.id)) {
                 order.push(item.id);
             }
+            const fallback = defaultCardOf(item.id);
             const card: HomeCardConfig = {
                 id: item.id,
-                size: isCardSize(item.size)
-                    ? item.size
-                    : DEFAULT_CARDS[item.id],
+                size: isCardSize(item.size) ? item.size : fallback.size,
             };
+            // 已出现在配置里的条目即视为用户已定制过：不在读回时补 hidden，
+            // 否则「从隐藏里加回」的拆分卡又会被默认隐藏覆盖
             if (item.hidden === true) {
                 card.hidden = true;
             }
@@ -100,7 +131,7 @@ function normalizeHomeCards(raw: unknown): HomeCardConfig[] {
     for (const id of HOME_CARD_IDS) {
         if (!byId.has(id)) {
             order.push(id);
-            byId.set(id, { id, size: DEFAULT_CARDS[id] });
+            byId.set(id, { ...defaultCardOf(id) });
         }
     }
     return order.map(id => byId.get(id)!);
@@ -173,8 +204,10 @@ export {
     DEFAULT_CARDS,
     SIZES,
     cycleHomeCardSize,
+    isSmartFolderCard,
     moveHomeCard,
     normalizeHomeCards,
     reorderHomeCard,
     setHomeCardHidden,
+    smartCategoryOf,
 };

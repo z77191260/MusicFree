@@ -22,21 +22,25 @@ import { firstNonBlank } from '@/utils/text';
 import {
     cycleHomeCardSize,
     DEFAULT_HOME_CARDS,
+    isSmartFolderCard,
     moveHomeCard,
     normalizeHomeCards,
     reorderHomeCard,
     setHomeCardHidden,
+    smartCategoryOf,
 } from '../lib/homeCards';
 
 import { CustomCoverCard } from './CustomCoverCard';
 import { DailyRecommendEntryCard } from './DailyRecommendEntryCard';
-import { EntryTile, type EntryCardItem } from './EntryTile';
+import { EntryTile } from './EntryTile';
 import { GuessYouLikeEntryCard } from './GuessYouLikeEntryCard';
 import { HistoryEntryCard } from './HistoryEntryCard';
 import { HomeSmartLists } from './HomeSmartLists';
+import { SmartFolderCard } from './SmartFolderCard';
 import { DragHandle, useHomeCardDrag } from './useHomeCardDrag';
 
 import type {
+    BaseHomeCardId,
     HomeCardConfig,
     HomeCardId,
     HomeCardSize,
@@ -47,11 +51,26 @@ import type { IconName } from '@/components/ui/icons.generated';
 const GAP = space.md;
 const MIN_CARD_WIDTH = 132;
 /** 带真实封面的内容入口（其余为纯导航类型入口） */
-const CONTENT_IDS: readonly HomeCardId[] = [
+const CONTENT_IDS: readonly BaseHomeCardId[] = [
     'dailyRecommend',
     'guessYouLike',
     'history',
 ];
+
+/** 拆分文件夹卡的分类图标（空分类时兜底） */
+const SMART_CATEGORY_ICONS: Record<
+    import('@/core/smartLists').SmartListCategory,
+    IconName
+> = {
+    recentAdded: 'plus',
+    mostPlayed: 'flame',
+    topRated: 'star',
+    lowRated: 'heart-off',
+    longTracks: 'timer',
+    recentPlayed: 'history',
+    bookmarks: 'bookmark',
+    cue: 'disc-3',
+};
 
 interface HomeCustomEntriesProps {
     /** 横屏左栏由 HomeWide 给过外距，这里不再重复加 */
@@ -100,7 +119,7 @@ export function HomeCustomEntries({
         return recommend.subscribe(() => setRecSnapshot(recommend.getSnapshot()));
     }, []);
 
-    const meta = useMemo<Record<HomeCardId, CardMeta>>(
+    const baseMeta = useMemo<Record<BaseHomeCardId, CardMeta>>(
         () => ({
             dailyRecommend: {
                 label: t('dailyRecommend.title'),
@@ -153,9 +172,22 @@ export function HomeCustomEntries({
         }),
         [navigation, t],
     );
-
+    const metaOf = (id: HomeCardId): CardMeta => {
+        if (isSmartFolderCard(id)) {
+            const category = smartCategoryOf(id);
+            const label = t(`smartLists.${category}`);
+            return {
+                label,
+                icon: SMART_CATEGORY_ICONS[category],
+                a11yLabel: label,
+                onPress: () =>
+                    navigation.navigate('SmartLists', { category }),
+            };
+        }
+        return baseMeta[id];
+    };
     const coverInfo = useMemo<
-        Record<HomeCardId, { cover?: string; subtitle?: string }>
+        Record<BaseHomeCardId, { cover?: string; subtitle?: string }>
     >(() => {
         const dailyCount = daily.items.length;
         const recCount = recSnapshot?.items.length
@@ -234,60 +266,78 @@ export function HomeCustomEntries({
 
     const renderCard = (card: HomeCardConfig) => {
         const width = widthOf(card.size);
-        const item: EntryCardItem = {
-            key: card.id,
-            label: meta[card.id].label,
-            icon: meta[card.id].icon,
-            a11yLabel: meta[card.id].a11yLabel,
-            onPress: meta[card.id].onPress,
-        };
-        const isContent = CONTENT_IDS.includes(card.id);
-        // 非编辑态通栏直接用原内容卡（带封面、副题、计数）；编辑态统一走 CustomCoverCard，
-        // 与实际同宽、同封面，编辑页所见即所得，且不干扰拖拽与编辑条
-        const fullContent =
-            !editing && card.size === 'full'
-                ? card.id === 'dailyRecommend' ? (
-                      <DailyRecommendEntryCard onLongPress={enterEdit} />
-                  ) : card.id === 'guessYouLike' ? (
-                      <GuessYouLikeEntryCard onLongPress={enterEdit} />
-                  ) : card.id === 'history' ? (
-                      <HistoryEntryCard onLongPress={enterEdit} />
-                  ) : card.id === 'smartLists' ? (
-                      <HomeSmartLists onLongPress={enterEdit} />
-                  ) : null
-                : null;
+        const meta = metaOf(card.id);
+        const disabled = editing ? () => {} : meta.onPress;
 
-        const body = fullContent ? (
-            fullContent
-        ) : isContent ? (
-            <CustomCoverCard
-                size={card.size}
-                width={width}
-                cover={coverInfo[card.id].cover}
-                fallbackIcon={meta[card.id].icon}
-                title={item.label}
-                subtitle={coverInfo[card.id].subtitle}
-                a11yLabel={item.a11yLabel}
-                onPress={editing ? () => {} : item.onPress}
-                onLongPress={enterEdit}
-            />
-        ) : card.size === 'small' && !editing ? (
-            <EntryTile
-                item={item}
-                width={width}
-                onLongPress={enterEdit}
-            />
-        ) : (
-            <CustomCoverCard
-                size={card.size}
-                width={width}
-                fallbackIcon={meta[card.id].icon}
-                title={item.label}
-                a11yLabel={item.a11yLabel}
-                onPress={editing ? () => {} : item.onPress}
-                onLongPress={enterEdit}
-            />
-        );
+        const renderBody = () => {
+            if (isSmartFolderCard(card.id)) {
+                return (
+                    <SmartFolderCard
+                        category={smartCategoryOf(card.id)}
+                        size={card.size}
+                        width={width}
+                        onPress={disabled}
+                        onLongPress={enterEdit}
+                    />
+                );
+            }
+            const baseId = card.id as BaseHomeCardId;
+            // 通栏内容卡直接复用首页原有组件（封面 / 副题 / 计数一致），编辑态仅屏蔽点击
+            if (card.size === 'full' && baseId === 'dailyRecommend') {
+                return <DailyRecommendEntryCard onLongPress={enterEdit} />;
+            }
+            if (card.size === 'full' && baseId === 'guessYouLike') {
+                return <GuessYouLikeEntryCard onLongPress={enterEdit} />;
+            }
+            if (card.size === 'full' && baseId === 'history') {
+                return <HistoryEntryCard onLongPress={enterEdit} />;
+            }
+            if (card.size === 'full' && baseId === 'smartLists') {
+                return <HomeSmartLists onLongPress={enterEdit} />;
+            }
+            const isContent = CONTENT_IDS.includes(baseId);
+            if (isContent) {
+                return (
+                    <CustomCoverCard
+                        size={card.size}
+                        width={width}
+                        cover={coverInfo[baseId].cover}
+                        fallbackIcon={meta.icon}
+                        title={meta.label}
+                        subtitle={coverInfo[baseId].subtitle}
+                        a11yLabel={meta.a11yLabel}
+                        onPress={disabled}
+                        onLongPress={enterEdit}
+                    />
+                );
+            }
+            if (card.size === 'small') {
+                return (
+                    <EntryTile
+                        item={{
+                            key: card.id,
+                            label: meta.label,
+                            icon: meta.icon,
+                            a11yLabel: meta.a11yLabel,
+                            onPress: disabled,
+                        }}
+                        width={width}
+                        onLongPress={enterEdit}
+                    />
+                );
+            }
+            return (
+                <CustomCoverCard
+                    size={card.size}
+                    width={width}
+                    fallbackIcon={meta.icon}
+                    title={meta.label}
+                    a11yLabel={meta.a11yLabel}
+                    onPress={disabled}
+                    onLongPress={enterEdit}
+                />
+            );
+        };
 
         return (
             <View
@@ -295,11 +345,8 @@ export function HomeCustomEntries({
                 onLayout={slotLayout(card.id)}
                 style={[
                     styles.slot,
-                    {
-                        width,
-                        borderWidth: editing ? borderWidth.hairline : 0,
-                        borderColor: colors.primary,
-                    },
+                    { width, borderColor: colors.primary },
+                    editing ? styles.editingSlot : null,
                 ]}
             >
                 {editing ? (
@@ -352,7 +399,11 @@ export function HomeCustomEntries({
                         />
                     </View>
                 ) : null}
-                {body}
+                {editing ? (
+                    <View pointerEvents="none">{renderBody()}</View>
+                ) : (
+                    renderBody()
+                )}
             </View>
         );
     };
@@ -412,7 +463,7 @@ export function HomeCustomEntries({
                                     )
                                 }
                             >
-                                {meta[card.id].label}
+                                {metaOf(card.id).label}
                             </Button>
                         ))}
                     </View>
@@ -439,6 +490,9 @@ const styles = StyleSheet.create({
     slot: {
         gap: space.xs,
         borderRadius: radius.md,
+        borderWidth: 0,
+    },
+    editingSlot: {
         borderWidth: borderWidth.hairline,
     },
     editHead: {

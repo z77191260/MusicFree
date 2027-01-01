@@ -2,10 +2,13 @@ import {
     cycleHomeCardSize,
     DEFAULT_HOME_CARDS,
     HOME_CARD_IDS,
+    SMART_FOLDER_CARD_IDS,
+    isSmartFolderCard,
     moveHomeCard,
     normalizeHomeCards,
     reorderHomeCard,
     setHomeCardHidden,
+    smartCategoryOf,
 } from './homeCards';
 
 describe('自定义首页入口卡', () => {
@@ -69,6 +72,23 @@ describe('自定义首页入口卡', () => {
         expect(dragged[0]!.id).toBe('smartLists');
         expect(normalizeHomeCards(dragged).map(c => c.id)).toEqual(
             dragged.map(c => c.id),
+        );
+    });
+
+    it('自动分类拆分卡：默认隐藏、加回后读回仍可见、可独立挪位', () => {
+        const defaults = normalizeHomeCards([]);
+        for (const id of SMART_FOLDER_CARD_IDS) {
+            const card = defaults.find(c => c.id === id)!;
+            expect(card.hidden).toBe(true);
+            expect(isSmartFolderCard(id)).toBe(true);
+            expect(smartCategoryOf(id)).toBe(id.slice('smart:'.length));
+        }
+        let cards = setHomeCardHidden(defaults, 'smart:topRated', false);
+        cards = normalizeHomeCards(cards);
+        expect(cards.find(c => c.id === 'smart:topRated')!.hidden).toBeUndefined();
+        const moved = moveHomeCard(cards, 'smart:topRated', -1);
+        expect(normalizeHomeCards(moved).map(c => c.id)).toEqual(
+            moved.map(c => c.id),
         );
     });
 });
