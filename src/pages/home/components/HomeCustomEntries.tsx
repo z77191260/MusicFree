@@ -29,6 +29,7 @@ import {
     setHomeCardHidden,
     smartCategoryOf,
 } from '../lib/homeCards';
+import { useHomeEntryCovers } from '../useHomeEntryCovers';
 
 import { CustomCoverCard } from './CustomCoverCard';
 import { DailyRecommendEntryCard } from './DailyRecommendEntryCard';
@@ -185,6 +186,7 @@ export function HomeCustomEntries({
         }
         return baseMeta[id];
     };
+    const entryCovers = useHomeEntryCovers();
     const coverInfo = useMemo<
         Record<BaseHomeCardId, { cover?: string; subtitle?: string }>
     >(() => {
@@ -213,13 +215,20 @@ export function HomeCustomEntries({
                 cover: firstNonBlank(current?.artwork, history[0]?.artwork),
                 subtitle: recent || t('history.empty'),
             },
-            localMusic: {},
-            downloadManager: {},
-            topList: {},
-            recommend: {},
+            localMusic: { cover: entryCovers.localMusic },
+            downloadManager: { cover: entryCovers.downloadManager },
+            topList: { cover: entryCovers.topList },
+            recommend: { cover: entryCovers.recommend },
             smartLists: {},
         };
-    }, [daily.items, recSnapshot, history, current?.artwork, t]);
+    }, [
+        daily.items,
+        recSnapshot,
+        history,
+        current?.artwork,
+        entryCovers,
+        t,
+    ]);
 
     const rawWidth =
         availableWidth ?? windowWidth - insets.left - insets.right;
@@ -324,6 +333,7 @@ export function HomeCustomEntries({
                 <CustomCoverCard
                     size={card.size}
                     width={width}
+                    cover={coverInfo[baseId].cover}
                     fallbackIcon={meta.icon}
                     title={meta.label}
                     a11yLabel={meta.a11yLabel}

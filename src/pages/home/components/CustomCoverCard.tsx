@@ -33,8 +33,8 @@ interface CustomCoverCardProps {
 /**
  * 自定义首页的文件夹卡：一张封面 + 标题（四档尺寸），保证所见即所得
  *
- * 竖排（迷你 / 小格）：封面撑满整宽（1:1 铺满顶部），底部文字条高度 = 封面宽的 1/4，
- * 即封面占卡片 4/5、文字占 1/5；只放标题一行，不再塞副题
+ * 竖排（迷你 / 小格）：卡片内留一圈间隙（space.sm），封面为带圆角的 1:1 方图，
+ * 下方标题条高度 = 封面边长 / 4，即封面占内容区 4/5、文字占 1/5，只放标题一行；
  * 横排（宽格 / 通栏）：左侧方形封面 + 右侧标题 / 副题
  */
 export function CustomCoverCard({
@@ -51,8 +51,13 @@ export function CustomCoverCard({
     const colors = useColors();
 
     if (isVerticalSize(size)) {
-        // 封面为 1:1 正方形（高 = 宽），文字条取 1/4 封面高 → 图片 4/5、文字 1/5
-        const stripHeight = Math.max(24, Math.round((width - borderWidth.hairline * 2) / 4));
+        const padding = space.md;
+        const coverSize = Math.max(
+            0,
+            width - padding * 2 - borderWidth.hairline * 2,
+        );
+        // 封面 1:1，标题条取封面高的 1/4 → 封面 4/5、文字 1/5
+        const stripHeight = Math.max(24, Math.round(coverSize / 4));
         return (
             <Pressable
                 onPress={onPress}
@@ -64,6 +69,7 @@ export function CustomCoverCard({
                     styles.verticalCard,
                     {
                         width,
+                        padding,
                         backgroundColor: colors.surface,
                         borderColor: colors.border,
                         opacity: pressed ? opacity.pressed : 1,
@@ -73,7 +79,8 @@ export function CustomCoverCard({
                 <MediaCover
                     source={cover}
                     fallbackIcon={fallbackIcon}
-                    radius={0}
+                    size={coverSize}
+                    radius={radius.lg}
                 />
                 <View style={[styles.titleStrip, { height: stripHeight }]}>
                     <Text
@@ -143,12 +150,12 @@ const styles = StyleSheet.create({
         borderWidth: borderWidth.hairline,
     },
     verticalCard: {
-        overflow: 'hidden',
+        alignItems: 'center',
     },
     titleStrip: {
+        width: '100%',
         alignItems: 'center',
         justifyContent: 'center',
-        paddingHorizontal: space.sm,
     },
     fullCard: {
         flexDirection: 'row',
