@@ -37,8 +37,8 @@ export const HOME_CARD_IDS: readonly HomeCardId[] = [
 
 const DEFAULT_CARDS: Record<HomeCardId, HomeCardSize> = {
     dailyRecommend: 'full',
-    guessYouLike: 'wide',
-    history: 'wide',
+    guessYouLike: 'full',
+    history: 'full',
     localMusic: 'small',
     downloadManager: 'small',
     topList: 'small',
@@ -46,7 +46,7 @@ const DEFAULT_CARDS: Record<HomeCardId, HomeCardSize> = {
     smartLists: 'full',
 };
 
-/** 默认布局：三张内容卡 + 四个类型入口 + 自动分类带 */
+/** 默认布局：三张带封面的通栏内容卡 + 四个类型入口 + 自动分类带 */
 export const DEFAULT_HOME_CARDS: readonly HomeCardConfig[] = HOME_CARD_IDS.map(
     id => ({ id, size: DEFAULT_CARDS[id] }),
 );
@@ -70,15 +70,20 @@ function isCardSize(value: unknown): value is HomeCardSize {
 }
 
 /**
- * 读回不可信配置：重复 id 后者覆盖、非法 size 回落默认、缺失的入口按默认补在末尾
+ * 读回不可信配置：按持久化数组顺序还原（顺序是用户拖/移出来的，绝不能按固定 id 表重排）
+ * 重复 id 后者覆盖、非法 size 回落默认、缺失的入口按默认补在末尾
  * 补齐缺失入口保证升级后新增的卡片不会被永久隐藏
  */
 function normalizeHomeCards(raw: unknown): HomeCardConfig[] {
     const byId = new Map<HomeCardId, HomeCardConfig>();
+    const order: HomeCardId[] = [];
     if (Array.isArray(raw)) {
         for (const item of raw) {
             if (!isRecord(item) || !isCardId(item.id)) {
                 continue;
+            }
+            if (!byId.has(item.id)) {
+                order.push(item.id);
             }
             const card: HomeCardConfig = {
                 id: item.id,
@@ -94,13 +99,14 @@ function normalizeHomeCards(raw: unknown): HomeCardConfig[] {
     }
     for (const id of HOME_CARD_IDS) {
         if (!byId.has(id)) {
+            order.push(id);
             byId.set(id, { id, size: DEFAULT_CARDS[id] });
         }
     }
-    return HOME_CARD_IDS.map(id => byId.get(id)!);
+    return order.map(id => byId.get(id)!);
 }
 
-/** 与指定 id 交换位置（delta 可为 ±1 或 ±列数）；越界返回原数组 */
+/** 按数组顺序与相邻项交换位置（delta = ±1）；越界返回原数组 */
 function moveHomeCard(
     cards: readonly HomeCardConfig[],
     id: HomeCardId,
@@ -115,6 +121,22 @@ function moveHomeCard(
     const current = next[index]!;
     next[index] = next[target]!;
     next[target] = current;
+    return next;
+}
+
+/** 拖拽落位：把 fromId 插到 toIndex 处，其余卡片顺延 */
+function reorderHomeCard(
+    cards: readonly HomeCardConfig[],
+    fromId: HomeCardId,
+    toIndex: number,
+): HomeCardConfig[] {
+    const from = cards.findIndex(c => c.id === fromId);
+    if (from < 0 || toIndex < 0 || toIndex >= cards.length || from === toIndex) {
+        return [...cards];
+    }
+    const next = [...cards];
+    const [moved] = next.splice(from, 1);
+    next.splice(toIndex, 0, moved!);
     return next;
 }
 
@@ -153,5 +175,6 @@ export {
     cycleHomeCardSize,
     moveHomeCard,
     normalizeHomeCards,
+    reorderHomeCard,
     setHomeCardHidden,
 };

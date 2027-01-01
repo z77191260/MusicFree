@@ -954,7 +954,7 @@
       "openDailyRecommend": "開啟每日推薦"
     },
     "customCards": {
-      "hint": "長按卡片可編輯順序、大小與顯示",
+      "hint": "長按卡片進入編輯；按住把手拖動排序，或點箭頭調整位置",
       "done": "完成",
       "reset": "恢復預設",
       "hidden": "未顯示",

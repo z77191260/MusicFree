@@ -13,7 +13,7 @@ import { EntryCover } from './EntryCover';
 const CARD_HEIGHT = 96;
 
 /** 「每日推荐」入口：每天零点更新 30 首歌单，左侧展示今日歌单第一首封面，副题展示当前曲数或更新提示 */
-export function DailyRecommendEntryCard() {
+export function DailyRecommendEntryCard({ onLongPress }: { onLongPress?: () => void } = {}) {
     const t = useT();
     const colors = useColors();
     const navigation = useNavigation();
@@ -28,6 +28,7 @@ export function DailyRecommendEntryCard() {
     return (
         <Pressable
             onPress={() => navigation.navigate('DailyRecommend')}
+            onLongPress={onLongPress}
             accessibilityRole="button"
             accessibilityLabel={t('dailyRecommend.a11yOpen')}
             accessibilityValue={{ text: subtitle }}

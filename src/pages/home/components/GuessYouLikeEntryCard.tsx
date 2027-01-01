@@ -18,7 +18,7 @@ import { EntryCover } from './EntryCover';
 const CARD_HEIGHT = 96;
 
 /** 「猜你喜欢」入口：本地算法推荐，左侧展示推荐队列第一首封面，副题展示已生成条数或冷启动提示 */
-export function GuessYouLikeEntryCard() {
+export function GuessYouLikeEntryCard({ onLongPress }: { onLongPress?: () => void } = {}) {
     const t = useT();
     const colors = useColors();
     const navigation = useNavigation();
@@ -42,6 +42,7 @@ export function GuessYouLikeEntryCard() {
     return (
         <Pressable
             onPress={() => navigation.navigate('RecommendForYou')}
+            onLongPress={onLongPress}
             accessibilityRole="button"
             accessibilityLabel={t('home.a11y.openRecommendForYou')}
             accessibilityValue={{ text: subtitle }}

@@ -982,7 +982,7 @@
       "openDailyRecommend": "Open daily mix"
     },
     "customCards": {
-      "hint": "Long-press a card to edit order, size and visibility",
+      "hint": "Long-press a card to edit; drag the handle to reorder, or use the arrows",
       "done": "Done",
       "reset": "Reset",
       "hidden": "Hidden",

@@ -51,7 +51,11 @@ interface HomeTile {
     items: readonly MusicItem[];
 }
 
-export function HomeSmartLists() {
+export function HomeSmartLists({
+    onLongPress,
+}: {
+    onLongPress?: () => void;
+} = {}) {
     const t = useT();
     const colors = useColors();
     const navigation = useNavigation();
@@ -114,6 +118,7 @@ export function HomeSmartLists() {
                                 category: tile.key,
                             })
                         }
+                        onLongPress={onLongPress}
                         accessibilityRole="button"
                         accessibilityLabel={tile.label}
                         style={({ pressed }) => [

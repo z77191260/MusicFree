@@ -1,6 +1,7 @@
 /**
  * 音效 tab：音效宫格（内置 / 已导入两组，可滚动）+ 底部固定的当前音效条
  * 撑满父级给的高度：宫格行均分剩余空间，放不下时宫格区滚动；平板按阅读列限宽
+ * 设备 / 歌曲绑定卡只在 EQ 页显示，音效仍随命中的绑定一起切换
  */
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -8,8 +9,6 @@ import { space } from '@/design';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { CurrentEffectBar } from '@/widgets/audioEffect/CurrentEffectBar';
 import { EffectGrid } from '@/widgets/audioEffect/EffectGrid';
-
-import { EqBindingCard } from './EqBindingCard';
 
 interface EffectSectionProps {
     /** 「已导入音效」的「管理 ›」：切到音效包 tab */
@@ -26,7 +25,6 @@ export function EffectSection({ onManagePacks }: EffectSectionProps) {
                 contentContainerStyle={[styles.content, column]}
             >
                 <EffectGrid onManagePacks={onManagePacks} />
-                <EqBindingCard />
             </ScrollView>
             <View style={column}>
                 <CurrentEffectBar />

@@ -24,7 +24,7 @@ const RECENT_TITLES = 3;
  * 列出最近三首的歌名，看一眼就知道点进去能接上什么。
  * 高度恒定（副题单行截断、空历史时给占位文案），作为 FlashList header 不会因数据变化改变高度。
  */
-export function HistoryEntryCard() {
+export function HistoryEntryCard({ onLongPress }: { onLongPress?: () => void } = {}) {
     const t = useT();
     const colors = useColors();
     const navigation = useNavigation();
@@ -41,6 +41,7 @@ export function HistoryEntryCard() {
     return (
         <Pressable
             onPress={() => navigation.navigate('History')}
+            onLongPress={onLongPress}
             accessibilityRole="button"
             accessibilityLabel={t('home.a11y.openHistory')}
             // 最近曲目是这张卡的当前内容而非动作结果：走 value（同 DrawerRow），不拼进 label、不占 hint

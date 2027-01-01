@@ -954,7 +954,7 @@
       "openDailyRecommend": "打开每日推荐"
     },
     "customCards": {
-      "hint": "长按卡片可编辑顺序、大小与显隐",
+      "hint": "长按卡片进入编辑；按住手柄拖动排序，或点箭头调整位置",
       "done": "完成",
       "reset": "恢复默认",
       "hidden": "未显示",

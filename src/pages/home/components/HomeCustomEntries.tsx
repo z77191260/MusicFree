@@ -1,34 +1,40 @@
 import { useNavigation } from '@react-navigation/native';
-import { useMemo, useState } from 'react';
-import {
-    Pressable,
-    StyleSheet,
-    useWindowDimensions,
-    View,
-} from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
 import { config, useConfig } from '@/core/config';
+import { useDailyRecommend } from '@/core/dailyRecommend';
+import { useHistory } from '@/core/history';
+import { useCurrentMusic } from '@/core/player';
+import {
+    RECOMMEND_FEED_SIZE,
+    recommend,
+    type RecommendSnapshot,
+} from '@/core/recommend';
 import { borderWidth, layout, radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
+import { firstNonBlank } from '@/utils/text';
 
 import {
     cycleHomeCardSize,
     DEFAULT_HOME_CARDS,
     moveHomeCard,
     normalizeHomeCards,
+    reorderHomeCard,
     setHomeCardHidden,
 } from '../lib/homeCards';
 
+import { CustomCoverCard } from './CustomCoverCard';
 import { DailyRecommendEntryCard } from './DailyRecommendEntryCard';
 import { EntryTile, type EntryCardItem } from './EntryTile';
 import { GuessYouLikeEntryCard } from './GuessYouLikeEntryCard';
 import { HistoryEntryCard } from './HistoryEntryCard';
 import { HomeSmartLists } from './HomeSmartLists';
-
+import { DragHandle, useHomeCardDrag } from './useHomeCardDrag';
 
 import type {
     HomeCardConfig,
@@ -40,6 +46,12 @@ import type { IconName } from '@/components/ui/icons.generated';
 /** 卡片间距与最小格宽（dp）：按可用宽度算 2–4 列 */
 const GAP = space.md;
 const MIN_CARD_WIDTH = 132;
+/** 带真实封面的内容入口（其余为纯导航类型入口） */
+const CONTENT_IDS: readonly HomeCardId[] = [
+    'dailyRecommend',
+    'guessYouLike',
+    'history',
+];
 
 interface HomeCustomEntriesProps {
     /** 横屏左栏由 HomeWide 给过外距，这里不再重复加 */
@@ -55,7 +67,7 @@ interface CardMeta {
     onPress: () => void;
 }
 
-/** 自定义首页入口网格：长按进编辑态，可挪位 / 切尺寸 / 隐藏 / 加回 / 恢复默认 */
+/** 自定义首页入口网格：长按进编辑态，可拖拽 / 上下移动 / 切尺寸 / 隐藏 / 加回 / 恢复默认 */
 export function HomeCustomEntries({
     flush = false,
     availableWidth,
@@ -72,6 +84,21 @@ export function HomeCustomEntries({
         () => normalizeHomeCards(rawCards),
         [rawCards],
     );
+
+    // 内容卡封面：供宽格 / 小格复用，避免自定义首页退化成纯图标条
+    const daily = useDailyRecommend();
+    const history = useHistory();
+    const current = useCurrentMusic();
+    const [recSnapshot, setRecSnapshot] = useState<RecommendSnapshot | null>(
+        () => recommend?.getSnapshot() ?? null,
+    );
+    useEffect(() => {
+        if (!recommend) {
+            return;
+        }
+        setRecSnapshot(recommend.getSnapshot());
+        return recommend.subscribe(() => setRecSnapshot(recommend.getSnapshot()));
+    }, []);
 
     const meta = useMemo<Record<HomeCardId, CardMeta>>(
         () => ({
@@ -127,6 +154,42 @@ export function HomeCustomEntries({
         [navigation, t],
     );
 
+    const coverInfo = useMemo<
+        Record<HomeCardId, { cover?: string; subtitle?: string }>
+    >(() => {
+        const dailyCount = daily.items.length;
+        const recCount = recSnapshot?.items.length
+            ? Math.min(recSnapshot.items.length, RECOMMEND_FEED_SIZE)
+            : 0;
+        const recent = history
+            .slice(0, 3)
+            .map(item => firstNonBlank(item.title) ?? t('media.unknownTitle'))
+            .join(' · ');
+        return {
+            dailyRecommend: {
+                cover: daily.items[0]?.artwork,
+                subtitle: dailyCount
+                    ? `${t('media.songCount', { count: dailyCount })} · ${t('dailyRecommend.entrySubtitle')}`
+                    : t('dailyRecommend.entryEmpty'),
+            },
+            guessYouLike: {
+                cover: recSnapshot?.items[0]?.item.artwork,
+                subtitle: recCount
+                    ? `${t('media.songCount', { count: recCount })} · ${t('recommendForYou.entrySubtitle')}`
+                    : t('recommendForYou.entryEmpty'),
+            },
+            history: {
+                cover: firstNonBlank(current?.artwork, history[0]?.artwork),
+                subtitle: recent || t('history.empty'),
+            },
+            localMusic: {},
+            downloadManager: {},
+            topList: {},
+            recommend: {},
+            smartLists: {},
+        };
+    }, [daily.items, recSnapshot, history, current?.artwork, t]);
+
     const rawWidth =
         availableWidth ?? windowWidth - insets.left - insets.right;
     const contentWidth = flush
@@ -150,6 +213,12 @@ export function HomeCustomEntries({
     const update = (next: readonly HomeCardConfig[]) => {
         config.set('appearance.homeCards', [...next]);
     };
+    const { gridRef, slotLayout, panHandlersFor } = useHomeCardDrag({
+        active: editing,
+        cards,
+        onReorder: (fromId, toIndex) =>
+            update(reorderHomeCard(cards, fromId, toIndex)),
+    });
 
     const visible = cards.filter(c => !c.hidden);
     const hidden = cards.filter(c => c.hidden);
@@ -161,6 +230,7 @@ export function HomeCustomEntries({
                   ? 'home.customCards.sizeWide'
                   : 'home.customCards.sizeSmall',
         );
+    const enterEdit = () => setEditing(true);
 
     const renderCard = (card: HomeCardConfig) => {
         const width = widthOf(card.size);
@@ -171,23 +241,58 @@ export function HomeCustomEntries({
             a11yLabel: meta[card.id].a11yLabel,
             onPress: meta[card.id].onPress,
         };
-        // 编辑态统一用紧凑卡，避免 Pressable 嵌套且让尺寸切换所见即所得
+        const isContent = CONTENT_IDS.includes(card.id);
+        // 非编辑态通栏直接用原内容卡（带封面、副题、计数）；编辑态统一走 CustomCoverCard，
+        // 与实际同宽、同封面，编辑页所见即所得，且不干扰拖拽与编辑条
         const fullContent =
             !editing && card.size === 'full'
                 ? card.id === 'dailyRecommend' ? (
-                      <DailyRecommendEntryCard />
+                      <DailyRecommendEntryCard onLongPress={enterEdit} />
                   ) : card.id === 'guessYouLike' ? (
-                      <GuessYouLikeEntryCard />
+                      <GuessYouLikeEntryCard onLongPress={enterEdit} />
                   ) : card.id === 'history' ? (
-                      <HistoryEntryCard />
+                      <HistoryEntryCard onLongPress={enterEdit} />
                   ) : card.id === 'smartLists' ? (
-                      <HomeSmartLists />
+                      <HomeSmartLists onLongPress={enterEdit} />
                   ) : null
                 : null;
+
+        const body = fullContent ? (
+            fullContent
+        ) : isContent ? (
+            <CustomCoverCard
+                size={card.size}
+                width={width}
+                cover={coverInfo[card.id].cover}
+                fallbackIcon={meta[card.id].icon}
+                title={item.label}
+                subtitle={coverInfo[card.id].subtitle}
+                a11yLabel={item.a11yLabel}
+                onPress={editing ? () => {} : item.onPress}
+                onLongPress={enterEdit}
+            />
+        ) : card.size === 'small' && !editing ? (
+            <EntryTile
+                item={item}
+                width={width}
+                onLongPress={enterEdit}
+            />
+        ) : (
+            <CustomCoverCard
+                size={card.size}
+                width={width}
+                fallbackIcon={meta[card.id].icon}
+                title={item.label}
+                a11yLabel={item.a11yLabel}
+                onPress={editing ? () => {} : item.onPress}
+                onLongPress={enterEdit}
+            />
+        );
 
         return (
             <View
                 key={card.id}
+                onLayout={slotLayout(card.id)}
                 style={[
                     styles.slot,
                     {
@@ -197,48 +302,25 @@ export function HomeCustomEntries({
                     },
                 ]}
             >
-                {fullContent ? (
-                    <Pressable
-                        onLongPress={() => setEditing(true)}
-                        accessibilityRole="button"
-                        accessibilityLabel={item.a11yLabel}
-                    >
-                        {fullContent}
-                    </Pressable>
-                ) : (
-                    <EntryTile
-                        item={{
-                            ...item,
-                            onPress: editing ? () => {} : item.onPress,
-                        }}
-                        width={width}
-                        onLongPress={() => setEditing(true)}
-                    />
-                )}
                 {editing ? (
                     <View style={styles.editBar}>
+                        <DragHandle
+                            id={card.id}
+                            panHandlers={panHandlersFor(card.id)}
+                        />
+                        <Text
+                            size="xs"
+                            color="textSecondary"
+                            style={styles.sizeText}
+                        >
+                            {sizeLabel(card.size)}
+                        </Text>
                         <IconButton
                             icon="chevron-up"
                             compact
                             accessibilityLabel={t('home.customCards.moveUp')}
                             onPress={() =>
-                                update(moveHomeCard(cards, card.id, -columns))
-                            }
-                        />
-                        <IconButton
-                            icon="chevron-left"
-                            compact
-                            accessibilityLabel={t('home.customCards.moveLeft')}
-                            onPress={() =>
                                 update(moveHomeCard(cards, card.id, -1))
-                            }
-                        />
-                        <IconButton
-                            icon="chevron-right"
-                            compact
-                            accessibilityLabel={t('home.customCards.moveRight')}
-                            onPress={() =>
-                                update(moveHomeCard(cards, card.id, 1))
                             }
                         />
                         <IconButton
@@ -246,12 +328,9 @@ export function HomeCustomEntries({
                             compact
                             accessibilityLabel={t('home.customCards.moveDown')}
                             onPress={() =>
-                                update(moveHomeCard(cards, card.id, columns))
+                                update(moveHomeCard(cards, card.id, 1))
                             }
                         />
-                        <Text size="xs" color="textSecondary" style={styles.sizeText}>
-                            {sizeLabel(card.size)}
-                        </Text>
                         <IconButton
                             icon="layout-grid"
                             compact
@@ -273,6 +352,7 @@ export function HomeCustomEntries({
                         />
                     </View>
                 ) : null}
+                {body}
             </View>
         );
     };
@@ -305,7 +385,7 @@ export function HomeCustomEntries({
                     </View>
                 </View>
             ) : null}
-            <View style={styles.grid}>
+            <View ref={gridRef} style={styles.grid}>
                 {visible.map(renderCard)}
             </View>
             {editing && hidden.length > 0 ? (
@@ -380,10 +460,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: space.xs,
         paddingHorizontal: space.xs,
-        paddingBottom: space.xs,
+        paddingTop: space.xs,
     },
     sizeText: {
-        minWidth: 36,
+        minWidth: 32,
         textAlign: 'center',
     },
     hiddenBox: {
